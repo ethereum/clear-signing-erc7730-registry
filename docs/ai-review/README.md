@@ -6,7 +6,7 @@ The pipeline has three steps: a gate, the information retrieval, and the review 
 
 ## 1. The gate
 
-The workflow `ai-review.yml` reviews a pull request once on its own: on its first green commit, when it is not a draft and has at most 5 review units (see the next section). After that, and for a larger pull request, a maintainer starts the review by hand: "Run workflow" in the Actions tab, with the pull request number.
+The workflow `ai-review.yml` reviews a pull request once on its own: on its first green commit, when it is not a draft and has at most 15 review units (see the next section). After that, and for a larger pull request, a maintainer starts the review by hand: "Run workflow" in the Actions tab, with the pull request number.
 
 Before every review the job checks three things, then goes on:
 
