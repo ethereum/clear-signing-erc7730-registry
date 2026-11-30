@@ -157,6 +157,22 @@ jobs:
           echo "::error::The pull request changes $count file(s) outside registry/ and ercs/. See the job summary."
           exit 1
 
+      # The file list above is that of the newest commit. The checks and the
+      # test report below are those of the commit that the job decide read.
+      # This step comes after the file list, so all three are of one commit.
+      - name: Stop when the pull request has a newer commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ needs.decide.outputs.pr }}
+          HEAD_SHA: ${{ needs.decide.outputs.head_sha }}
+        run: |
+          now=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
+          [ "$now" != "$HEAD_SHA" ] || exit 0
+          msg="The pull request has a newer commit (${now:0:7}) than the one that this run reads (${HEAD_SHA:0:7}), so nothing is reviewed. Start a review when the tests of the newer commit are green."
+          printf '## AI review: not run\n\n%s\n' "$msg" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$msg"
+          exit 1
+
       # The latest pull_request or pull_request_target run of each workflow
       # for the head commit, except the helpers that do not check the PR.
       # This workflow is left out by its file, because run-name replaces the
