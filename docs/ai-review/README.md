@@ -6,29 +6,15 @@ The pipeline has three steps: a gate, the information retrieval, and the review 
 
 ## 1. The gate
 
-A pull request gets one review that nobody asks for. A maintainer starts every later review by hand.
+The workflow `ai-review.yml` reviews a pull request once on its own: on its first green commit, when it is not a draft and has at most 5 review units (see the next section). After that, and for a larger pull request, a maintainer starts the review by hand: "Run workflow" in the Actions tab, with the pull request number.
 
-**The automatic review.** Descriptor Test Results starts the workflow `ai-review.yml` when it has published the test report bundle of a green test run. A pull request that changes a descriptor and leaves the draft state starts it too. Such a start reviews only when all of these hold; otherwise the run ends at once, green, with the reason in its summary:
-
-- The pull request is open and not a draft.
-- The pull request has no AI review comment yet.
-- The test report bundle of the head commit is published.
-
-So a pull request is reviewed on its first green commit after it is ready, and a later commit starts the workflow but gets no review.
-
-An automatic review also has a size limit, because nobody approves it: at most 5 review units, `AI_REVIEW_AUTOMATIC_MAX_UNITS` in `ai-review.yml`. A unit is one request to the model, see the next section. A larger pull request is not reviewed; a note on the pull request says so, and the review waits for a start by hand. The limit keeps one large pull request from spending much of the subscription.
-
-**The review by hand.** In the Actions tab, select AI Review, click "Run workflow" and give the pull request number. Or run `gh workflow run ai-review.yml -f pr=<number>`. This needs write access to the repository. A start by hand reviews the head commit of any open pull request, a draft too, with no unit limit, and updates the comment in place.
-
-**Before every review** the job checks three things, then goes on:
+Before every review the job checks three things, then goes on:
 
 - The pull request changes only files under `registry/` and `ercs/`.
-- Registry Checks, Descriptor Lint and Descriptor Tests are green for the head commit, and no other check failed. A check that still runs gets ten minutes to finish.
+- Registry Checks, Descriptor Lint and Descriptor Tests are green for the head commit, and no other check failed.
 - The test report bundle of the head commit is published on the `test-reports` branch.
 
 When one of these does not hold, the job fails and says why in its summary. A red AI Review never blocks a merge: it is not a required check.
-
-The runs are in the Actions tab as "AI Review of #<number>", with "(automatic)" at the end for an automatic start. A run that Descriptor Test Results or a maintainer starts is not among the checks of the pull request: the comment is the result.
 
 ## 2. The information retrieval
 
