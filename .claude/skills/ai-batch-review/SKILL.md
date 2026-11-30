@@ -77,7 +77,7 @@ Then drop every pull request whose checks are red. The AI review runs only on gr
 
 ```bash
 gh api "repos/$R/actions/runs?head_sha=$SHA&per_page=100" \
-  --jq '[.workflow_runs[] | select(.name != "AI Review")] | group_by(.name) | map(max_by(.created_at))
+  --jq '[.workflow_runs[] | select(.path != ".github/workflows/ai-review.yml")] | group_by(.name) | map(max_by(.created_at))
         | map("\(.name): \(.status) \(.conclusion // "-") \(.html_url)") | .[]'
 ```
 
@@ -164,7 +164,7 @@ done
 
 A foreground `sleep` is blocked in Claude Code, so run the loop in the background, or poll with the Monitor tool, as the "Wait" section says. When the loop ends and the bundle is still missing, look at the Descriptor Tests run of the head commit: when it failed, the state is `checks red`; when it is still running, wait more; when it is green, the bundle was not published, see "Update the branch".
 
-The command prints no run id. Find the run by its name:
+The command prints the link of the run. When your `gh` prints none, find the run by its name:
 
 ```bash
 gh api "repos/$R/actions/workflows/ai-review.yml/runs?event=workflow_dispatch&per_page=50" \

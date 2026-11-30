@@ -159,6 +159,8 @@ jobs:
 
       # The latest pull_request or pull_request_target run of each workflow
       # for the head commit, except the helpers that do not check the PR.
+      # This workflow is left out by its file, because run-name replaces the
+      # workflow name in the name of its runs.
       # Registry Checks, Descriptor Lint and Descriptor Tests must have
       # succeeded; any other workflow that failed stops the review too, so a
       # check added later counts without an edit here. Cancelled or skipped
@@ -170,7 +172,7 @@ jobs:
         run: |
           read_runs() {
             gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${HEAD_SHA}&per_page=100" \
-              --jq '[.workflow_runs[] | select(.event == "pull_request" or (.event == "pull_request_target" and (.name | IN("AI Review", "PR Labels", "Descriptor Tests Queued") | not)))]
+              --jq '[.workflow_runs[] | select(.event == "pull_request" or (.event == "pull_request_target" and (.path | endswith("/ai-review.yml") | not) and (.name | IN("PR Labels", "Descriptor Tests Queued") | not)))]
                     | group_by(.name) | map(max_by(.created_at))
                     | map({name, status, conclusion, url: .html_url})' > runs.json
           }
