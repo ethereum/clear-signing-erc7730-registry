@@ -108,10 +108,17 @@ A pull request gets one AI review on its own. Descriptor Test Results starts the
 SHA=$(gh pr view "$N" -R "$R" --json headRefOid --jq .headRefOid)
 gh api "repos/$R/issues/$N/comments?per_page=100" \
   --jq '.[] | select(.user.type == "Bot" and (.body | startswith("<!-- ai-review:")))
-        | {id, marker: (.body | split("\n")[0]), updated_at, commit: ((.body | capture("commit `(?<c>[0-9a-f]{7})`") | .c) // null)}'
+        | {id, marker: (.body | split("\n")[0]), updated_at, commit: ((.body | capture("commit `(?<c>[0-9a-f]{7})`") | .c) // null),
+           run: (([.body | match("\\[Run\\]\\([^)]*/actions/runs/([0-9]+)\\)"; "g") | .captures[0].string] | last) // null)}'
 ```
 
 The marker names the model. Only the comment of `AI_REVIEW_MODEL` in `ai-review.yml` counts: a comment with another marker comes from an older pipeline. `commit` is the commit that the comment reviewed, from its footer; a comment without one is from before the current renderer and counts as no comment.
+
+`run` is the run that wrote the comment, from the link in its footer. A run writes its comment also when it has no answer for some units, and then it ends red. So read how the run of the comment ended:
+
+```bash
+gh api "repos/$R/actions/runs/$RUN" --jq '{status, conclusion}'
+```
 
 The runs of a pull request have the name `AI Review of #<N>`, with ` (automatic)` at the end for an automatic start. The latest one:
 
@@ -124,7 +131,8 @@ gh api "repos/$R/actions/workflows/ai-review.yml/runs?per_page=100" \
 | Result | State | What to do |
 | --- | --- | --- |
 | The latest run is `queued` or `in_progress` | `running` | Wait. |
-| The comment names the head commit and is newer than the last pipeline change, see below | `up to date` | Go on. |
+| The comment names the head commit, is newer than the last pipeline change, see below, and its run ended `success` | `up to date` | Go on. |
+| The comment names the head commit, is newer than the last pipeline change, and its run ended `failure` | `failed` | Read why, see below. Some units have no answer. |
 | No comment, or the comment names another commit | `no review` | Start a review, see below. |
 | The comment is older than the last pipeline change on the default branch | `stale pipeline` | Start a review, see below. |
 | The latest run is `completed`, `failure`, and newer than the comment | `failed` | Read why, see below. |
@@ -200,9 +208,10 @@ gh run view "$RUN" -R "$R" --log-failed 2>/dev/null | grep -E '::error::' | head
 | --- | --- |
 | Files outside `registry/` and `ercs/` | The pipeline refuses the pull request by design. Review by hand and tell the author. |
 | A check is red or not finished | The state is `checks red` or `running`, see "Skip a pull request whose other checks are red". |
+| The pull request has a newer commit | The head moved after the run started. Find the state again for the new head. |
 | No test report bundle yet | The run started before the bundle existed. Wait for `pr/<N>/index.json` on the `test-reports` branch to name the head commit, as "Start a review" says; then start a new run. |
 | More review units than an automatic review takes | Only an automatic run stops for this, and a note on the pull request says so. Start a review by hand. |
-| The model step failed, timed out, or a unit is above the size limit | The inputs are uploaded before the model step, so they exist: `gh api "repos/$R/actions/runs/$RUN/artifacts" --jq '.artifacts[].name'` lists `ai-review-inputs`. Every unit without an answer gets the state `self review`: the subagent reviews it itself, see "Review a unit yourself" in step 4. When `ai-review-inputs` is missing too, the collect step failed: a Sourcify outage is a reason to start a new run later; anything else is a `self review` from the bundle. |
+| The model step failed, timed out, or a unit is above the size limit | The inputs are uploaded before the model step, so they exist: `gh api "repos/$R/actions/runs/$RUN/artifacts" --jq '.artifacts[].name'` lists `ai-review-inputs`. The comment names the units without an answer under "Not reviewed". Every such unit gets the state `self review`: the subagent reviews it itself, see "Review a unit yourself" in step 4. When `ai-review-inputs` is missing too, the collect step failed: a Sourcify outage is a reason to start a new run later; anything else is a `self review` from the bundle. |
 
 ### Wait
 
