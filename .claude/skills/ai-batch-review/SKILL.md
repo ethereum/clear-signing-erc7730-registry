@@ -1,6 +1,6 @@
 ---
 name: ai-batch-review
-description: Batch review of open descriptor pull requests of the ERC-7730 registry. Approves the pending AI Review jobs, verifies every claim of the AI review comments against the descriptor and the tests, and against the contract source when in doubt, approves and merges the pull request or requests changes, and improves the AI review prompt from what it learned. Use when asked to batch review PRs, to verify AI review comments, to approve AI review jobs, or to improve prompt.md from real reviews.
+description: Batch review of open descriptor pull requests of the ERC-7730 registry. Starts the AI Review where a pull request has no current one, verifies every claim of the AI review comments against the descriptor and the tests, and against the contract source when in doubt, approves and merges the pull request or requests changes, and improves the AI review prompt from what it learned. Use when asked to batch review PRs, to verify AI review comments, to start AI reviews, or to improve prompt.md from real reviews.
 ---
 
 # Batch review of descriptor pull requests
@@ -39,7 +39,7 @@ Ask with AskUserQuestion, one question:
 - **Dry run (Recommended):** no review and no comment is posted, and nothing is merged, without a yes per action.
 - **Live:** post reviews and comments and merge the approved pull requests without asking. Prompt changes still stay local.
 
-In both modes, step 3 updates branches and approves AI Review jobs on its own.
+In both modes, step 3 starts AI Review runs on its own.
 
 Record the answer in `$WORK/mode`.
 
@@ -103,7 +103,7 @@ Then drop every pull request whose checks are red, except the `conflict` and `ou
 
 ```bash
 gh api "repos/$R/actions/runs?head_sha=$SHA&per_page=100" \
-  --jq '[.workflow_runs[] | select(.name != "AI Review")] | group_by(.name) | map(max_by(.created_at))
+  --jq '[.workflow_runs[] | select(.path != ".github/workflows/ai-review.yml")] | group_by(.name) | map(max_by(.created_at))
         | map("\(.name): \(.status) \(.conclusion // "-") \(.html_url)") | .[]'
 ```
 
@@ -125,69 +125,70 @@ This step runs without questions, in both modes. Its goal is one current comment
 
 ### Skip a pull request whose other checks are red
 
-Step 2 already dropped the pull requests with red checks, but the head may have moved since, and a check that was `running` has finished by now. Run the checks query of step 2 again on the head commit, with the same rule, before you update a branch or approve a job. When a check is red now, the state is `checks red`: skip the pull request, do nothing on it, and report it with the failing check and its link. A check that is still running gets the state `running`: wait for it, then look again.
+Step 2 already dropped the pull requests with red checks, but the head may have moved since, and a check that was `running` has finished by now. Run the checks query of step 2 again on the head commit, with the same rule, before you start a review or update a branch. When a check is red now, the state is `checks red`: skip the pull request, do nothing on it, and report it with the failing check and its link. A check that is still running gets the state `running`: wait for it, then look again.
 
 ### Find the state
 
-The review runs on the head commit. The latest AI Review run for that commit tells the state:
+A pull request gets one AI review on its own. Descriptor Test Results starts the workflow when it has published the test report bundle of a green test run, and the workflow reviews when the pull request is not a draft, has no AI review yet, and has at most the review units that `AI_REVIEW_AUTOMATIC_MAX_UNITS` in `ai-review.yml` allows. Every later review is started by hand. So no run belongs to the head commit, and the comment tells the state. Read the comments of the model:
 
 ```bash
 SHA=$(gh pr view "$N" -R "$R" --json headRefOid --jq .headRefOid)
-gh api "repos/$R/actions/runs?head_sha=$SHA&per_page=100" \
-  --jq '[.workflow_runs[] | select(.name == "AI Review")] | max_by(.created_at)
-        | {id, status, conclusion, created_at, html_url}'
-```
-
-| Result                                                                   | State                                           | What to do                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No run | `no run` | Update the branch with its base, see "Get a new run" below; the push fires the workflow when the pull request changes a file under `registry/**/*.json` or `ercs/**/*.json`. When no run appears after that, or when the update is refused, the pull request stays `no run`: skip it, post nothing on it, and tell the user in the chat and in the report. A batch review never reviews without an AI review to check. |
-| `status: waiting`                                                        | `waiting for approval`                          | Approve the job, see below.                                                                                                                                                                                                            |
-| `queued` or `in_progress`                                                | `running`                                       | Wait.                                                                                                                                                                                                                                  |
-| `completed`, `success`                                                   | `up to date` when the comments match, see below | Go on.                                                                                                                                                                                                                                 |
-| `completed`, `failure`                                                   | `failed`                                        | Read why, see below.                                                                                                                                                                                                                   |
-| Any completed run older than the last pipeline change on the base branch | `stale pipeline` | Get a new run, see below. |
-| A check other than AI Review is red for the head commit | `checks red` | Skip the pull request, see above. No branch update, no approval, no review. |
-
-The job that posts the comments is the last job of the same run. A comment is up to date when its marker is present and it was updated after that run started:
-
-```bash
 gh api "repos/$R/issues/$N/comments?per_page=100" \
   --jq '.[] | select(.user.type == "Bot" and (.body | startswith("<!-- ai-review:")))
-        | {id, marker: (.body | split("\n")[0]), updated_at}'
+        | {id, marker: (.body | split("\n")[0]), updated_at, commit: ((.body | capture("commit `(?<c>[0-9a-f]{7})`") | .c) // null),
+           run: (([.body | match("\\[Run\\]\\([^)]*/actions/runs/([0-9]+)\\)"; "g") | .captures[0].string] | last) // null)}'
 ```
 
-Compare `updated_at` with `created_at` of the successful run. The footer of a comment also names the commit, `commit \`abc1234\``, and links the run; when the commit is present it must equal the head commit. A comment that is older than the latest successful run, or that names another commit, is stale: the run that follows updates it in place. A comment from before the current renderer has no commit in the footer; the time comparison still holds.
+The marker names the model. Only the comment of `AI_REVIEW_MODEL` in `ai-review.yml` counts: a comment with another marker comes from an older pipeline. `commit` is the commit that the comment reviewed, from its footer; a comment without one is from before the current renderer and counts as no comment.
 
-### Check that the run used the current pipeline
-
-The workflow file, the scripts, the prompt and the spec come from the base branch at the time the run was created, not from the pull request. When the base branch changed any of them after that, the comment comes from an old pipeline. Compare the run's `created_at` with the last commit on the base branch that touched the pipeline:
+`run` is the run that wrote the comment, from the link in its footer. A run writes its comment also when it has no answer for some units, and then it ends red. So read how the run of the comment ended:
 
 ```bash
-BASE=$(gh pr view "$N" -R "$R" --json baseRefName --jq .baseRefName)
+gh api "repos/$R/actions/runs/$RUN" --jq '{status, conclusion}'
+```
+
+The runs of a pull request have the name `AI Review of #<N>`, with ` (automatic)` at the end for an automatic start. The latest one:
+
+```bash
+gh api "repos/$R/actions/workflows/ai-review.yml/runs?per_page=100" \
+  --jq "[.workflow_runs[] | select(.display_title | test(\"^AI Review of #$N( |\$)\"))] | max_by(.created_at)
+        | {id, display_title, status, conclusion, created_at, html_url}"
+```
+
+| Result | State | What to do |
+| --- | --- | --- |
+| The latest run is `queued` or `in_progress` | `running` | Wait. |
+| The comment names the head commit, is newer than the last pipeline change, see below, and its run ended `success` | `up to date` | Go on. |
+| The comment names the head commit, is newer than the last pipeline change, and its run ended `failure` | `failed` | Read why, see below. Some units have no answer. |
+| No comment, or the comment names another commit | `no review` | Start a review, see below. |
+| The comment is older than the last pipeline change on the default branch | `stale pipeline` | Start a review, see below. |
+| The latest run is `completed`, `failure`, and newer than the comment | `failed` | Read why, see below. |
+| A check other than AI Review is red for the head commit | `checks red` | Skip the pull request, see above. No review. |
+
+A green run does not prove a review. An automatic start that has nothing to review ends green: the job `Review` is skipped, and the summary of the job `Decide whether to review` gives the reason.
+
+### Check that the comment comes from the current pipeline
+
+A run uses the workflow file, the scripts, the prompt and the spec of the default branch as they are when it starts, not those of the pull request. When the default branch changed any of them after the comment was written, the comment comes from an old pipeline. Compare `updated_at` of the comment with the last commit on the default branch that touched the pipeline:
+
+```bash
+BASE=$(gh api "repos/$R" --jq .default_branch)
 for path in .github/workflows/ai-review.yml .github/scripts/ai-review specs/erc-7730.md; do
   gh api "repos/$R/commits?sha=$BASE&path=$path&per_page=1" --jq '.[0] | "\(.commit.committer.date) \(.sha[0:7]) '"$path"'"'
 done
 ```
 
-When the latest of these dates is after `created_at` of the run, the state is `stale pipeline`, and the comment does not show what the current prompt would say.
+When the latest of these dates is after `updated_at` of the comment, the state is `stale pipeline`, and the comment does not show what the current prompt would say.
 
-### Get a new run
-
-A re-run does not help: a re-run uses the base commit of the original event. Only a new event gives a new run. Update the branch with its base, which merges the base branch into the pull request branch and fires `synchronize`:
+### Start a review
 
 ```bash
-gh api -X PUT "repos/$R/pulls/$N/update-branch"
+gh workflow run ai-review.yml -R "$R" -f pr="$N"
 ```
 
-The call needs write access to the head branch: a branch of the repository itself, or a fork with "allow edits from maintainers" on. When it succeeds, a new waiting run appears within a minute; find it with the state query. Do not approve it yet: the merge commit is a new head, and its test report bundle does not exist until Descriptor Tests has run on it. Wait for the bundle as "Approve a waiting job" says, then approve.
+The run reads the pull request when it starts and reviews the head commit with the pipeline of the default branch, so a new review needs no new commit. A start by hand has no unit limit and reviews a draft too.
 
-When the merge has a conflict, the state is `conflict`: do nothing more on the pull request in this step and give it no subagent. It gets the change request of "Request changes without a review" in step 4, which asks the author to resolve the conflict. Read `mergeable` again for every pull request of the batch before you approve its job: master moves, and a pull request that step 2 saw as mergeable can conflict now.
-
-When the call is refused, or when the branch is already up to date, no new run is possible from your side either. Never close and reopen the pull request to force one: that notifies everyone, runs every workflow again, and is not what a close means. Instead, review with the comment that exists, and record in the scorecard which pipeline commit produced it, so a finding is scored against the prompt that produced it and not against the current one. When the refusal is the fork setting, say in the review that the author can get a fresh review by updating the branch with master. List every branch you updated in the report.
-
-### Approve a waiting job
-
-The review job reads the test report bundle of the head commit, and the bundle is published one to three minutes after Descriptor Tests completes. A run that waits for approval exists long before that: it is created at the push. A job approved before the bundle exists fails at "Find the test report bundle of the head commit" and costs a re-run and a second approval. So approve only when `pr/<N>/index.json` on the `test-reports` branch names the head commit; poll it every 10 seconds, at most 90 times, which is 15 minutes:
+The review job reads the test report bundle of the head commit, and the bundle is published one to three minutes after Descriptor Tests completes. A run that starts before the bundle exists fails at "Find the test report bundle of the head commit". So start only when `pr/<N>/index.json` on the `test-reports` branch names the head commit; poll it every 10 seconds, at most 90 times, which is 15 minutes:
 
 ```bash
 for i in $(seq 1 90); do
@@ -196,38 +197,52 @@ for i in $(seq 1 90); do
 done
 ```
 
-A foreground `sleep` is blocked in Claude Code, so run the loop in the background, or poll with the Monitor tool, as the "Wait" section says. When the loop ends and the bundle is still missing, look at the Descriptor Tests run of the head commit: when it failed, the state is `checks red`; when it is still running, wait more.
+A foreground `sleep` is blocked in Claude Code, so run the loop in the background, or poll with the Monitor tool, as the "Wait" section says. When the loop ends and the bundle is still missing, look at the Descriptor Tests run of the head commit: when it failed, the state is `checks red`; when it is still running, wait more; when it is green, the bundle was not published, see "Update the branch".
 
-The run waits on the environment `ai-review`. Approve it through the API:
+The command prints the link of the run. When your `gh` prints none, find the run by its name:
 
 ```bash
-RUN=<id>
-ENV=$(gh api "repos/$R/actions/runs/$RUN/pending_deployments" --jq '.[0].environment.id')
-jq -n --argjson e "$ENV" '{environment_ids: [$e], state: "approved", comment: "Batch review"}' \
-  | gh api -X POST "repos/$R/actions/runs/$RUN/pending_deployments" --input -
+gh api "repos/$R/actions/workflows/ai-review.yml/runs?event=workflow_dispatch&per_page=50" \
+  --jq "[.workflow_runs[] | select(.display_title == \"AI Review of #$N\")] | max_by(.created_at) | {id, status, created_at, html_url}"
 ```
 
-Approve every waiting job of the batch without asking, in both modes: the approval costs one model run per unit and posts the comment, and that is what the batch is for. List the approved runs in the report.
+Start a review for every `no review` and `stale pipeline` pull request of the batch without asking, in both modes: the start costs one model run per unit and posts the comment, and that is what the batch is for. Never start a review while the state is `running`: a new review cancels the review in progress of the same pull request. List the runs you started in the report.
+
+### Update the branch
+
+A branch update is only for a head commit that has no test report bundle and no test run in progress. It merges the base branch into the pull request branch, the push runs the tests, and Descriptor Test Results publishes the bundle of the merge commit:
+
+```bash
+gh api -X PUT "repos/$R/pulls/$N/update-branch"
+```
+
+The call needs write access to the head branch: a branch of the repository itself, or a fork with "allow edits from maintainers" on. The merge commit is a new head. Wait for its bundle, then find the state again before you start a review: the published bundle starts an automatic run, and that run reviews by itself when the pull request has no AI review yet.
+
+When the merge has a conflict, the state is `conflict`: do nothing more on the pull request in this step and give it no subagent. It gets the change request of "Request changes without a review" in step 4, which asks the author to resolve the conflict. Read `mergeable` again for every pull request of the batch before you start its review: master moves, and a pull request that step 2 saw as mergeable can conflict now.
+
+When the call is refused, or when the branch is already up to date, the pull request stays without a bundle and without a review, and the state is `no run`: skip it, post nothing on it, and tell the user in the chat and in the report. A batch review never reviews without an AI review to check. Never close and reopen the pull request to force new runs: that notifies everyone, runs every workflow again, and is not what a close means. List every branch you updated in the report.
 
 ### Read why a run failed
 
-The review job writes the reason in its summary. Read it:
+The failed job writes the reason in its summary. Read it:
 
 ```bash
 gh api "repos/$R/actions/runs/$RUN/jobs" --jq '.jobs[] | {id, name, conclusion}'
 gh run view "$RUN" -R "$R" --log-failed 2>/dev/null | grep -E '::error::' | head
 ```
 
-| Reason                                | What to do                                                                                                                                                                                                                                                                              |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Files outside `registry/` and `ercs/` | The pipeline refuses the pull request by design. The state is `outside files`; step 2 normally finds it before a job is approved. No review by hand: the pull request gets the change request of "Request changes without a review" in step 4. |
+| Reason | What to do |
+| --- | --- |
+| Files outside `registry/` and `ercs/` | The pipeline refuses the pull request by design. The state is `outside files`; step 2 normally finds it before a review starts. No review by hand: the pull request gets the change request of "Request changes without a review" in step 4. |
 | A check is red or not finished | The state is `checks red` or `running`, see "Skip a pull request whose other checks are red". |
-| No test report bundle yet             | The job was approved before the bundle existed. Wait for `pr/<N>/index.json` on the `test-reports` branch to name the head commit, as "Approve a waiting job" says; then re-run the failed job with `gh run rerun "$RUN" --failed -R "$R"`, which asks for approval again, and approve it. |
-| The model step failed, timed out, or a unit is above the size limit | The inputs are uploaded before the model step, so they exist: `gh api "repos/$R/actions/runs/$RUN/artifacts" --jq '.artifacts[].name'` lists `ai-review-inputs`. Every unit without an answer gets the state `self review`: the subagent reviews it itself, see "Review a unit yourself" in step 4. When `ai-review-inputs` is missing too, the collect step failed: a Sourcify outage is a reason to re-run the job later; anything else is a `self review` from the bundle. |
+| The pull request has a newer commit | The head moved after the run started. Find the state again for the new head. |
+| No test report bundle yet | The run started before the bundle existed. Wait for `pr/<N>/index.json` on the `test-reports` branch to name the head commit, as "Start a review" says; then start a new run. |
+| More review units than an automatic review takes | Only an automatic run stops for this, and a note on the pull request says so. Start a review by hand. |
+| The model step failed, timed out, or a unit is above the size limit | The inputs are uploaded before the model step, so they exist: `gh api "repos/$R/actions/runs/$RUN/artifacts" --jq '.artifacts[].name'` lists `ai-review-inputs`. The comment names the units without an answer under "Not reviewed". Every such unit gets the state `self review`: the subagent reviews it itself, see "Review a unit yourself" in step 4. When `ai-review-inputs` is missing too, the collect step failed: a Sourcify outage is a reason to start a new run later; anything else is a `self review` from the bundle. |
 
 ### Wait
 
-Run `gh run watch "$RUN" -R "$R" --exit-status` in the background, or poll the run every 60 seconds with the Monitor tool. The review job has a 60 minute timeout, the post job 10. When all runs of the batch are done, read the state again: every pull request must be `up to date`, `self review` for named units, `no run`, `checks red`, `conflict`, `outside files`, `failed` with a reason you reported, or `stale pipeline` with the refusal you reported. Only then go on. A `no run` or `checks red` pull request gets no subagent in step 4 and appears in the report as skipped. A `conflict` or `outside files` pull request gets no subagent either; it gets a change request, see step 4.
+Run `gh run watch "$RUN" -R "$R" --exit-status` in the background, or poll the run every 60 seconds with the Monitor tool. The review job has a 60 minute timeout, the post job 10. When all runs of the batch are done, read the state again: every pull request must be `up to date`, `self review` for named units, `no run`, `checks red`, `conflict`, `outside files`, or `failed` with a reason you reported. Only then go on. A `no run` or `checks red` pull request gets no subagent in step 4 and appears in the report as skipped. A `conflict` or `outside files` pull request gets no subagent either; it gets a change request, see step 4.
 
 ## Step 4: review each pull request
 
