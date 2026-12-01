@@ -27,7 +27,14 @@ One quick human pass over `display.formats` — minutes of work that catches the
 
 This is a plausibility read, not verification against the contract source — that remains the auditors' job.
 
-### 4. One entity per PR
+### 4. Standard functions
+
+CI fails when a contract implements ERC-20, ERC-4626, ERC-721, ERC-7540 or a permit and the registry does not cover it (see the [requirement](../README.md#pull-request-content-requirements)). Two cases are only warnings, and the reviewer decides:
+
+- **Only standard token functions.** Do not merge the descriptor: wallets build the display of a plain token on the fly. Accept it only when the standard display is wrong for the token, for example a fee on transfer or a rebasing amount. Other labels or another intent are not a reason.
+- **Own formats without the `ercs/` include.** Accept it when the contract uses other parameter names than the `ercs/` file, because the linter requires the names of the verified ABI. Otherwise ask for the include.
+
+### 5. One entity per PR
 
 A PR should only touch files inside a single `registry/<entity_name>/` folder. Be suspicious of PRs that modify or delete files of a _different_ entity than the one they claim to change — CI validates naming and index consistency, but not whose folder a PR touches.
 
