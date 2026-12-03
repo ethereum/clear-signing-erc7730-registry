@@ -17,7 +17,7 @@
     "owner": "Cleave",
     "contractName": "CleaveSwapShell",
     "info": { "url": "https://cleave.fi" },
-    "enums": { "wrappedNativeOut": { "true": "Keep wrapped", "false": "Unwrap to native" } }
+    "enums": { "wrappedNativeOut": { "true": "Receive wrapped token", "false": "Receive native coin" } }
   },
   "display": {
     "definitions": {
@@ -33,7 +33,7 @@
       "swapWithBlob((address tokenIn,address tokenOut,uint256 amountIn,uint256 minAmountOut,uint256 deadline,address recipient,address referrer,uint16 referralFeeBps,bool wethAsErc20) params,bytes blob)": {
         "$id": "swapWithBlob",
         "intent": "Swap",
-        "interpolatedIntent": "Swap {params.amountIn}",
+        "interpolatedIntent": "Swap {params.amountIn} for at least {params.minAmountOut} to {params.recipient}",
         "fields": [
           { "path": "params.amountIn", "label": "Amount in", "format": "tokenAmount", "params": { "tokenPath": "params.tokenIn" } },
           {
@@ -52,7 +52,7 @@
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"] }
           },
-          { "path": "@.value", "label": "Native value sent", "format": "amount" },
+          { "path": "@.value", "label": "Paid in native (the amount in)", "format": "amount" },
           { "path": "params.tokenIn", "label": "Token in", "visible": "never" },
           { "path": "params.tokenOut", "label": "Token out", "visible": "never" },
           { "path": "blob", "label": "Route", "visible": "never" }
@@ -61,7 +61,7 @@
       "swapWithBlobAndPermit2((address tokenIn,address tokenOut,uint256 amountIn,uint256 minAmountOut,uint256 deadline,address recipient,address referrer,uint16 referralFeeBps,bool wethAsErc20) params,bytes blob,(((address token,uint256 amount) permitted,uint256 nonce,uint256 deadline) permit,bytes signature) permitData)": {
         "$id": "swapWithBlobAndPermit2",
         "intent": "Swap with Permit2",
-        "interpolatedIntent": "Swap {params.amountIn}",
+        "interpolatedIntent": "Swap {params.amountIn} for at least {params.minAmountOut} to {params.recipient}",
         "fields": [
           { "path": "params.amountIn", "label": "Amount in", "format": "tokenAmount", "params": { "tokenPath": "params.tokenIn" } },
           {
@@ -92,7 +92,7 @@
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"] }
           },
-          { "path": "@.value", "label": "Native value sent", "format": "amount" },
+          { "path": "@.value", "label": "Paid in native (the amount in)", "format": "amount" },
           { "path": "params.tokenIn", "label": "Token in", "visible": "never" },
           { "path": "params.tokenOut", "label": "Token out", "visible": "never" },
           { "path": "blob", "label": "Route", "visible": "never" },
