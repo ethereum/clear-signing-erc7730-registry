@@ -390,6 +390,32 @@ The author can get this wrong in three ways. Each one is a warning by the `array
 - **Unpaired arrays in bundled order.** The function uses each array on its own, but the signer reads one element of each array together, as a pair. The fix is to take the fields out of the group. This one is a critical when a pair shown gives a recipient another amount or asset than the code does.
 - **Elements together with no mark between them.** The order is right, but the signer cannot see where one element ends and the next starts: each element has many lines, or not every element shows the same lines. The signer reads one long list of fields. The fix is a `separator` on the first field of the group, such as `"Offer item {index}"`. Two lines for each element, such as "To" and "Amount", need no separator.
 
+#### Descriptors that repeat each other
+
+The CI review reads one unit in one request, with the includes resolved. So it cannot see that two descriptors of a pull request are copies of each other, and this check is yours. Copies cost twice: a later fix in one copy does not reach the others, and a reviewer must read the same formats once per file (learned on #2293, 2026-12-03: 31 descriptors with three different `display` sections between them).
+
+The convention of the registry, from `README.md`: what descriptors of one entity share goes into a file `common-<name>.json` at the top level of the entity folder, without the `calldata` or `eip712` prefix, and each descriptor includes it. The common file holds `display` and the `metadata` that is the same for all, such as `owner` and `info`, and its `context` has no deployments. The descriptor keeps `$schema`, `includes`, `context` with its `$id` and its deployments, and the `metadata` that is its own, such as `contractName`. A value that differs for each descriptor and that a format needs, such as the token of an amount, goes into `metadata.constants` under one name in every descriptor, and the common file refers to it with `$.metadata.constants.<name>`. Each descriptor keeps its own test file. `registry/symbiotic/common-VaultV1.json` with its `calldata-VaultV1-*.json` files and `registry/kiln/common-KilnVaults.json` show the shape.
+
+Group the descriptors of the pull request at its head by their `display` section:
+
+```bash
+for f in $(find "$WORK/$N/head/registry" -maxdepth 2 \( -name 'calldata-*.json' -o -name 'eip712-*.json' \)); do
+  echo "$(jq -cS '.display' "$f" | sha1sum | cut -c1-8) $(jq -r '.includes // "-"' "$f") $f"
+done | sort
+```
+
+A descriptor that includes a file has only its own overrides in `display`, so read the `includes` column with the hash. For two groups with the same format keys, look at the difference: `diff <(jq -S .display a.json) <(jq -S .display b.json)`. Also look at the descriptors of the same entity on the base branch: a new descriptor can repeat one that is there already, or a common file can exist that the new descriptor does not include.
+
+- **Equal `display` in two or more descriptors that the pull request adds or changes, and no include:** a Change needed. Ask for one common file and name each descriptor that must include it.
+- **Equal except for the name of a constant**, such as `$.metadata.constants.tokenAddress` in one file and `$.metadata.constants.fraxAddress` in another: the same Change needed, with one name for the constant in every descriptor.
+- **A real difference between two groups**, such as a label, a param or a format that only one group has: two common files, or a common file and an override in the descriptor. Check first that the difference is intended and follows from the code. A label that differs for no reason is a finding of its own.
+- **A common file that fits exists and a new descriptor repeats its content:** a Change needed to include it.
+- **A descriptor with an attestation in `sigs/` that the pull request does not change in content:** leave it out of the request. A change to the file changes the hash that the attestation signs, and the author must then delete the attestation. Say in the comment that this descriptor can move to the common file in a later change.
+
+One descriptor that the pull request adds and that repeats nothing is not a case. Two formats that are equal inside one descriptor are not a case either: `display.definitions` can shorten them, and that is a suggestion at most.
+
+Put the comment on the `"display"` line of the first descriptor of each group. List the files of the group in it, and give the common file and one including descriptor as JSON snippets. The comment says that the change must not change what any test case renders: the expected renderings stay as they are.
+
 ### Check an earlier change request
 
 Step 2 keeps a pull request in the batch when a file of it changed after the latest `CHANGES_REQUESTED` review of another reviewer. A changed file does not prove that the author did what the review asked. An approval on top of an open change request tells the author that the work is done when it is not (learned on #3019, 2026-12-03: the batch review approved while the description still closed an issue that the pull request does not fix).
@@ -419,6 +445,7 @@ Block, that is request changes, when at least one of these holds:
 - a confirmed warning whose fix is clear and that changes what the signer reads about an asset, amount, recipient or action;
 - the latest review of another reviewer is `CHANGES_REQUESTED`, on the head commit or on an older one, and "Check an earlier change request" found an item that is not addressed; the review names each open item;
 - a part of the descriptor cannot be checked because the source is not verified or a proxy does not resolve, and that part shows an asset, amount or recipient.
+- two or more descriptors that the pull request adds or changes repeat the same `display` and no common file holds it, see "Descriptors that repeat each other".
 
 An `array-display` warning blocks only for a format that the pull request adds or whose `fields` it changes. For a format that is the same in `base` and in `head`, the warning goes into the review as a suggestion.
 
