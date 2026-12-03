@@ -21,7 +21,7 @@
       "swap(bytes32 quoteId, uint256 flags, (address user, address inputToken, uint256 inputAmount) input, (address receiver, uint256 amount) fee, (address target, address approvalSpender, address outputToken, uint256 value, uint256 minOutput, uint256 returnDataWordOffset) swapData, bytes swapCallData, address receiver)": {
         "$id": "swap",
         "intent": "Swap",
-        "interpolatedIntent": "Swap {input.inputAmount} for at least {swapData.minOutput} to {receiver}",
+        "interpolatedIntent": "Swap {input.inputAmount} for at least {swapData.minOutput} before fee",
         "fields": [
           {
             "path": "input.inputAmount",
@@ -30,9 +30,10 @@
             "params": { "tokenPath": "input.inputToken", "nativeCurrencyAddress": "$.metadata.constants.addressAsEth" },
             "visible": "always"
           },
+          { "path": "@.value", "label": "Native token sent", "format": "amount", "visible": "always" },
           {
             "path": "swapData.minOutput",
-            "label": "Minimum to receive",
+            "label": "Min. out before fee",
             "format": "tokenAmount",
             "params": { "tokenPath": "swapData.outputToken", "nativeCurrencyAddress": "$.metadata.constants.addressAsEth" },
             "visible": "always"
@@ -52,14 +53,26 @@
             "visible": "always"
           },
           { "path": "fee.amount", "label": "Fee (in token units)", "format": "raw", "visible": "always" },
+          {
+            "path": "fee.receiver",
+            "label": "Fee receiver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "swapCallData",
+            "label": "Swap call",
+            "format": "calldata",
+            "params": { "calleePath": "swapData.target", "amountPath": "swapData.value", "spenderPath": "@.to" },
+            "visible": "always"
+          },
           { "path": "quoteId", "label": "Quote ID", "visible": "never" },
           { "path": "flags", "label": "Flags", "visible": "never" },
           { "path": "input.user", "label": "User", "visible": "never" },
-          { "path": "fee.receiver", "label": "Fee receiver", "visible": "never" },
           { "path": "swapData.approvalSpender", "label": "Approval spender", "visible": "never" },
           { "path": "swapData.value", "label": "Swap value", "visible": "never" },
-          { "path": "swapData.returnDataWordOffset", "label": "Return data offset", "visible": "never" },
-          { "path": "swapCallData", "label": "Swap data", "visible": "never" }
+          { "path": "swapData.returnDataWordOffset", "label": "Return data offset", "visible": "never" }
         ]
       }
     }
