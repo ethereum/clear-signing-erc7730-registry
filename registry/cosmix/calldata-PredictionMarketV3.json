@@ -24,7 +24,7 @@
     "formats": {
       "buyShares(bytes32 marketId, uint8 option, uint256 amount)": {
         "intent": "Place bet",
-        "interpolatedIntent": "Bet {amount} on option {option}",
+        "interpolatedIntent": "Bet {amount} on option index {option}",
         "fields": [
           {
             "path": "marketId",
@@ -69,8 +69,8 @@
         ]
       },
       "withdrawFees(bytes32 marketId)": {
-        "intent": "Withdraw fees",
-        "interpolatedIntent": "Withdraw market fees",
+        "intent": "Pay out market fees",
+        "interpolatedIntent": "Send market fees to treasury and creator",
         "fields": [
           {
             "path": "marketId",
@@ -151,7 +151,7 @@
       },
       "resolveMarket(bytes32 marketId, uint8 winningOption)": {
         "intent": "Resolve market",
-        "interpolatedIntent": "Resolve market: option {winningOption} wins",
+        "interpolatedIntent": "Resolve: option index {winningOption} wins (void if no bets on it)",
         "fields": [
           {
             "path": "marketId",
@@ -246,12 +246,12 @@
         ]
       },
       "transferOwnership(address newOwner)": {
-        "intent": "Transfer ownership",
-        "interpolatedIntent": "Transfer ownership to {newOwner}",
+        "intent": "Propose new owner",
+        "interpolatedIntent": "Propose {newOwner} as new owner (zero cancels)",
         "fields": [
           {
             "path": "newOwner",
-            "label": "New owner",
+            "label": "Pending owner",
             "format": "addressName",
             "params": {
               "types": [
@@ -327,8 +327,8 @@
         ]
       },
       "overrideResolution(bytes32 marketId, uint8 newWinningOption)": {
-        "intent": "Override result",
-        "interpolatedIntent": "Change winning option to {newWinningOption}",
+        "intent": "Override result, unfreeze, pay now",
+        "interpolatedIntent": "Change winning option to index {newWinningOption} (void if no bets on it)",
         "fields": [
           {
             "path": "marketId",
@@ -344,7 +344,7 @@
       },
       "voidMarket(bytes32 marketId)": {
         "intent": "Void market",
-        "interpolatedIntent": "Void market and refund all bets",
+        "interpolatedIntent": "Void market, open refunds, bonus to treasury",
         "fields": [
           {
             "path": "marketId",
@@ -378,7 +378,7 @@
       },
       "setChallengeParams(uint256 delay, uint256 marketLimit, uint256 windowLimit)": {
         "intent": "Set payout safeguard",
-        "interpolatedIntent": "Set payout delay {delay}",
+        "interpolatedIntent": "Delay {delay}, instant limits {marketLimit} / {windowLimit}",
         "fields": [
           {
             "path": "delay",
@@ -405,7 +405,7 @@
       },
       "rescueTokens(address token, address to, uint256 amount)": {
         "intent": "Rescue tokens",
-        "interpolatedIntent": "Return {amount} sent by mistake to {to}",
+        "interpolatedIntent": "Rescue {amount}: send it to {to}",
         "fields": [
           {
             "path": "token",
