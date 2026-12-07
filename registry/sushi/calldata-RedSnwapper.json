@@ -12,7 +12,12 @@
       "snwap(address tokenIn,uint256 amountIn,address recipient,address tokenOut,uint256 amountOutMin,address executor,bytes executorData)": {
         "intent": "Swap",
         "fields": [
-          { "path": "amountIn", "label": "Amount to Send", "format": "tokenAmount", "params": { "tokenPath": "tokenIn" } },
+          {
+            "path": "amountIn",
+            "label": "Amount to Send",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn", "nativeCurrencyAddress": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE" }
+          },
           {
             "path": "amountOutMin",
             "label": "Minimum to Receive",
@@ -25,13 +30,13 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] }
           },
-          { "path": "@.value", "label": "ETH Sent", "format": "amount", "visible": { "mustMatch": [0] } },
+          { "path": "@.value", "label": "ETH Sent", "format": "amount" },
           { "path": "tokenIn", "label": "Token In", "visible": "never" },
           { "path": "tokenOut", "label": "Token Out", "visible": "never" },
           { "path": "executor", "label": "Executor", "visible": "never" },
           { "path": "executorData", "label": "Executor Data", "visible": "never" }
         ],
-        "interpolatedIntent": "Swap {amountIn} for at least {amountOutMin} to {recipient}"
+        "interpolatedIntent": "Swap {amountIn} for at least {amountOutMin} to {recipient}, with {@.value} attached"
       }
     }
   }
