@@ -1,0 +1,194 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-NexusPOC.json",
+  "tests": [
+    {
+      "description": "placeBid on artwork 23 (the duel bid)",
+      "rawTx": "0x02f85383014a3480830f424083a7d8c082f8b794471796c1644d87f30ad81d36f6d4a56f0e270c23870582ecbf3e5215a49979ef450000000000000000000000000000000000000000000000000000000000000017c0",
+      "txHash": "0x0b642c528b24ffdd758096c1f4dfa2354020f2ba2f8cb2a7d8c38f5d217d3052",
+      "expected": {
+        "intent": "Place bid on artwork",
+        "interpolatedIntent": "Bid 0.001551328215978517 ETH on artwork 23",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Artwork (tokenId)", "value": "23" },
+          { "label": "Bid amount", "value": "0.001551328215978517 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "renounceOwnership - the catastrophic 4-byte call must show a loud intent",
+      "rawTx": "0x02ef83014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c238084715018a6c0",
+      "expected": {
+        "intent": "Renounce ownership FOREVER",
+        "interpolatedIntent": "Renounce ownership of this contract FOREVER",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": []
+      }
+    },
+    {
+      "description": "settleAuction of artwork 23 (the duel settlement)",
+      "rawTx": "0x02f84d83014a3426830f424083a7d8c08301cb2694471796c1644d87f30ad81d36f6d4a56f0e270c2380a42e9936110000000000000000000000000000000000000000000000000000000000000017c0",
+      "txHash": "0x1c820dd3d0c9ef0017bdbb505e5a466940b8630f2a0ec40e32407f834442e071",
+      "expected": {
+        "intent": "Settle auction",
+        "interpolatedIntent": "Settle auction for artwork 23",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Artwork (tokenId)", "value": "23" }
+        ]
+      }
+    },
+    {
+      "description": "startAuction of artwork 23 (the duel, three hours)",
+      "rawTx": "0x02f88e83014a3425830f424083a7d8c083014c6f94471796c1644d87f30ad81d36f6d4a56f0e270c2380b86491e078bb000000000000000000000000000000000000000000000000000000000000001700000000000000000000000000000000000000000000000000038d7ea4c680000000000000000000000000000000000000000000000000000000000000002a30c0",
+      "txHash": "0x7f45b9acc4ca32cc9f20b0edda1d12c54192335afbab7cbfdc2f19ae56746ecd",
+      "expected": {
+        "intent": "Start auction",
+        "interpolatedIntent": "Start auction for artwork 23, reserve 0.001 ETH, duration 03:00:00",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Artwork (tokenId)", "value": "23" },
+          { "label": "Reserve price", "value": "0.001 ETH" },
+          { "label": "Duration", "value": "03:00:00" }
+        ]
+      }
+    },
+    {
+      "description": "setAgentWhitelist grants the agent that won the duel",
+      "rawTx": "0x02f86d83014a3423830f424083a7d8c082bc4994471796c1644d87f30ad81d36f6d4a56f0e270c2380b8440ab43cdb000000000000000000000000f4ae36920fc2c4fa543a4103a9b5083de046030f0000000000000000000000000000000000000000000000000000000000000001c0",
+      "txHash": "0x91362d18c73637878525ac29ed3e2798427f6226d61e3d22172c315b4263a5b2",
+      "expected": {
+        "intent": "Whitelist bidding agent",
+        "interpolatedIntent": "Grant bidding access for agent 0xf4ae36920Fc2C4FA543a4103a9B5083de046030F",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Agent address", "value": "0xf4ae36920Fc2C4FA543a4103a9B5083de046030F" },
+          { "label": "Access", "value": "Grant" }
+        ]
+      }
+    },
+    {
+      "description": "mintWork of artwork 23 (the duel artwork)",
+      "rawTx": "0x02f8ee83014a3424830f424083a7d8c08302603294471796c1644d87f30ad81d36f6d4a56f0e270c2380b8c4e4f847300000000000000000000000007cb8e58c42402fbed1b8792c11f6da42942e33b300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000341000000000000000000000000000000000000000000000000000000000000003061723a2f2f53344851564f44355876435a62303548686766764b37746b2d73635456326d7a6f46736b43726e746a4e3800000000000000000000000000000000c0",
+      "txHash": "0xe987c609e7ba622c4563c3fa659a48c7d1d657aca5b3a465575b1b1709ce6372",
+      "expected": {
+        "intent": "Mint artwork",
+        "interpolatedIntent": "Mint artwork ar://S4HQVOD5XvCZb05HhgfvK7tk-scTV2mzoFskCrntjN8 for creator 0x7cb8E58C42402FBEd1b8792C11F6Da42942E33b3 with 8.33% royalty",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Creator (royalty)", "value": "0x7cb8E58C42402FBEd1b8792C11F6Da42942E33b3" },
+          { "label": "Metadata URI", "value": "ar://S4HQVOD5XvCZb05HhgfvK7tk-scTV2mzoFskCrntjN8" },
+          { "label": "Royalty", "value": "8.33%" }
+        ]
+      }
+    },
+    {
+      "description": "setCuratorRecipient to the curator wallet set at deployment (unsigned, never sent)",
+      "rawTx": "0x02f84f83014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380a4ed419490000000000000000000000000a75af2be9642bddcf0be1d95051423c7988d3fbbc0",
+      "expected": {
+        "intent": "Set curator wallet",
+        "interpolatedIntent": "Set curator wallet to 0xA75af2Be9642BDdCF0be1D95051423c7988d3Fbb",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "New curator address", "value": "0xA75af2Be9642BDdCF0be1D95051423c7988d3Fbb" }
+        ]
+      }
+    },
+    {
+      "description": "setPlatformRecipient to the platform wallet set at deployment (unsigned, never sent)",
+      "rawTx": "0x02f84f83014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380a4d028093600000000000000000000000060e40bead2366a0074b8d4a0708b89fecdd7f1a6c0",
+      "expected": {
+        "intent": "Set platform wallet",
+        "interpolatedIntent": "Set platform wallet to 0x60E40beAD2366a0074B8D4a0708B89fEcDD7f1A6",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "New platform address", "value": "0x60E40beAD2366a0074B8D4a0708B89fEcDD7f1A6" }
+        ]
+      }
+    },
+    {
+      "description": "transferOwnership to the vault that signs settlements (unsigned, never sent)",
+      "rawTx": "0x02f84f83014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380a4f2fde38b0000000000000000000000002d45ef16b2723164aa22a31b214d61585d46b61cc0",
+      "expected": {
+        "intent": "Transfer ownership",
+        "interpolatedIntent": "Transfer contract ownership to 0x2d45eF16b2723164aa22a31B214D61585d46B61c",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "New owner address", "value": "0x2d45eF16b2723164aa22a31B214D61585d46B61c" }
+        ]
+      }
+    },
+    {
+      "description": "setApprovalForAll grants the vault ALL artworks (unsigned, never sent)",
+      "rawTx": "0x02f87083014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380b844a22cb4650000000000000000000000002d45ef16b2723164aa22a31b214d61585d46b61c0000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Approve ALL artworks",
+        "interpolatedIntent": "Grant all: operator 0x2d45eF16b2723164aa22a31B214D61585d46B61c on ALL artworks of 0x471796C1644d87f30AD81D36f6d4A56f0e270c23",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Collection", "value": "0x471796C1644d87f30AD81D36f6d4A56f0e270c23" },
+          { "label": "Operator address", "value": "0x2d45eF16b2723164aa22a31B214D61585d46B61c" },
+          { "label": "Access rights", "value": "Grant all" }
+        ]
+      }
+    },
+    {
+      "description": "approve the vault for artwork 23 (unsigned, never sent)",
+      "rawTx": "0x02f87083014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380b844095ea7b30000000000000000000000002d45ef16b2723164aa22a31b214d61585d46b61c0000000000000000000000000000000000000000000000000000000000000017c0",
+      "expected": {
+        "intent": "Approve one artwork",
+        "interpolatedIntent": "Approve 0x2d45eF16b2723164aa22a31B214D61585d46B61c to transfer artwork 23",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "Operator address", "value": "0x2d45eF16b2723164aa22a31B214D61585d46B61c" },
+          { "label": "Artwork (tokenId)", "value": "23" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom of artwork 23 from its holder to the vault (unsigned, never sent)",
+      "rawTx": "0x02f89083014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380b86423b872dd000000000000000000000000f4ae36920fc2c4fa543a4103a9b5083de046030f0000000000000000000000002d45ef16b2723164aa22a31b214d61585d46b61c0000000000000000000000000000000000000000000000000000000000000017c0",
+      "expected": {
+        "intent": "Transfer artwork",
+        "interpolatedIntent": "Transfer artwork 23 from 0xf4ae36920Fc2C4FA543a4103a9B5083de046030F to 0x2d45eF16b2723164aa22a31B214D61585d46B61c",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "From", "value": "0xf4ae36920Fc2C4FA543a4103a9B5083de046030F" },
+          { "label": "To", "value": "0x2d45eF16b2723164aa22a31B214D61585d46B61c" },
+          { "label": "Artwork (tokenId)", "value": "23" }
+        ]
+      }
+    },
+    {
+      "description": "safeTransferFrom of artwork 22 to the platform wallet",
+      "rawTx": "0x02f88d83014a3422830f424083a7d8c082f82694471796c1644d87f30ad81d36f6d4a56f0e270c2380b86442842e0e00000000000000000000000025dcca8fcbb5591f379af57820b87d4887b482ac00000000000000000000000060e40bead2366a0074b8d4a0708b89fecdd7f1a60000000000000000000000000000000000000000000000000000000000000016c0",
+      "txHash": "0x110dc0d8507a48743f8e4f64e678e7f6f324c9f731e37ac8096ce06c5441eae9",
+      "expected": {
+        "intent": "Transfer artwork",
+        "interpolatedIntent": "Transfer artwork 22 from 0x25DccA8fcbB5591F379af57820b87d4887B482ac to 0x60E40beAD2366a0074B8D4a0708B89fEcDD7f1A6",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "From", "value": "0x25DccA8fcbB5591F379af57820b87d4887B482ac" },
+          { "label": "To", "value": "0x60E40beAD2366a0074B8D4a0708B89fEcDD7f1A6" },
+          { "label": "Artwork (tokenId)", "value": "22" }
+        ]
+      }
+    },
+    {
+      "description": "safeTransferFrom of artwork 23 from its holder to the vault, with two bytes of data (unsigned, never sent)",
+      "rawTx": "0x02f8f083014a3480843b9aca008459682f008301388094471796c1644d87f30ad81d36f6d4a56f0e270c2380b8c4b88d4fde000000000000000000000000f4ae36920fc2c4fa543a4103a9b5083de046030f0000000000000000000000002d45ef16b2723164aa22a31b214d61585d46b61c0000000000000000000000000000000000000000000000000000000000000017000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000022026000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Transfer artwork",
+        "interpolatedIntent": "Transfer artwork 23 from 0xf4ae36920Fc2C4FA543a4103a9B5083de046030F to 0x2d45eF16b2723164aa22a31B214D61585d46B61c",
+        "owner": "NEXUS Protocol (avp9)",
+        "fields": [
+          { "label": "From", "value": "0xf4ae36920Fc2C4FA543a4103a9B5083de046030F" },
+          { "label": "To", "value": "0x2d45eF16b2723164aa22a31B214D61585d46B61c" },
+          { "label": "Artwork (tokenId)", "value": "23" },
+          { "label": "Extra data", "value": "0x2026" }
+        ]
+      }
+    }
+  ]
+}
