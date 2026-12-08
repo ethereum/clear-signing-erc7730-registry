@@ -1,0 +1,146 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "contract": {
+      "deployments": [
+        {
+          "chainId": 42161,
+          "address": "0x84605E54E30270a1860E70A2C4f5c1BB9a924296"
+        }
+      ]
+    },
+    "$id": "CosmiX Imprint"
+  },
+  "metadata": {
+    "owner": "CosmiX DAO",
+    "info": {
+      "url": "https://cosmixdao.xyz"
+    }
+  },
+  "display": {
+    "formats": {
+      "claim(bytes32 imprint, string course, uint64 issuedAt, uint256 deadline, bytes signature)": {
+        "intent": "Record imprint",
+        "interpolatedIntent": "Record your CosmiX Academy imprint for course {course} as a non-transferable token",
+        "fields": [
+          {
+            "path": "imprint",
+            "label": "Imprint (SHA-256)",
+            "format": "raw"
+          },
+          {
+            "path": "course",
+            "label": "Course",
+            "format": "raw"
+          },
+          {
+            "path": "issuedAt",
+            "label": "Issued by Academy",
+            "format": "date",
+            "params": {
+              "encoding": "timestamp"
+            }
+          },
+          {
+            "path": "deadline",
+            "label": "Voucher valid until",
+            "format": "date",
+            "params": {
+              "encoding": "timestamp"
+            }
+          },
+          {
+            "path": "signature",
+            "label": "Academy signature",
+            "visible": "never"
+          }
+        ]
+      },
+      "burn(uint256 tokenId)": {
+        "intent": "Burn imprint",
+        "interpolatedIntent": "Burn your CosmiX Academy imprint token {tokenId}",
+        "fields": [
+          {
+            "path": "tokenId",
+            "label": "Token ID",
+            "format": "raw"
+          }
+        ]
+      },
+      "revoke(uint256 tokenId)": {
+        "intent": "Revoke imprint",
+        "interpolatedIntent": "Revoke imprint token {tokenId}: burn it and block reclaim",
+        "fields": [
+          {
+            "path": "tokenId",
+            "label": "Token ID",
+            "format": "raw"
+          }
+        ]
+      },
+      "revokeImprint(bytes32 imprint)": {
+        "intent": "Revoke imprint",
+        "interpolatedIntent": "Revoke imprint {imprint}: block claim, burn its token if minted",
+        "fields": [
+          {
+            "path": "imprint",
+            "label": "Imprint (SHA-256)",
+            "format": "raw"
+          }
+        ]
+      },
+      "reinstate(bytes32 imprint)": {
+        "intent": "Reinstate imprint",
+        "interpolatedIntent": "Allow revoked CosmiX Academy imprint {imprint} to be claimed again",
+        "fields": [
+          {
+            "path": "imprint",
+            "label": "Imprint (SHA-256)",
+            "format": "raw"
+          }
+        ]
+      },
+      "setSigner(address newSigner)": {
+        "intent": "Set voucher signer",
+        "interpolatedIntent": "Set voucher signer to {newSigner} (zero disables claims)",
+        "fields": [
+          {
+            "path": "newSigner",
+            "label": "New signer",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ]
+            }
+          }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Propose new owner",
+        "interpolatedIntent": "Propose {newOwner} as new owner (zero cancels)",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "Pending owner",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ]
+            }
+          }
+        ]
+      },
+      "acceptOwnership()": {
+        "intent": "Accept ownership",
+        "interpolatedIntent": "Accept ownership of CosmiX Imprint",
+        "fields": []
+      }
+    }
+  }
+}
