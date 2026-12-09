@@ -14,9 +14,10 @@
  *   runners like any other red check for the close rule;
  * - every red check other than the two runners is red for more than N weeks
  *   and the author did nothing for more than N weeks: close it with a comment;
- * - the check "Attested descriptors are unchanged" is red: the pull request
- *   changes a descriptor that an auditor attested, and the fix is to delete
- *   the attestation files. Comment once to ask the author for that. The
+ * - the check "Attested descriptors are unchanged" is red: most often the
+ *   pull request changes a descriptor that an auditor attested, and the fix
+ *   is to save the old revision under history/. Comment once to ask the
+ *   author for that. The
  *   check counts for the close rule only N weeks after that comment;
  * - a reviewer requested changes and the author did nothing for more than
  *   N weeks: close it with a comment.
@@ -332,9 +333,9 @@ function runnersSentence(runners) {
 function attestedComment(pr) {
   return [
     `<!-- ${ATTESTED_MARKER} -->`,
-    `@${pr.author.login} this pull request changes a descriptor that an auditor attested, so the check "${ATTESTED_CHECK}" is red.`,
+    `@${pr.author.login} the check "${ATTESTED_CHECK}" is red. Most often this means that the pull request changes a descriptor that an auditor attested.`,
     '',
-    'When the change is intended, delete the attestation files of that descriptor from its `sigs/` folder, as the check says. The attestation is for the previous version of the descriptor and does not cover the new one.',
+    'The attested revision must stay available to wallets. Run `node tools/scripts/save-history.js` and commit the new file under `history/`. Do not delete the attestation. The annotations of the check name the files and the exact problem.',
     '',
     `*Posted by [triage-red-prs.js](${SCRIPT_URL}).*`,
   ].join('\n');

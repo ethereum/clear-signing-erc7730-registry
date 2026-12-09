@@ -8,7 +8,7 @@
 
 - Review descriptors regularly, e.g. by adding this repo to your [Watch list](https://github.com/watching) and setting up [Notifications](https://github.com/settings/notifications)
 - Publish a signed attestation (or open an issue) for each descriptor reviewed
-- Maintain your attestation as descriptors evolve — new version = new attestation required. [dropped-attestations.md](dropped-attestations.md) lists the descriptors whose attestation was removed because the descriptor changed
+- Maintain your attestation as descriptors evolve — new version = new attestation required. The version that you attested stays in the registry under `history/`, and your attestation stays valid for it
 
 ---
 
@@ -131,9 +131,17 @@ clearsig descriptor-hash registry/<project>/<descriptorname>.json
 - Copy and save the raw attestation data on EAS as json file and submit it via PR to the registry at:
 
 ```
-registry/<project>/sigs/<descriptorname>.eip155-1-0xYourAddress.json
+registry/<project>/sigs/<descriptorname>.<hashstart>.eip155-1-0xYourAddress.json
 ```
-If a sig folder does not exist, create one.
+`<hashstart>` is `0x` and the first 8 hex characters of the descriptor hash, for example `0x269a902e`. If a sig folder does not exist, create one.
+
+CI verifies the signature, the UID and the file name, and it checks that the signed hash is the hash of a descriptor in the registry.
+
+If the descriptor changed after your review, the signed hash is no longer the hash of the file in `registry/`. Add the version that you reviewed to the same PR:
+
+```bash
+node tools/scripts/save-history.js --revision <commit-you-reviewed> registry/<project>/<descriptorname>.json
+```
 
 ---
 

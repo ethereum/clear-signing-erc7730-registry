@@ -8,7 +8,7 @@
 | Both test runners are red | The descriptor or its tests most likely have a bug. Comment once per head commit, tag the author and the maintainers, and count the runners like any other red check for the close rule below. |
 | Every red check other than the two runners is red for more than N weeks and the author did nothing for more than N weeks | Close the pull request with a comment that lists the red checks and says how to reopen. When a merge of master adds a new red check, the CI result changed, and the author gets N weeks for it. |
 | A reviewer requested changes and the author did nothing for more than N weeks | Close the pull request with a comment. This rule needs no red check. |
-| The check `Attested descriptors are unchanged` is red | The pull request changes a descriptor that an auditor attested, and the fix is to delete the attestation files from `sigs/`. Comment once to ask the author for that. For the close rule, this check counts as red from the day of that comment, not before. |
+| The check `Attested descriptors are unchanged` is red | Most often the pull request changes a descriptor that an auditor attested, and the fix is to save the old revision under `history/` with `tools/scripts/save-history.js`. Comment once to ask the author for that. For the close rule, this check counts as red from the day of that comment, not before. |
 
 N is 4 weeks by default. A pull request that matches both close rules gets one comment with both reasons. The script does one thing per pull request and run: a runner disagreement comes first, then the attestation question, then a close, then the comment for two red runners.
 
