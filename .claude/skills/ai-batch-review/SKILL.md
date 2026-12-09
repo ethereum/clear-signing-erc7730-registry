@@ -307,7 +307,12 @@ For each finding, check:
 - **The Shown line** against the descriptor and the test file: the field, its format and params, the intent, the interpolated intent, the expected rendering it quotes. A quote that is not in the files, or a field the finding calls hidden that is in `fields` and visible, makes the finding wrong.
 - **The Where line** against the descriptor: the format key exists, the field exists, the test case exists.
 - **The Gap line** against the severity rules of `prompt.md` (`<severity>` and `<not_critical>`): given the Effect as the model states it, is the section right?
-- **The Fix** against the descriptor schema, the registry conventions and the runners: real keys, a format that exists, a value that holds for every transaction, and a shape the runners render. The schema and the linter accept more than the runners render, so a fix is proven only by a passing test case in the registry with the same shape; a precedent descriptor counts only when its test exercises that shape. A fix that no test proves, or that hits a limit under "Known runner limits", is not a change request: the comment says what is hidden and that it waits on the runners.
+- **The Fix** against the descriptor schema, the registry conventions and the runners: real keys, a format that exists, a value that holds for every transaction, and a shape the runners render. The schema and the linter accept more than the runners render, so a fix is proven only by a passing test case in the registry with the same shape; a precedent descriptor counts only when its test exercises that shape. A fix that no test proves, or that hits a limit under "Known runner limits", is not a change request: the comment says what is hidden and that it waits on the runners. A field that a Fix adds or makes visible must handle the special values of the source: read the function for a value that turns the effect off or changes its meaning, such as the zero address or a maximum, and put the `ifNotIn`, the `threshold` or the label in the proposed JSON (learned on #3187, 2026-12-08: a spender requested as `visible: always` showed the zero address on every native input, where the code makes no approval).
+- **The scope of the claim**: a model reads one unit, which holds the sources of one descriptor. A finding that says what the rest of the protocol does or does not do, such as "only this contract reads the value", is not proven by its Evidence block. Search the sources of every unit of the run for the name before you decide (learned on #3118, 2026-12-09: a note said that `endBetaMode` stops the upgrades of one contract only, and four other contracts read the same flag).
+
+  ```bash
+  grep -l '<name>' "$WORK/$N/run/ai-review-inputs/"*.json
+  ```
 - **Not a finding**: a topic the prompt reserves to the deterministic checks (`<already_checked>`), a note that something is fine, a registry convention such as a `threshold` with "Unlimited", a duplicate.
 
 The Effect line you take as stated when it fits the function name, the descriptor and the Evidence block the model quoted. Decide one of: **confirmed**, **confirmed, wrong severity** (say which rule), **wrong** (say which line of the descriptor or the tests refutes it), **not a finding**, or **in doubt**.
@@ -325,6 +330,7 @@ A doubt is any of these:
 - a critical rests on an Effect line that the Evidence block does not show, or the Evidence block is missing or quotes the descriptor only;
 - the Fix proposes a value or a behaviour that the descriptor cannot confirm, such as a fee rate, a recipient, a special value;
 - the descriptor has the marks of a hidden effect and no finding covers it: a `bytes` or `data` parameter, a `visible: never`, an `operation` or a flag next to a target, a router or batch function, a payable function without `@.value`, an embedded `calldata` format, a `calleePath`;
+- a field of type `address` is `visible: never`, also when a finding covers a field next to it. Find every use of the parameter in the function and write down what the code does with it. An address that gets an allowance, receives funds or is the target of a call must be a visible field (learned on #3187, 2026-12-08: two reviews passed a hidden `approvalSpender` that got an unlimited allowance on the input token);
 - the function name suggests an effect the fields do not show: a fee, a swap, a bridge, a delegation, a migration, an approval inside a deposit;
 - a constant address or a `token` is used on more than one chain;
 - the comment's "What could not be reviewed" names something that an asset, an amount or a recipient depends on.
@@ -337,6 +343,17 @@ U="$WORK/$N/run/ai-review-inputs/<entity>__<name>__<i>.json"
 jq -r '.contracts[] | .address as $a | .sources | to_entries[] | "\($a) \(.key)"' "$U"
 jq -r '.contracts[0].sources["<file>"]' "$U" > "$WORK/$N/src-<unit>/<file>"
 ```
+
+When `gh run download` stops with "would result in path traversal", get the archive through the API and unpack it into a new directory (learned on #3118, 2026-12-09):
+
+```bash
+ID=$(gh api "repos/$R/actions/runs/$RUN/artifacts" --jq '.artifacts[] | select(.name == "ai-review-inputs") | .id')
+gh api "repos/$R/actions/artifacts/$ID/zip" > "$WORK/$N/inputs.zip"
+unzip -l "$WORK/$N/inputs.zip"
+unzip -q "$WORK/$N/inputs.zip" -d "$WORK/$N/run/ai-review-inputs"
+```
+
+Read the list of names first: unpack only when every name is a plain file name without `/` and `..`.
 
 A unit holds `head` and `base` (the descriptor with includes resolved), `formats`, `calldataFormats`, `cases`, `contracts` (role, Sourcify match, proxy resolution, decoded constructor arguments, verified sources) and `recommendations`. Only the files the deployed code was compiled from are in it; `omittedSources` counts the rest. The artifact expires after 30 days; after that, fetch the sources from Sourcify for each address of the unit.
 
@@ -534,12 +551,22 @@ An approval that stays open is work left for someone else, so a pull request you
 - the pull request is not a draft, and GitHub reports it as mergeable, with no conflict;
 - the review decision is `APPROVED`: no reviewer has a `CHANGES_REQUESTED` review as their latest review, on any commit;
 - the merge state is `CLEAN` or `UNSTABLE`;
-- the checks of the head commit are green, as step 3 established.
+- the checks of the head commit are green, as step 3 established;
+- no descriptor of another entity that a test of the pull request renders has changed on master after the merge base, see below.
 
 ```bash
 gh pr view "$N" -R "$R" --json isDraft,mergeable,mergeStateStatus,headRefOid,reviewDecision,latestReviews \
   --jq '{isDraft, mergeable, mergeState: .mergeStateStatus, head: .headRefOid, decision: .reviewDecision, changesRequested: [.latestReviews[] | select(.state == "CHANGES_REQUESTED") | .author.login]}'
 ```
+
+The checks of a pull request ran against master as it was at the merge base, and the queue builds master as it is now. A test whose expected rendering holds the lines of a nested call to another entity, such as a router of another protocol, fails in the queue when that entity's descriptor changed in between (learned on #3187, 2026-12-08: a KyberSwap sentence changed on master, and the queue rejected the approved pull request). The `calldataFormats` of a unit and the nested lines of the expected renderings name such calls. For each other entity, look for commits on master after the merge base:
+
+```bash
+SINCE=$(gh api "repos/$R/compare/master...$SHA" --jq '.merge_base_commit.commit.committer.date')
+gh api "repos/$R/commits?sha=master&path=registry/<other entity>&since=$SINCE" --jq '.[] | "\(.sha[0:7]) \(.commit.message | split("\n")[0])"'
+```
+
+When a commit changed the descriptor that the test renders, do not queue the pull request: ask the author to merge master and to update the expected rendering, and review the new commit.
 
 Run `gh pr merge "$N" -R "$R"` only after you read these values and all conditions hold. In the merge state `BLOCKED` the command does not add the pull request to the queue: it enables auto-merge, which merges later without a new look, and nobody asked for that. An old change request of another reviewer keeps the state `BLOCKED` also when every item of it is addressed; then the pull request stays open and approved, and the report says that this reviewer must approve or dismiss the review. Never dismiss the review of another reviewer. `UNSTABLE` means that a check that is not required is red, for example an old AI Review run of the head commit; when the checks of step 3 are green, the merge can go on.
 
