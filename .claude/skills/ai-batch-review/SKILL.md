@@ -356,7 +356,8 @@ Without the source, go through each format key of the descriptor:
 - special values are handled: a `threshold` with a `message` for a maximum, a zero address with `senderAddress` or `nativeCurrencyAddress` where the name suggests it;
 - the test cases cover every format key, the special values, and a non-trivial path, and the expected renderings read correctly: labels, units, amounts in the right token, names where a name exists;
 - the constants, tickers and token addresses make sense on every chain of the deployments;
-- the deployments look like what a signer sends to, not an implementation.
+- the deployments look like what a signer sends to, not an implementation;
+- the format keys are not only standard token functions, see "Decide".
 
 Anything here that the marks of a hidden effect above apply to is a doubt: read the source before you go on.
 
@@ -386,6 +387,7 @@ Block, that is request changes, when at least one of these holds:
 
 - a confirmed critical finding, from a model or from your pass;
 - a confirmed warning whose fix is clear and that changes what the signer reads about an asset, amount, recipient or action;
+- a calldata descriptor that the pull request adds or changes has only standard token functions (`transfer`, `approve`, `transferFrom`, `increaseAllowance`, `decreaseAllowance`, `safeTransferFrom`, `setApprovalForAll`), from a `plain-token` finding or from your pass. Such a descriptor is never merged: wallets build the display of a plain token on the fly. The change request asks the author to close the pull request or to remove the file. The one exception is a behaviour that the standard display shows wrong and the descriptor shows right, such as a fee on transfer or a rebasing amount; confirm it in the source. A vault and an `eip712` descriptor are not this case;
 - another reviewer has a `CHANGES_REQUESTED` review on the head commit (the state from `gh pr view --json reviews`, not the text of the review);
 - a part of the descriptor cannot be checked because the source is not verified or a proxy does not resolve, and that part shows an asset, amount or recipient.
 
