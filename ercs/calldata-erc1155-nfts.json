@@ -1,0 +1,55 @@
+{
+  "$schema": "../specs/erc7730-v2.schema.json",
+  "context": { "contract": {} },
+  "metadata": { "enums": { "rights": { "true": "Grant all", "false": "Deny all" } } },
+  "display": {
+    "definitions": {
+      "from": { "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+      "to": { "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+      "operator": { "label": "Operator", "format": "addressName", "params": { "types": ["contract"], "sources": ["local", "ens"] } },
+      "tokenId": { "label": "NFT", "format": "nftName", "params": { "collectionPath": "@.to" } }
+    },
+    "formats": {
+      "safeTransferFrom(address _from, address _to, uint256 _id, uint256 _value, bytes _data)": {
+        "$id": "safeTransferFrom",
+        "intent": "Send NFT",
+        "interpolatedIntent": "Send {_value} of {_id} to {_to}",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_id", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "_value", "label": "Quantity", "format": "raw", "visible": "always" },
+          { "path": "_data", "label": "Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } }
+        ]
+      },
+      "safeBatchTransferFrom(address _from, address _to, uint256[] _ids, uint256[] _values, bytes _data)": {
+        "$id": "safeBatchTransferFrom",
+        "intent": "Batch send NFTs",
+        "interpolatedIntent": "Batch send {_ids.[]} to {_to}",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_ids.[]", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "_values.[]", "label": "Quantities", "format": "raw", "visible": "always" },
+          { "path": "_data", "label": "Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } }
+        ]
+      },
+      "setApprovalForAll(address _operator, bool _approved)": {
+        "$id": "setApprovalForAll",
+        "intent": "Manage operator rights for",
+        "interpolatedIntent": "Set {_operator} rights to {_approved} for {@.to}",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Collection",
+            "format": "addressName",
+            "params": { "types": ["collection"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "_operator", "$ref": "$.display.definitions.operator", "visible": "always" },
+          { "path": "_approved", "label": "Access rights", "format": "enum", "params": { "$ref": "$.metadata.enums.rights" }, "visible": "always" }
+        ]
+      }
+    }
+  }
+}
