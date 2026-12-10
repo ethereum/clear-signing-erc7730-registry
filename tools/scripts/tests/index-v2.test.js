@@ -316,14 +316,11 @@ test('a correction for an old schema MAJOR is accepted and reported for the sche
   assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors), /can only have contexts of/);
 });
 
-test('a new attestation file needs the hash start in its name, and the name must agree with the content', async () => {
+test('an attestation file needs the hash start in its name, and the name must agree with the content', async () => {
   const base = newRegistry();
   const head = copy(base);
   await attest(head, descriptor(), { legacyName: true });
-  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors), /The name of a new attestation file must be/);
-
-  // The same file is accepted when it was there before the pull request.
-  assert.equal(messages(checkHistory(model.loadRegistry(head), model.loadRegistry(head)).errors), '');
+  assert.match(messages(model.buildIndex(model.loadRegistry(head)).errors), /The name of an attestation file must be/);
 
   const wrong = copy(base);
   await attest(wrong, descriptor(), { name: 'calldata-other' });

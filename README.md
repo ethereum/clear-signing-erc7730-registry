@@ -8,8 +8,6 @@ This repository maintains records of past and current metadata files in the `reg
 
 ```
 README.md                                    # top-level README file with submission process
-index.calldata.json                          # index of calldata descriptors (see "Index files")
-index.eip712.json                            # index of EIP-712 descriptors (see "Index files")
 index.v2.json                                # index of all revisions and attestations (see "Index files")
 specs/                                       # see specs/README.md
   erc-7730.md                                # most advanced version of the spec but reference should be the ERC
@@ -215,19 +213,14 @@ Test files should be placed in a `testsv2/` folder within your entity directory 
 
 ## Index files
 
-`index.calldata.json` and `index.eip712.json` at the repository root let wallets and libraries find the right descriptor for a transaction without downloading the whole registry. Both are keyed by [CAIP-10](https://github.com/ChainAgnostic/CAIPs/blob/main/CAIPs/caip-10.md)-style `eip155:$chainId:$address` identifiers:
-
-- `index.calldata.json` maps each identifier to the path of the descriptor for that contract.
-- `index.eip712.json` maps each identifier to its EIP-712 primary types, and each primary type to the descriptors defining it. Every entry also carries the keccak256 hashes of the `encodeType` strings it covers, so consumers can pick the right descriptor when several define the same primary type for the same contract.
-
-`index.v2.json` is the newer index. It has the same descriptors, and in addition the old revisions under `history/` and the auditor attestations under `sigs/`:
+`index.v2.json` at the repository root lets wallets and libraries find the right descriptor for a transaction without downloading the whole registry. It lists the descriptors under `registry/`, the old revisions under `history/` and the auditor attestations under `sigs/`:
 
 - `contexts` maps each context key to the ID of a descriptor. A context key is `contract:eip155:$chainId:$address` for a contract, `factory:eip155:$chainId:$factoryAddress:$deployEventTopic` for a factory, `eip712.deployment:eip155:$chainId:$address:$typeHash` for an EIP-712 message, or `eip712.domainseparator:$domainSeparator:$typeHash` for an EIP-712 descriptor with a `domainSeparator`. The type hash is the keccak256 hash of the `encodeType` string.
 - `descriptors` maps each descriptor ID (the path without `registry/` and `.json`) to its `revisions`, one list for each schema major version. The newest revision is first. Each revision has the ERC-8176 descriptor `hash`, the `path` of its file, and its `attestations`, keyed by attester address, each with the EAS `uid` and the `path` of the attestation file.
 
 A wallet takes the first revision in the list that has an attestation of an attester it trusts, checks in EAS that the attestation is not revoked, and verifies the descriptor hash and the signature after the download.
 
-All index files are **generated** from the files under `registry/` and `history/` — do not edit them by hand, and do not change them in a pull request. A CI job regenerates them on every change to `master`, so contributors do not need to update them. To regenerate locally, run `npm ci && npm run generate-index`.
+The index is **generated** from the files under `registry/` and `history/` — do not edit it by hand, and do not change it in a pull request. A CI job regenerates it on every change to `master`, so contributors do not need to update it. To regenerate locally, run `npm ci && npm run generate-index`.
 
 ### Old revisions
 
@@ -237,7 +230,16 @@ The file of a descriptor under `registry/` is always its newest revision, and a 
 - **You attest a revision that was replaced after your review.** Run `node tools/scripts/save-history.js --revision <commit> registry/$entity_name/$descriptorName.json` with the commit that you reviewed, and add the history file to the pull request with your attestation.
 - **An old schema major version needs a correction.** Write the corrected descriptor as one fully resolved file and run `node tools/scripts/save-history.js --file <file> registry/$entity_name/$descriptorName.json`. It becomes the newest revision of that major version.
 
-A pull request that deletes a descriptor also deletes its history and attestation files. A rename also renames them.
+A pull request that renames a descriptor also renames its history and attestation files.
+
+### Deprecated index files
+
+`index.calldata.json` and `index.eip712.json` are the old index files. They are deprecated and will be removed. They are still generated, so current integrations continue to work. Both are keyed by [CAIP-10](https://github.com/ChainAgnostic/CAIPs/blob/main/CAIPs/caip-10.md)-style `eip155:$chainId:$address` identifiers:
+
+- `index.calldata.json` maps each identifier to the path of the descriptor for that contract.
+- `index.eip712.json` maps each identifier to its EIP-712 primary types, and each primary type to the descriptors defining it. Every entry also carries the keccak256 hashes of the `encodeType` strings it covers, so consumers can pick the right descriptor when several define the same primary type for the same contract.
+
+Move to `index.v2.json`. The old files point only to the newest revision of a descriptor and do not have the attestations. When a descriptor changes after an audit, a wallet that uses the old files gets a revision that no auditor attested, and it cannot find the attested one.
 
 ## Disclaimer
 

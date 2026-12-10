@@ -25,7 +25,7 @@ const EAS_CONTRACT = '0xa1207f3bba224e2c9c3c6d5af63d0eb1582ce587';
 
 const HASH_START_LENGTH = 8;
 const HISTORY_NAME = /^(.+)\.([1-9][0-9]*)\.(0x[0-9a-f]{64})\.json$/;
-const SIG_NAME = /^(.+?)(?:\.(0x[0-9a-f]{8}))?\.eip155-(\d+)-(0x[0-9a-fA-F]{40})\.json$/;
+const SIG_NAME = /^(.+)\.(0x[0-9a-f]{8})\.eip155-(\d+)-(0x[0-9a-fA-F]{40})\.json$/;
 const DESCRIPTOR_NAME = /^(calldata|eip712)-.*\.json$/;
 const EXCLUDED_DIRS = new Set(['tests', 'testsv2', 'sigs']);
 
@@ -398,7 +398,7 @@ function buildIndex(registry) {
         message: `The attestation is for registry/${known.id}.json, so it must be in the sigs/ folder of that descriptor and its name must start with "${expectedName}.".`,
       });
     }
-    if (attestation.hashStart && !attestation.hash.startsWith(attestation.hashStart)) {
+    if (!attestation.hash.startsWith(attestation.hashStart)) {
       errors.push({
         file: attestation.path,
         message: `The file name has the hash start ${attestation.hashStart}, but the signed descriptor hash is ${attestation.hash}.`,

@@ -82,7 +82,7 @@ function writeHistoryFile(root, registry, id, hash, resolved) {
 }
 
 /**
- * Verifies the history/ folder and the attestation names of `head` against
+ * Verifies the history/ folder of `head` against
  * `base`. Returns { errors, fixFiles }: fixFiles are the corrections for an
  * old schema MAJOR, which the caller validates against their schema.
  */
@@ -172,16 +172,6 @@ function checkHistory(base, head) {
         '(2) it is a correction for a schema MAJOR lower than the one of the descriptor; ' +
         '(3) this pull request or an earlier one has an attestation for its hash, and it shares a context with the descriptor. ' +
         'This file fits none of them.',
-    );
-  }
-
-  const baseAttestations = new Set(base.attestations.map((a) => a.path));
-  for (const attestation of head.attestations) {
-    if (baseAttestations.has(attestation.path) || attestation.hashStart) continue;
-    error(
-      attestation.path,
-      'The name of a new attestation file must be <descriptor name>.<hash start>.eip155-1-<attester>.json. ' +
-        `The hash start of this attestation is ${attestation.hash.slice(0, 10)}.`,
     );
   }
 
