@@ -143,6 +143,8 @@ If the descriptor changed after your review, the signed hash is no longer the ha
 node tools/scripts/save-history.js --revision <commit-you-reviewed> registry/<project>/<descriptorname>.json
 ```
 
+The numbers of the history files follow the age of the versions. If your version is older than a history file that is already there, add `--number <n>` with the number of the oldest such file. Your file gets that number, and the newer files move up by one.
+
 ---
 
 ## Key rules

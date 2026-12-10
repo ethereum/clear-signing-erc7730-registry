@@ -224,10 +224,10 @@ The index is **generated** from the files under `registry/` and `history/` — d
 
 ### Old revisions
 
-The file of a descriptor under `registry/` is always its newest revision, and a pull request can change it. An old revision must stay available to wallets in two cases: an auditor attested it, or it is the last revision for its schema major version. Such a revision is saved as `history/$entity_name/$descriptorName.$number.$descriptorHash.json`. The file is fully resolved (it has no `includes`), and it is never changed again.
+The file of a descriptor under `registry/` is always its newest revision, and a pull request can change it. An old revision must stay available to wallets in two cases: an auditor attested it, or it is the last revision for its schema major version. Such a revision is saved as `history/$entity_name/$descriptorName.$number.$descriptorHash.json`. The file is fully resolved (it has no `includes`), and its content is never changed again. The numbers follow the age of the revisions: number 1 is the oldest.
 
 - **You change a descriptor.** Run `node tools/scripts/save-history.js` before you commit. It writes the history file if one is necessary. The check "Attested descriptors are unchanged" tells you if it is missing.
-- **You attest a revision that was replaced after your review.** Run `node tools/scripts/save-history.js --revision <commit> registry/$entity_name/$descriptorName.json` with the commit that you reviewed, and add the history file to the pull request with your attestation.
+- **You attest a revision that was replaced after your review.** Run `node tools/scripts/save-history.js --revision <commit> registry/$entity_name/$descriptorName.json` with the commit that you reviewed, and add the history file to the pull request with your attestation. If the revision is older than a history file that is already there, add `--number <n>` with the number of the oldest such file: your file gets that number, and the newer files move up by one.
 - **An old schema major version needs a correction.** Write the corrected descriptor as one fully resolved file and run `node tools/scripts/save-history.js --file <file> registry/$entity_name/$descriptorName.json`. It becomes the newest revision of that major version.
 
 A pull request that renames a descriptor also renames its history and attestation files.

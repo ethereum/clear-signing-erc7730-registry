@@ -101,9 +101,23 @@ function requiredHistory(base, head) {
   return required;
 }
 
-/** Writes one fully resolved revision as the next history file of a descriptor. */
-function writeHistoryFile(root, registry, id, hash, resolved) {
-  const file = historyPath(id, lastHistoryNumber(registry, id) + 1, hash);
+/**
+ * Writes one fully resolved revision as a history file of a descriptor.
+ * Without `number`, the file gets the next number. With `number`, the file
+ * gets that position, and each history file from that number on moves up by
+ * one. Returns the path of the new file.
+ */
+function writeHistoryFile(root, registry, id, hash, resolved, number) {
+  const last = lastHistoryNumber(registry, id);
+  const position = number ?? last + 1;
+  if (!Number.isInteger(position) || position < 1 || position > last + 1) {
+    throw new Error(`The number must be from 1 to ${last + 1}.`);
+  }
+  const moved = registry.history.filter((h) => h.id === id && h.number >= position).sort((a, b) => b.number - a.number);
+  for (const entry of moved) {
+    fs.renameSync(path.join(root, entry.path), path.join(root, historyPath(id, entry.number + 1, entry.hash)));
+  }
+  const file = historyPath(id, position, hash);
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   fs.writeFileSync(path.join(root, file), `${JSON.stringify(resolved, null, 2)}\n`);
   return file;
@@ -142,56 +156,56 @@ function checkHistory(base, head) {
     );
   }
 
-  const baseHistory = new Map(base.history.map((h) => [h.path, h]));
-  const baseHistoryByHash = new Map(base.history.map((h) => [h.hash, h]));
-  const headHistory = new Map(head.history.map((h) => [h.path, h]));
   const attested = attestedHashes(head);
+  const numbersOf = (id) => head.history.filter((h) => h.id === id).map((h) => h.number);
 
-  for (const [file, entry] of baseHistory) {
-    if (headHistory.has(file)) {
-      const before = fs.readFileSync(path.join(base.root, file));
-      const after = fs.readFileSync(path.join(head.root, file));
-      if (!before.equals(after)) error(file, 'A history file is immutable. This pull request changes it.');
-    } else if (fs.existsSync(path.join(head.root, file))) {
-      // Still there, but no longer valid. loadRegistry reports the reason.
-    } else if (head.descriptors.has(entry.id)) {
-      error(file, `A history file is immutable. This pull request deletes it, but registry/${entry.id}.json still exists.`);
-    } else if (renamedIds.has(entry.id) && !head.history.some((h) => h.hash === entry.hash && h.id === renamedIds.get(entry.id))) {
-      error(
-        `registry/${renamedIds.get(entry.id)}.json`,
-        `The descriptor has a new name, so its history file ${file} must get the new name too. Rename the file, do not delete it.`,
-      );
+  // A history file stays as long as its descriptor exists. Its content never
+  // changes. Its number can go up when a pull request puts an older revision
+  // below it, but the order of the files stays.
+  const kept = new Map();
+  const lastKept = new Map();
+  for (const entry of [...base.history].sort((a, b) => a.id.localeCompare(b.id) || a.number - b.number)) {
+    const id = renamedIds.get(entry.id) ?? entry.id;
+    if (!head.descriptors.has(id)) continue;
+    const now = head.history.find((h) => h.id === id && h.hash === entry.hash);
+    if (!now) {
+      // A file that is still at its old path is reported by loadRegistry or buildIndex.
+      if (!fs.existsSync(path.join(head.root, entry.path))) {
+        error(
+          `registry/${id}.json`,
+          `This pull request deletes the history file ${entry.path}. A history file stays as long as its descriptor exists. ` +
+            'If the descriptor has a new name, give the history file the new name too.',
+        );
+      }
+      continue;
+    }
+    kept.set(now.path, entry);
+    const before = fs.readFileSync(path.join(base.root, entry.path));
+    const after = fs.readFileSync(path.join(head.root, now.path));
+    if (!before.equals(after)) error(now.path, 'The content of a history file never changes. This pull request changes it.');
+    if (now.number < entry.number) {
+      error(now.path, `The number of a history file can only go up. It was ${entry.number}.`);
+    }
+    if (lastKept.has(id) && now.number <= lastKept.get(id)) {
+      error(now.path, 'The order of the history files that were there before cannot change.');
+    }
+    lastKept.set(id, now.number);
+  }
+
+  // The numbers of a descriptor are 1 to n.
+  for (const id of new Set(head.history.map((h) => h.id))) {
+    const numbers = numbersOf(id).sort((a, b) => a - b);
+    const gap = numbers.findIndex((number, at) => number !== at + 1);
+    if (gap !== -1 && new Set(numbers).size === numbers.length) {
+      const file = head.history.find((h) => h.id === id && h.number === numbers[gap]).path;
+      error(file, `The history numbers of a descriptor have no gap. The number ${gap + 1} is missing.`);
     }
   }
 
-  // A renamed descriptor keeps its history: same content, same number.
-  const isRenamedFile = (entry) => {
-    const before = baseHistoryByHash.get(entry.hash);
-    return before && renamedIds.get(before.id) === entry.id ? before : null;
-  };
-  const expectedNumber = new Map();
-  const added = [...headHistory.values()]
-    .filter((entry) => !baseHistory.has(entry.path))
-    .sort((a, b) => a.id.localeCompare(b.id) || a.number - b.number);
-
+  const added = head.history.filter((entry) => !kept.has(entry.path));
   for (const entry of added) {
     const descriptor = head.descriptors.get(entry.id);
     if (!descriptor) continue; // buildIndex reports a history file without a descriptor.
-
-    const renamed = isRenamedFile(entry);
-    if (renamed) {
-      if (renamed.number !== entry.number) {
-        error(entry.path, `A renamed history file keeps its number ${renamed.number}.`);
-      }
-      expectedNumber.set(entry.id, Math.max(expectedNumber.get(entry.id) ?? 1, entry.number + 1));
-      continue;
-    }
-
-    const next = expectedNumber.get(entry.id) ?? lastHistoryNumber(base, entry.id) + 1;
-    if (entry.number !== next) {
-      error(entry.path, `The next history number of this descriptor is ${next}, but the file has ${entry.number}.`);
-    }
-    expectedNumber.set(entry.id, Math.max(next, entry.number) + 1);
 
     if (entry.hash === descriptor.hash) {
       error(entry.path, `This is the current content of ${descriptor.path}. Only an old revision goes into history/.`);
@@ -206,7 +220,14 @@ function checkHistory(base, head) {
     const isLateAttestation = attested.has(entry.hash) && entry.contexts.some((key) => contexts.has(key));
     const isFix = Number(entry.major) < Number(descriptor.major);
 
-    if (isOldRevision) continue;
+    if (isOldRevision) {
+      // It was the current revision until this pull request, so it is the newest history file.
+      const highest = Math.max(...numbersOf(entry.id));
+      if (entry.number !== highest) {
+        error(entry.path, `This is the revision that this pull request replaces, so it gets the highest number ${highest}.`);
+      }
+      continue;
+    }
     // A file for an old schema MAJOR gets these checks also when it has an
     // attestation, because each person can sign one.
     if (isFix) {
@@ -218,6 +239,14 @@ function checkHistory(base, head) {
             `These are not there: ${outside.join(', ')}`,
         );
       }
+      // It becomes the newest revision of its schema MAJOR.
+      const newer = [...kept].some(([file, before]) => {
+        const now = head.history.find((h) => h.path === file);
+        return now.id === entry.id && before.major === entry.major && now.number > entry.number;
+      });
+      if (newer) {
+        error(entry.path, `A correction is the newest revision of schema MAJOR ${entry.major}, so its number must be higher than the numbers of the other history files of that MAJOR.`);
+      }
       fixFiles.push(entry.path);
       continue;
     }
@@ -227,7 +256,7 @@ function checkHistory(base, head) {
       'A pull request can add a history file in three cases only: (1) it is the old revision of a descriptor ' +
         'that this pull request changes, and that revision has an attestation or is the last of its schema MAJOR; ' +
         '(2) it is a correction for a schema MAJOR lower than the one of the descriptor; ' +
-        '(3) this pull request or an earlier one has an attestation for its hash, and it shares a context with the descriptor. ' +
+        '(3) it has an attestation, and it shares a context with the descriptor. ' +
         'This file fits none of them.',
     );
   }

@@ -259,7 +259,7 @@ test('a change without an attestation needs no history file, but a new schema MA
   );
 });
 
-test('a history file is immutable', async () => {
+test('the content of a history file cannot change, and the file cannot be deleted', async () => {
   const old = descriptor({ intent: 'Old' });
   const base = newRegistry();
   const file = writeHistoryFile(base, model.loadRegistry(base), 'acme/calldata-token', model.descriptorHash(old), old);
@@ -271,7 +271,7 @@ test('a history file is immutable', async () => {
 
   const deleted = copy(base);
   fs.rmSync(path.join(deleted, file));
-  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(deleted)).errors), /This pull request deletes it/);
+  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(deleted)).errors), /This pull request deletes the history file/);
 });
 
 test('a pull request cannot add a history file without a reason', () => {
@@ -288,7 +288,7 @@ test('a history file gets the next number', async () => {
   const old = descriptor({ intent: 'Old' });
   write(head, `history/acme/calldata-token.5.${model.descriptorHash(old)}.json`, old);
   await attest(head, old);
-  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors), /The next history number of this descriptor is 1/);
+  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors), /The number 1 is missing/);
 });
 
 test('a late attestation can come with the history file of its revision', async () => {
@@ -424,4 +424,43 @@ test('a malformed attestation gives a message, and the types of the file are not
 
 test('an annotation cannot carry a workflow command from file content', () => {
   assert.equal(model.annotation('a,b.json', 'x\n::error::y 100%'), '::error file=a%2Cb.json,line=1::x%0A::error::y 100%25');
+});
+
+test('a late revision gets the number of its position, and the newer history files move up', async () => {
+  const newer = descriptor({ intent: 'Newer' });
+  const base = newRegistry();
+  const file = writeHistoryFile(base, model.loadRegistry(base), 'acme/calldata-token', model.descriptorHash(newer), newer);
+  await attest(base, newer);
+
+  const head = copy(base);
+  const older = descriptor({ intent: 'Older' });
+  const added = writeHistoryFile(head, model.loadRegistry(head), 'acme/calldata-token', model.descriptorHash(older), older, 1);
+  await attest(head, older);
+  assert.match(added, /calldata-token\.1\./);
+  assert.ok(fs.existsSync(path.join(head, file.replace('.1.', '.2.'))));
+  assert.ok(!fs.existsSync(path.join(head, file)));
+
+  const result = checkHistory(model.loadRegistry(base), model.loadRegistry(head));
+  assert.equal(messages(result.errors), '');
+  const { index } = model.buildIndex(model.loadRegistry(head));
+  assert.deepEqual(
+    index.descriptors['acme/calldata-token'].revisions['2'].map((revision) => revision.hash),
+    [model.descriptorHash(descriptor()), model.descriptorHash(newer), model.descriptorHash(older)],
+  );
+});
+
+test('the number of a history file cannot go down, and the order of the old files cannot change', async () => {
+  const first = descriptor({ intent: 'First' });
+  const second = descriptor({ intent: 'Second' });
+  const base = newRegistry();
+  const one = writeHistoryFile(base, model.loadRegistry(base), 'acme/calldata-token', model.descriptorHash(first), first);
+  const two = writeHistoryFile(base, model.loadRegistry(base), 'acme/calldata-token', model.descriptorHash(second), second);
+  await attest(base, first);
+
+  const head = copy(base);
+  fs.renameSync(path.join(head, one), path.join(head, one.replace('.1.', '.2.')));
+  fs.renameSync(path.join(head, two), path.join(head, two.replace('.2.', '.1.')));
+  const text = messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors);
+  assert.match(text, /can only go up/);
+  assert.match(text, /The order of the history files/);
 });
