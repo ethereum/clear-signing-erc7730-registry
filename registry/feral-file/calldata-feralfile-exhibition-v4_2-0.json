@@ -68,10 +68,15 @@
           { "path": "saleData_.expiryTime", "label": "Offer expires", "format": "date", "params": { "encoding": "timestamp" } },
           { "path": "saleData_.payByVaultContract", "label": "Pay via vault", "format": "raw" },
           {
-            "path": "saleData_.revenueShares.[]",
+            "iteration": "bundled",
             "fields": [
-              { "path": "recipient", "label": "Revenue recipient", "format": "addressName", "params": { "types": ["eoa", "contract"] } },
-              { "path": "bps", "label": "Revenue share (basis points)", "format": "raw" }
+              {
+                "path": "saleData_.revenueShares.[].recipient",
+                "label": "Revenue recipient",
+                "format": "addressName",
+                "params": { "types": ["eoa", "contract"] }
+              },
+              { "path": "saleData_.revenueShares.[].bps", "label": "Revenue share (basis points)", "format": "raw" }
             ]
           }
         ]
@@ -91,11 +96,11 @@
         "intent": "Mint artworks",
         "fields": [
           {
-            "path": "data.[]",
+            "iteration": "bundled",
             "fields": [
-              { "path": "seriesId", "label": "Series ID", "format": "raw" },
-              { "path": "tokenId", "label": "Artwork", "format": "nftName", "params": { "collectionPath": "@.to" } },
-              { "path": "owner", "label": "Owner", "format": "addressName", "params": { "types": ["eoa", "contract"] } }
+              { "path": "data.[].seriesId", "label": "Series ID", "format": "raw" },
+              { "path": "data.[].tokenId", "label": "Artwork", "format": "nftName", "params": { "collectionPath": "@.to" } },
+              { "path": "data.[].owner", "label": "Owner", "format": "addressName", "params": { "types": ["eoa", "contract"] } }
             ]
           }
         ]
