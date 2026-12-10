@@ -250,10 +250,29 @@ jobs:
           # request, and the merge queue that carries it, are exempt.
           CHECK_INDEX_FILES: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'github-actions[bot]' }}
         run: |
-          ARGS=(--base "$BASE" --fix-files-out "$RUNNER_TEMP/fix-files.txt")
+          ARGS=(--base "$BASE" --fix-files-out "$RUNNER_TEMP/fix-files.txt" --late-files-out "$RUNNER_TEMP/late-files.txt")
           if [ "$CHECK_INDEX_FILES" = "true" ]; then ARGS+=(--index-files); fi
           node .github/scripts/check-history.js "${ARGS[@]}"
           if [ -s "$RUNNER_TEMP/fix-files.txt" ]; then echo "fix_files=true" >> "$GITHUB_OUTPUT"; fi
+          if [ -s "$RUNNER_TEMP/late-files.txt" ]; then echo "late_files=true" >> "$GITHUB_OUTPUT"; fi
+
+      # A history file that comes with a late attestation must be a revision
+      # that was in the registry, and its number must agree with its age.
+      # Only the git history can show that, so it is fetched only for this
+      # rare case.
+      - name: Fetch the full history of the base branch
+        timeout-minutes: 10
+        if: steps.check.outputs.late_files == 'true'
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: git fetch --no-tags --unshallow origin "$BASE"
+
+      - name: Compare the late history files with the git history
+        timeout-minutes: 10
+        if: steps.check.outputs.late_files == 'true'
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node .github/scripts/check-history.js --base "$BASE" --late-files-only
 
       # A correction for an old schema MAJOR has no linter run and no tests,
       # so it must at least match the schema that it names.

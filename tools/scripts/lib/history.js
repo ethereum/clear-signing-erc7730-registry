@@ -11,7 +11,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { buildIndex, historyPath, lastHistoryNumber, loadRegistry } = require('./registry-model.js');
+const { buildIndex, descriptorHash, historyPath, lastHistoryNumber, loadRegistry } = require('./registry-model.js');
+const { resolveDescriptor } = require('../../../.github/scripts/resolve-erc7730-includes.js');
 
 function git(args, cwd) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -125,12 +126,15 @@ function writeHistoryFile(root, registry, id, hash, resolved, number) {
 
 /**
  * Verifies the history/ folder of `head` against
- * `base`. Returns { errors, fixFiles }: fixFiles are the corrections for an
- * old schema MAJOR, which the caller validates against their schema.
+ * `base`. Returns { errors, fixFiles, lateFiles }: fixFiles are the
+ * corrections for an old schema MAJOR, which the caller validates against
+ * their schema. lateFiles are the revisions that come with a late
+ * attestation, which verifyLateFiles() compares with the git history.
  */
 function checkHistory(base, head) {
   const errors = [];
   const fixFiles = [];
+  const lateFiles = [];
   const error = (file, message) => errors.push({ file, message });
 
   for (const { id, hash, reason } of requiredHistory(base, head)) {
@@ -250,7 +254,10 @@ function checkHistory(base, head) {
       fixFiles.push(entry.path);
       continue;
     }
-    if (isLateAttestation) continue;
+    if (isLateAttestation) {
+      lateFiles.push(entry.path);
+      continue;
+    }
     error(
       entry.path,
       'A pull request can add a history file in three cases only: (1) it is the old revision of a descriptor ' +
@@ -261,7 +268,97 @@ function checkHistory(base, head) {
     );
   }
 
-  return { errors: [...buildIndex(head).errors, ...errors], fixFiles };
+  return { errors: [...buildIndex(head).errors, ...errors], fixFiles, lateFiles };
 }
 
-module.exports = { checkHistory, extractTree, git, loadRegistryAt, requiredHistory, writeHistoryFile };
+function isShallow(repo) {
+  return git(['rev-parse', '--is-shallow-repository'], repo).trim() === 'true';
+}
+
+/**
+ * Finds, for each wanted hash, the newest commit of `ref` in which a
+ * descriptor of the entity folder had that hash. Returns a map from the hash
+ * to the position of the commit: 0 is the newest commit.
+ */
+function lastCurrentCommits(repo, ref, entity, wanted) {
+  const found = new Map();
+  const commits = git(['log', '--first-parent', '--format=%H', ref, '--', `registry/${entity}`, 'ercs'], repo)
+    .split('\n')
+    .filter(Boolean);
+  const hashesAt = (commit, folders) => {
+    const root = extractTree(commit, folders, repo);
+    try {
+      const hashes = [];
+      let complete = true;
+      const folder = path.join(root, 'registry', entity);
+      // The entity folder is not in each commit that changed ercs/.
+      const files = fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }) : [];
+      for (const entry of files) {
+        if (!entry.isFile() || !/^(calldata|eip712)-.*\.json$/.test(entry.name)) continue;
+        try {
+          hashes.push(descriptorHash(resolveDescriptor(path.join(root, 'registry', entity, entry.name))));
+        } catch {
+          complete = false;
+        }
+      }
+      return { hashes, complete };
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  };
+  for (const [position, commit] of commits.entries()) {
+    if (found.size === wanted.size) break;
+    let result = hashesAt(commit, [`registry/${entity}`, 'ercs']);
+    // An include can point to a different entity folder.
+    if (!result.complete) result = hashesAt(commit, ['registry', 'ercs']);
+    for (const hash of result.hashes) {
+      if (wanted.has(hash) && !found.has(hash)) found.set(hash, { position, commit });
+    }
+  }
+  return found;
+}
+
+/**
+ * Compares the late history files with the git history of `ref`: the
+ * revision was the content of the descriptor at some time, and its number
+ * agrees with its age. Needs the full history of `ref`.
+ */
+function verifyLateFiles(repo, ref, head, lateFiles) {
+  const errors = [];
+  const late = new Set(lateFiles);
+  const ids = new Set(head.history.filter((h) => late.has(h.path)).map((h) => h.id));
+  for (const id of ids) {
+    const entries = head.history.filter((h) => h.id === id).sort((a, b) => a.number - b.number);
+    const found = lastCurrentCommits(repo, ref, id.split('/')[0], new Set(entries.map((h) => h.hash)));
+    for (const entry of entries) {
+      if (!late.has(entry.path)) continue;
+      const own = found.get(entry.hash);
+      if (!own) {
+        errors.push({
+          file: entry.path,
+          message: `No commit on the base branch has a descriptor with this hash in registry/${id.split('/')[0]}/. A history file for a late attestation must be a revision that was in the registry.`,
+        });
+        continue;
+      }
+      // A higher position is an older commit.
+      const wrong = entries.find((other) => {
+        const theirs = found.get(other.hash);
+        if (!theirs || other === entry || theirs.position === own.position) return false;
+        return other.number < entry.number ? theirs.position < own.position : theirs.position > own.position;
+      });
+      if (wrong) {
+        const older = wrong.number < entry.number;
+        errors.push({
+          file: entry.path,
+          message:
+            `The history numbers follow the age of the revisions. This revision was last in the registry at commit ${own.commit.slice(0, 8)}, ` +
+            `which is ${older ? 'older' : 'newer'} than commit ${found.get(wrong.hash).commit.slice(0, 8)} of ${wrong.path}. ` +
+            `Its number must be ${older ? 'lower' : 'higher'} than ${wrong.number}. Use the --number option of tools/scripts/save-history.js.`,
+        });
+      }
+    }
+  }
+  return errors;
+}
+
+module.exports = { isShallow, verifyLateFiles, checkHistory, extractTree, git, loadRegistryAt, requiredHistory, writeHistoryFile };
