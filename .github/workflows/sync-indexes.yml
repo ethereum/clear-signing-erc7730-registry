@@ -39,7 +39,9 @@ jobs:
       # pull request as before.
       - name: Get the token of the index app
         id: app-token
-        if: ${{ vars.INDEX_APP_CLIENT_ID != '' }}
+        # Only a run on master pushes directly. A manual run on another branch
+        # opens a pull request.
+        if: ${{ vars.INDEX_APP_CLIENT_ID != '' && github.ref == 'refs/heads/master' }}
         timeout-minutes: 5
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
@@ -96,12 +98,26 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Only the index files go into the commit.
-          git add index.calldata.json index.eip712.json index.v2.json
-          git commit -m "chore: update index files - ${CURRENT_DATE}"
-          # A rejected push means that master moved. The run for that newer
-          # commit builds the index again, so this run has nothing more to do.
-          git push origin "HEAD:${BRANCH}" || echo "::notice::master moved. The run for the newer commit updates the index."
+          # If master moves before the push, build the index again on the new
+          # master. No other run does it when the new commit is not a
+          # registry change.
+          for attempt in 1 2 3; do
+            # Only the index files go into the commit.
+            git add index.calldata.json index.eip712.json index.v2.json
+            if git diff --cached --quiet; then
+              echo "The index files are up to date."
+              exit 0
+            fi
+            git commit -m "chore: update index files - ${CURRENT_DATE}"
+            if git push origin "HEAD:${BRANCH}"; then exit 0; fi
+            echo "The push failed (attempt ${attempt}). Building the index again on the newest master."
+            git fetch --no-tags --depth=1 origin "${BRANCH}"
+            git reset --hard FETCH_HEAD
+            npm ci
+            npm run generate-index
+          done
+          echo "::error::The index files could not be pushed to ${BRANCH}."
+          exit 1
 
       - name: Open pull request
         id: cpr

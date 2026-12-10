@@ -34,8 +34,32 @@ function offchainUid(message) {
   );
 }
 
+// The types of an EAS off-chain attestation, version 2. The types in the
+// file are not used, or the file could leave fields out of the signature.
+const ATTEST_TYPES = {
+  Attest: [
+    { name: 'version', type: 'uint16' },
+    { name: 'schema', type: 'bytes32' },
+    { name: 'recipient', type: 'address' },
+    { name: 'time', type: 'uint64' },
+    { name: 'expirationTime', type: 'uint64' },
+    { name: 'revocable', type: 'bool' },
+    { name: 'refUID', type: 'bytes32' },
+    { name: 'data', type: 'bytes' },
+    { name: 'salt', type: 'bytes32' },
+  ],
+};
+
 /** Returns the problems of one attestation as a list of messages. */
 async function verifyAttestation(attestation) {
+  try {
+    return await findProblems(attestation);
+  } catch (error) {
+    return [`The file is not a valid EAS off-chain attestation: ${error.message}`];
+  }
+}
+
+async function findProblems(attestation) {
   const problems = [];
   const { sig, signer } = attestation.content;
   const { domain, message } = sig;
@@ -59,8 +83,8 @@ async function verifyAttestation(attestation) {
     if (Number(message.version) !== 2) throw new Error(`unsupported attestation version ${message.version}`);
     const recovered = await recoverTypedDataAddress({
       domain: { ...domain, chainId: Number(domain.chainId) },
-      types: sig.types,
-      primaryType: sig.primaryType,
+      types: ATTEST_TYPES,
+      primaryType: 'Attest',
       message: { ...message, time: BigInt(message.time), expirationTime: BigInt(message.expirationTime) },
       signature: { r: sig.signature.r, s: sig.signature.s, v: BigInt(sig.signature.v) },
     });

@@ -82,8 +82,8 @@ function main() {
     const id = editableDescriptor(head, args[2]);
     if (args[0] === '--file') return saveOne(head, id, JSON.parse(fs.readFileSync(args[1], 'utf8')));
 
-    const entity = `registry/${id.split('/')[0]}`;
-    const root = extractTree(args[1], [entity], REPO_ROOT);
+    // Includes can point to ercs/ and to other entity folders.
+    const root = extractTree(args[1], ['registry', 'ercs'], REPO_ROOT);
     try {
       const file = path.join(root, `registry/${id}.json`);
       if (!fs.existsSync(file)) fail(`registry/${id}.json does not exist at ${args[1]}.`);

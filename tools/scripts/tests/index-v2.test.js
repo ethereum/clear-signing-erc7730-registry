@@ -345,3 +345,83 @@ test('a deleted descriptor takes its history and attestation files with it, and 
   await attest(renamed, old, { name: 'calldata-coin' });
   assert.equal(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(renamed)).errors), '');
 });
+
+test('a pull request cannot delete the attestation of a descriptor that stays', async () => {
+  const base = newRegistry();
+  const { file } = await attest(base, descriptor());
+  const head = copy(base);
+  fs.rmSync(path.join(head, file));
+  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors), /deletes or changes the attestation/);
+});
+
+test('a rename with a change is a change, and the history numbers continue', async () => {
+  const old = descriptor({ intent: 'Old' });
+  const base = newRegistry();
+  const file = writeHistoryFile(base, model.loadRegistry(base), 'acme/calldata-token', model.descriptorHash(old), old);
+  await attest(base, old);
+  const current = await attest(base, descriptor());
+
+  const head = copy(base);
+  fs.rmSync(path.join(head, 'registry/acme/calldata-token.json'));
+  write(head, 'registry/acme/calldata-coin.json', descriptor({ intent: 'New' }));
+  for (const sig of fs.readdirSync(path.join(head, 'registry/acme/sigs'))) {
+    fs.renameSync(path.join(head, 'registry/acme/sigs', sig), path.join(head, 'registry/acme/sigs', sig.replace('calldata-token', 'calldata-coin')));
+  }
+  const before = model.loadRegistry(base);
+
+  // The history file still has the old name, and the old revision is not saved.
+  let text = messages(checkHistory(before, model.loadRegistry(head)).errors);
+  assert.match(text, /a rename also renames them/);
+  assert.match(text, /must stay available because it has an attestation/);
+
+  fs.renameSync(path.join(head, file), path.join(head, file.replace('calldata-token', 'calldata-coin')));
+  const [required] = requiredHistory(before, model.loadRegistry(head));
+  assert.equal(required.id, 'acme/calldata-coin');
+  const saved = writeHistoryFile(head, model.loadRegistry(head), required.id, required.hash, required.resolved);
+  assert.match(saved, /calldata-coin\.2\./);
+  assert.equal(current.hash, required.hash);
+  assert.equal(messages(checkHistory(before, model.loadRegistry(head)).errors), '');
+});
+
+test('the history of a deleted descriptor cannot go to a different descriptor', () => {
+  const old = descriptor({ intent: 'Old', deployments: [{ chainId: 5, address: TOKEN }] });
+  const base = newRegistry();
+  write(base, 'registry/acme/calldata-other.json', descriptor({ deployments: [{ chainId: 5, address: TOKEN }] }));
+  const file = writeHistoryFile(base, model.loadRegistry(base), 'acme/calldata-other', model.descriptorHash(old), old);
+  const head = copy(base);
+  fs.rmSync(path.join(head, 'registry/acme/calldata-other.json'));
+  fs.renameSync(path.join(head, file), path.join(head, file.replace('calldata-other', 'calldata-token')));
+  assert.match(messages(checkHistory(model.loadRegistry(base), model.loadRegistry(head)).errors), /in three cases only/);
+});
+
+test('an attestation does not let a file for an old schema MAJOR skip the correction checks', async () => {
+  const base = newRegistry(descriptor({ major: 3 }));
+  const head = copy(base);
+  const fix = descriptor({ major: 2, deployments: [{ chainId: 1, address: TOKEN }, { chainId: 5, address: TOKEN }] });
+  const file = writeHistoryFile(head, model.loadRegistry(head), 'acme/calldata-token', model.descriptorHash(fix), fix);
+  await attest(head, fix);
+  const result = checkHistory(model.loadRegistry(base), model.loadRegistry(head));
+  assert.match(messages(result.errors), /can only have contexts of/);
+  assert.deepEqual(result.fixFiles, [file]);
+});
+
+test('a descriptor without a context key is an error', () => {
+  const root = newRegistry({ $schema: '../../specs/erc7730-v2.schema.json', context: { eip712: {} }, display: { formats: { 'Permit(address owner)': {} } } });
+  assert.match(messages(model.buildIndex(model.loadRegistry(root)).errors), /supplies no context key/);
+});
+
+test('a malformed attestation gives a message, and the types of the file are not used', async () => {
+  const root = newRegistry();
+  await attest(root, descriptor());
+  const [attestation] = model.loadRegistry(root).attestations;
+
+  attestation.content.sig.types = { Attest: [{ name: 'data', type: 'bytes' }] };
+  assert.deepEqual(await verifyAttestation(attestation), []);
+
+  attestation.content.sig.message.schema = 5;
+  assert.match((await verifyAttestation(attestation)).join('\n'), /not a valid EAS off-chain attestation/);
+});
+
+test('an annotation cannot carry a workflow command from file content', () => {
+  assert.equal(model.annotation('a,b.json', 'x\n::error::y 100%'), '::error file=a%2Cb.json,line=1::x%0A::error::y 100%25');
+});

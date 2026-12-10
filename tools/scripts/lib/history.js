@@ -22,6 +22,11 @@ function git(args, cwd) {
  * returns its path. A folder that the commit does not have is left out.
  */
 function extractTree(ref, folders, repo) {
+  try {
+    git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], repo);
+  } catch {
+    throw new Error(`"${ref}" is not a commit in this repository.`);
+  }
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'registry-base-'));
   const present = folders.filter((folder) => {
     try {
@@ -42,7 +47,8 @@ function extractTree(ref, folders, repo) {
 
 /** Loads the registry state of one commit. The caller removes `root` after use. */
 function loadRegistryAt(ref, repo) {
-  const root = extractTree(ref, ['registry', 'history'], repo);
+  // Descriptors include files from ercs/, so the tree needs that folder.
+  const root = extractTree(ref, ['registry', 'history', 'ercs'], repo);
   return loadRegistry(root);
 }
 
@@ -51,16 +57,38 @@ function attestedHashes(...registries) {
 }
 
 /**
+ * Descriptors that `head` has under a new name: the old ID is gone, and a
+ * descriptor that `base` did not have supplies one of its context keys.
+ * Returns a map from the old ID to the new ID.
+ */
+function renamedDescriptors(base, head) {
+  const byContext = new Map();
+  for (const [id, descriptor] of head.descriptors) {
+    if (base.descriptors.has(id)) continue;
+    for (const key of descriptor.contexts) byContext.set(key, id);
+  }
+  const renamed = new Map();
+  for (const [id, descriptor] of base.descriptors) {
+    if (head.descriptors.has(id)) continue;
+    const target = descriptor.contexts.map((key) => byContext.get(key)).find(Boolean);
+    if (target) renamed.set(id, target);
+  }
+  return renamed;
+}
+
+/**
  * Old revisions that the change from `base` to `head` must save: a changed
  * descriptor whose old revision has an attestation, or is the last revision
- * of its schema MAJOR. A hash that already has a history file needs no second
- * one.
+ * of its schema MAJOR. A rename with a change is a change. A hash that
+ * already has a history file needs no second one.
  */
 function requiredHistory(base, head) {
   const attested = attestedHashes(base, head);
   const saved = new Set(head.history.map((h) => h.hash));
+  const renamed = renamedDescriptors(base, head);
   const required = [];
-  for (const [id, before] of base.descriptors) {
+  for (const [baseId, before] of base.descriptors) {
+    const id = renamed.get(baseId) ?? baseId;
     const after = head.descriptors.get(id);
     if (!after || after.hash === before.hash || saved.has(before.hash)) continue;
     const reason = attested.has(before.hash)
@@ -99,6 +127,21 @@ function checkHistory(base, head) {
     );
   }
 
+  // An attestation stays as long as its descriptor exists.
+  const renamedIds = renamedDescriptors(base, head);
+  const headAttestations = new Set(head.attestations.map((a) => `${a.hash}:${a.signer}`));
+  for (const attestation of base.attestations) {
+    if (headAttestations.has(`${attestation.hash}:${attestation.signer}`)) continue;
+    const baseId = `${attestation.entity}/${attestation.name}`;
+    const id = renamedIds.get(baseId) ?? baseId;
+    if (!head.descriptors.has(id)) continue;
+    error(
+      `registry/${id}.json`,
+      `This pull request deletes or changes the attestation ${attestation.path}. An attestation stays in the registry when its descriptor changes. ` +
+        'Restore the file. If the descriptor changed, run `node tools/scripts/save-history.js` to keep the attested revision.',
+    );
+  }
+
   const baseHistory = new Map(base.history.map((h) => [h.path, h]));
   const baseHistoryByHash = new Map(base.history.map((h) => [h.hash, h]));
   const headHistory = new Map(head.history.map((h) => [h.path, h]));
@@ -113,9 +156,19 @@ function checkHistory(base, head) {
       // Still there, but no longer valid. loadRegistry reports the reason.
     } else if (head.descriptors.has(entry.id)) {
       error(file, `A history file is immutable. This pull request deletes it, but registry/${entry.id}.json still exists.`);
+    } else if (renamedIds.has(entry.id) && !head.history.some((h) => h.hash === entry.hash && h.id === renamedIds.get(entry.id))) {
+      error(
+        `registry/${renamedIds.get(entry.id)}.json`,
+        `The descriptor has a new name, so its history file ${file} must get the new name too. Rename the file, do not delete it.`,
+      );
     }
   }
 
+  // A renamed descriptor keeps its history: same content, same number.
+  const isRenamedFile = (entry) => {
+    const before = baseHistoryByHash.get(entry.hash);
+    return before && renamedIds.get(before.id) === entry.id ? before : null;
+  };
   const expectedNumber = new Map();
   const added = [...headHistory.values()]
     .filter((entry) => !baseHistory.has(entry.path))
@@ -125,12 +178,12 @@ function checkHistory(base, head) {
     const descriptor = head.descriptors.get(entry.id);
     if (!descriptor) continue; // buildIndex reports a history file without a descriptor.
 
-    // A renamed descriptor keeps its history: same content, same number.
-    const renamed = baseHistoryByHash.get(entry.hash);
-    if (renamed && !head.descriptors.has(renamed.id)) {
+    const renamed = isRenamedFile(entry);
+    if (renamed) {
       if (renamed.number !== entry.number) {
         error(entry.path, `A renamed history file keeps its number ${renamed.number}.`);
       }
+      expectedNumber.set(entry.id, Math.max(expectedNumber.get(entry.id) ?? 1, entry.number + 1));
       continue;
     }
 
@@ -145,14 +198,17 @@ function checkHistory(base, head) {
       continue;
     }
 
-    const before = base.descriptors.get(entry.id);
+    const baseId = [...renamedIds].find(([, to]) => to === entry.id)?.[0] ?? entry.id;
+    const before = base.descriptors.get(baseId);
     const isOldRevision =
       before && before.hash === entry.hash && (attested.has(entry.hash) || before.major !== descriptor.major);
     const contexts = new Set(descriptor.contexts);
     const isLateAttestation = attested.has(entry.hash) && entry.contexts.some((key) => contexts.has(key));
     const isFix = Number(entry.major) < Number(descriptor.major);
 
-    if (isOldRevision || isLateAttestation) continue;
+    if (isOldRevision) continue;
+    // A file for an old schema MAJOR gets these checks also when it has an
+    // attestation, because each person can sign one.
     if (isFix) {
       const outside = entry.contexts.filter((key) => !contexts.has(key));
       if (outside.length) {
@@ -165,6 +221,7 @@ function checkHistory(base, head) {
       fixFiles.push(entry.path);
       continue;
     }
+    if (isLateAttestation) continue;
     error(
       entry.path,
       'A pull request can add a history file in three cases only: (1) it is the old revision of a descriptor ' +

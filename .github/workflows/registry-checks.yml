@@ -253,13 +253,13 @@ jobs:
           ARGS=(--base "$BASE" --fix-files-out "$RUNNER_TEMP/fix-files.txt")
           if [ "$CHECK_INDEX_FILES" = "true" ]; then ARGS+=(--index-files); fi
           node .github/scripts/check-history.js "${ARGS[@]}"
-          echo "fix_files=$(tr '\n' ' ' < "$RUNNER_TEMP/fix-files.txt")" >> "$GITHUB_OUTPUT"
+          if [ -s "$RUNNER_TEMP/fix-files.txt" ]; then echo "fix_files=true" >> "$GITHUB_OUTPUT"; fi
 
       # A correction for an old schema MAJOR has no linter run and no tests,
       # so it must at least match the schema that it names.
       - name: Setup python
         timeout-minutes: 10
-        if: steps.check.outputs.fix_files != ''
+        if: steps.check.outputs.fix_files == 'true'
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
         with:
           python-version: "3.12"
@@ -267,12 +267,10 @@ jobs:
 
       - name: Install check-jsonschema
         timeout-minutes: 10
-        if: steps.check.outputs.fix_files != ''
+        if: steps.check.outputs.fix_files == 'true'
         run: pip install -r .github/requirements-schema.txt
 
       - name: Validate the corrections for an old schema MAJOR
         timeout-minutes: 10
-        if: steps.check.outputs.fix_files != ''
-        env:
-          FIX_FILES: ${{ steps.check.outputs.fix_files }}
-        run: .github/scripts/validate-json-schemas.sh $FIX_FILES
+        if: steps.check.outputs.fix_files == 'true'
+        run: xargs -0 .github/scripts/validate-json-schemas.sh < "$RUNNER_TEMP/fix-files.txt"

@@ -25,7 +25,7 @@ const EAS_CONTRACT = '0xa1207f3bba224e2c9c3c6d5af63d0eb1582ce587';
 
 const HASH_START_LENGTH = 8;
 const HISTORY_NAME = /^(.+)\.([1-9][0-9]*)\.(0x[0-9a-f]{64})\.json$/;
-const SIG_NAME = /^(.+)\.(0x[0-9a-f]{8})\.eip155-(\d+)-(0x[0-9a-fA-F]{40})\.json$/;
+const SIG_NAME = /^(.+?)(?:\.(0x[0-9a-f]{8}))?\.eip155-(\d+)-(0x[0-9a-fA-F]{40})\.json$/;
 const DESCRIPTOR_NAME = /^(calldata|eip712)-.*\.json$/;
 const EXCLUDED_DIRS = new Set(['tests', 'testsv2', 'sigs']);
 
@@ -194,6 +194,13 @@ function findAttestationFiles(root) {
   return found.sort((a, b) => a.path.localeCompare(b.path));
 }
 
+/** One GitHub error annotation. File content cannot add workflow commands. */
+function annotation(file, message) {
+  const data = (text) => String(text).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  const property = (text) => data(text).replace(/:/g, '%3A').replace(/,/g, '%2C');
+  return `::error file=${property(file)},line=1::${data(message)}`;
+}
+
 function attestationFileName(name, hash, attester) {
   return `${name}.${hash.slice(0, 2 + HASH_START_LENGTH)}.eip155-${EAS_CHAIN_ID}-${attester}.json`;
 }
@@ -250,13 +257,15 @@ function loadRegistry(root) {
 
   const attestations = [];
   for (const entry of findAttestationFiles(root)) {
-    if (entry.invalidName) {
+    if (entry.invalidName || !entry.hashStart) {
       errors.push({
         file: entry.path,
         message:
           'The name of an attestation file must be <descriptor name>.<hash start>.eip155-1-<attester>.json.',
       });
-      continue;
+      // A name without the hash start is the old scheme. The file is still
+      // loaded, so a comparison with an old commit sees its attestation.
+      if (entry.invalidName) continue;
     }
     try {
       const content = readJson(path.join(root, entry.path));
@@ -330,6 +339,14 @@ function buildIndex(registry) {
     }
 
     addRevision(descriptor.id, descriptor.major, descriptor.hash, descriptor.path);
+    if (!descriptor.contexts.length) {
+      errors.push({
+        file: descriptor.path,
+        message:
+          'The descriptor supplies no context key, so the index cannot point to it. A calldata descriptor needs a deployment or a factory. ' +
+          'An EIP-712 descriptor needs a deployment or a domainSeparator, and format keys that are full encodeType strings.',
+      });
+    }
   }
 
   // History files follow the editable file, with the highest number first.
@@ -398,7 +415,7 @@ function buildIndex(registry) {
         message: `The attestation is for registry/${known.id}.json, so it must be in the sigs/ folder of that descriptor and its name must start with "${expectedName}.".`,
       });
     }
-    if (!attestation.hash.startsWith(attestation.hashStart)) {
+    if (attestation.hashStart && !attestation.hash.startsWith(attestation.hashStart)) {
       errors.push({
         file: attestation.path,
         message: `The file name has the hash start ${attestation.hashStart}, but the signed descriptor hash is ${attestation.hash}.`,
@@ -427,6 +444,7 @@ function buildIndex(registry) {
 }
 
 module.exports = {
+  annotation,
   EAS_CHAIN_ID,
   EAS_CONTRACT,
   EAS_DOMAIN_NAME,

@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const { keccak_256 } = require('js-sha3');
 const { resolveDescriptor } = require('../../.github/scripts/resolve-erc7730-includes.js');
-const { INDEX_FILE: V2_INDEX, buildIndex, loadRegistry } = require('./lib/registry-model.js');
+const { INDEX_FILE: V2_INDEX, annotation, buildIndex, loadRegistry } = require('./lib/registry-model.js');
 const { verifyAttestation } = require('./lib/attestation.js');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -255,11 +255,13 @@ async function main() {
   const v2 = await generateV2Index();
   if (v2.errors.length) {
     for (const { file, message } of v2.errors) {
-      process.stderr.write(`::error file=${file},line=1::${message}\n`);
+      process.stderr.write(`${annotation(file, message)}\n`);
     }
     process.stderr.write(`${V2_INDEX} cannot be built: ${v2.errors.length} problem(s).\n`);
-    process.exit(1);
+    if (validate || check) process.exit(1);
   }
+  // A problem of the v2 index does not stop the write of the old index files.
+  const v2Failed = v2.errors.length > 0;
 
   if (validate) {
     process.stdout.write(
@@ -276,6 +278,7 @@ async function main() {
     [EIP712_INDEX, eip712],
     [V2_INDEX, v2.index],
   ]) {
+    if (file === V2_INDEX && v2Failed) continue;
     const contents = serialize(generated);
     if (check) {
       const committed = path.join(REPO_ROOT, file);
@@ -294,6 +297,7 @@ async function main() {
     process.stderr.write('\nRun `npm run generate-index` and commit the result.\n');
     process.exit(1);
   }
+  if (v2Failed) process.exit(1);
 }
 
 main().catch((error) => {

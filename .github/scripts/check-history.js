@@ -7,7 +7,7 @@
  *   --index-files      also fail if the change touches an index file. Only
  *                      the index workflow writes these files.
  *   --fix-files-out    write the paths of the corrections for an old schema
- *                      MAJOR to <file>, one per line. The workflow validates
+ *                      MAJOR to <file>, each followed by a NUL byte. The workflow validates
  *                      them against their schema.
  *
  * tools/scripts/lib/history.js has the rules. Each problem is an annotation
@@ -16,7 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { INDEX_FILES, loadRegistry } = require('../../tools/scripts/lib/registry-model.js');
+const { INDEX_FILES, annotation, loadRegistry } = require('../../tools/scripts/lib/registry-model.js');
 const { checkHistory, git, loadRegistryAt } = require('../../tools/scripts/lib/history.js');
 const { verifyAttestation } = require('../../tools/scripts/lib/attestation.js');
 
@@ -59,9 +59,9 @@ async function main() {
   }
 
   const out = option('--fix-files-out');
-  if (out) fs.writeFileSync(out, fixFiles.map((file) => `${file}\n`).join(''));
+  if (out) fs.writeFileSync(out, fixFiles.map((file) => `${file}\0`).join(''));
 
-  for (const { file, message } of errors) process.stdout.write(`::error file=${file},line=1::${message}\n`);
+  for (const { file, message } of errors) process.stdout.write(`${annotation(file, message)}\n`);
   if (errors.length) {
     process.stdout.write(`${errors.length} problem(s) found.\n`);
     process.exit(1);
