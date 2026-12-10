@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 /**
- * Generates the registry index files (index.calldata.json, index.eip712.json)
- * from the descriptors under registry/.
+ * Generates the registry index files from the descriptors under registry/:
+ * index.calldata.json and index.eip712.json with the rules they always had,
+ * and in addition index.v2.json.
+ *
+ * index.v2.json also holds the old revisions under history/ and the auditor
+ * attestations under sigs/. tools/scripts/lib/registry-model.js builds it. The
+ * two older files stay as they are for the consumers that read them.
  *
  * The indexes let consumers resolve a descriptor from a (chainId, address)
  * pair — and for EIP-712, an additional primary type — without walking the
@@ -10,11 +15,12 @@
  * affected contracts.
  *
  * Usage: node tools/scripts/generate-index.js [--check|--validate]
- *   default     rewrites both index files in place
+ *   default     rewrites the index files in place
  *   --check     exits 1 if the committed files differ from the generated ones
  *   --validate  builds the indexes in memory and exits 1 if that is not
- *               possible — two descriptors claiming one index key, or a
- *               descriptor whose "includes" cannot be resolved. Writes and
+ *               possible — two descriptors claiming one index key, a
+ *               descriptor whose "includes" cannot be resolved, a history
+ *               file or an attestation that is not valid. Writes and
  *               compares nothing, so it can run on a pull request, where the
  *               committed index files are still the pre-merge ones (they are
  *               regenerated on master by the sync-indexes workflow).
@@ -24,6 +30,8 @@ const fs = require('fs');
 const path = require('path');
 const { keccak_256 } = require('js-sha3');
 const { resolveDescriptor } = require('../../.github/scripts/resolve-erc7730-includes.js');
+const { INDEX_FILE: V2_INDEX, annotation, buildIndex, loadRegistry } = require('./lib/registry-model.js');
+const { verifyAttestation } = require('./lib/attestation.js');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const REGISTRY_DIR = path.join(REPO_ROOT, 'registry');
@@ -203,11 +211,26 @@ function generateIndexes() {
   };
 }
 
+/**
+ * Builds index.v2.json. Every problem is an annotation line for GitHub, so a
+ * pull request shows it on the file that causes it.
+ */
+async function generateV2Index() {
+  const registry = loadRegistry(REPO_ROOT);
+  const { index, errors } = buildIndex(registry);
+  for (const attestation of registry.attestations) {
+    for (const message of await verifyAttestation(attestation)) {
+      errors.push({ file: attestation.path, message });
+    }
+  }
+  return { index, errors };
+}
+
 function serialize(index) {
   return `${JSON.stringify(index, null, 2)}\n`;
 }
 
-function main() {
+async function main() {
   const check = process.argv.includes('--check');
   const validate = process.argv.includes('--validate');
 
@@ -229,10 +252,22 @@ function main() {
     process.exit(1);
   }
 
+  const v2 = await generateV2Index();
+  if (v2.errors.length) {
+    for (const { file, message } of v2.errors) {
+      process.stderr.write(`${annotation(file, message)}\n`);
+    }
+    process.stderr.write(`${V2_INDEX} cannot be built: ${v2.errors.length} problem(s).\n`);
+    if (validate || check) process.exit(1);
+  }
+  // A problem of the v2 index does not stop the write of the old index files.
+  const v2Failed = v2.errors.length > 0;
+
   if (validate) {
     process.stdout.write(
       `Index is buildable (${Object.keys(calldata).length} calldata, ` +
-        `${Object.keys(eip712).length} eip712 entries).\n`,
+        `${Object.keys(eip712).length} eip712 entries, ` +
+        `${Object.keys(v2.index.contexts).length} v2 contexts).\n`,
     );
     return;
   }
@@ -241,16 +276,20 @@ function main() {
   for (const [file, generated] of [
     [CALLDATA_INDEX, calldata],
     [EIP712_INDEX, eip712],
+    [V2_INDEX, v2.index],
   ]) {
+    if (file === V2_INDEX && v2Failed) continue;
     const contents = serialize(generated);
     if (check) {
-      if (fs.readFileSync(path.join(REPO_ROOT, file), 'utf8') !== contents) {
+      const committed = path.join(REPO_ROOT, file);
+      if (!fs.existsSync(committed) || fs.readFileSync(committed, 'utf8') !== contents) {
         process.stderr.write(`${file} is out of date\n`);
         stale = true;
       }
     } else {
       fs.writeFileSync(path.join(REPO_ROOT, file), contents, 'utf8');
-      process.stdout.write(`Wrote ${file} (${Object.keys(generated).length} entries)\n`);
+      const entries = Object.keys(file === V2_INDEX ? generated.contexts : generated).length;
+      process.stdout.write(`Wrote ${file} (${entries} entries)\n`);
     }
   }
 
@@ -258,6 +297,10 @@ function main() {
     process.stderr.write('\nRun `npm run generate-index` and commit the result.\n');
     process.exit(1);
   }
+  if (v2Failed) process.exit(1);
 }
 
-main();
+main().catch((error) => {
+  process.stderr.write(`${error.stack ?? error}\n`);
+  process.exit(1);
+});

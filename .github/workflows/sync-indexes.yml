@@ -4,10 +4,12 @@ name: 🔄 sync index files
 on:
   push:
     branches: [master]
-    # Only the descriptors feed the index; the index files themselves live at the
-    # repo root, so the PR this opens (index-only) never re-triggers this workflow.
+    # The descriptors, the old revisions and the attestations feed the index.
+    # The index files themselves live at the repo root, so the index-only
+    # commit of this workflow never re-triggers it.
     paths:
       - "registry/**"
+      - "history/**"
       - "ercs/**"
   workflow_dispatch:
 
@@ -29,9 +31,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The index must follow master without a review, or a wallet reads an
+      # index that does not agree with the files. A GitHub App on the bypass
+      # list of the master ruleset can push the index commit directly. Its ID
+      # is the repository variable INDEX_APP_CLIENT_ID and its key is the
+      # secret INDEX_APP_PRIVATE_KEY. Without them, this workflow opens a
+      # pull request as before.
+      - name: Get the token of the index app
+        id: app-token
+        # Only a run on master pushes directly. A manual run on another branch
+        # opens a pull request.
+        if: ${{ vars.INDEX_APP_CLIENT_ID != '' && github.ref == 'refs/heads/master' }}
+        timeout-minutes: 5
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.INDEX_APP_CLIENT_ID }}
+          private-key: ${{ secrets.INDEX_APP_PRIVATE_KEY }}
+
       - name: Checkout
         timeout-minutes: 10
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          token: ${{ steps.app-token.outputs.token || github.token }}
 
       - name: Get date
         timeout-minutes: 10
@@ -59,7 +80,7 @@ jobs:
         run: |
           # Only the index files are regenerated, so list exactly the ones that
           # actually changed — the PR body is built from this.
-          CHANGED=$(git status --porcelain -- index.calldata.json index.eip712.json | awk '{print $NF}')
+          CHANGED=$(git status --porcelain -- index.calldata.json index.eip712.json index.v2.json | awk '{print $NF}')
           if [ -z "$CHANGED" ]; then
             echo "Index files already up to date."
             exit 0
@@ -71,9 +92,36 @@ jobs:
             echo "EOF_FILES"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Push the index files to master
+        if: ${{ !cancelled() && steps.changes.outputs.changes == 'true' && steps.app-token.outputs.token != '' }}
+        timeout-minutes: 10
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # If master moves before the push, build the index again on the new
+          # master. No other run does it when the new commit is not a
+          # registry change.
+          for attempt in 1 2 3; do
+            # Only the index files go into the commit.
+            git add index.calldata.json index.eip712.json index.v2.json
+            if git diff --cached --quiet; then
+              echo "The index files are up to date."
+              exit 0
+            fi
+            git commit -m "chore: update index files - ${CURRENT_DATE}"
+            if git push origin "HEAD:${BRANCH}"; then exit 0; fi
+            echo "The push failed (attempt ${attempt}). Building the index again on the newest master."
+            git fetch --no-tags --depth=1 origin "${BRANCH}"
+            git reset --hard FETCH_HEAD
+            npm ci
+            npm run generate-index
+          done
+          echo "::error::The index files could not be pushed to ${BRANCH}."
+          exit 1
+
       - name: Open pull request
         id: cpr
-        if: ${{ !cancelled() && steps.changes.outputs.changes == 'true' }}
+        if: ${{ !cancelled() && steps.changes.outputs.changes == 'true' && steps.app-token.outputs.token == '' }}
         timeout-minutes: 10
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8
         with:
