@@ -1,0 +1,143 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "StakeMarket",
+    "contract": { "deployments": [{ "chainId": 84532, "address": "0xF3eD8fe7fdbF715A04E5381C25048dede5dC03cb" }] }
+  },
+  "metadata": {
+    "owner": "Sided",
+    "contractName": "Prediction market",
+    "info": { "url": "https://sided.gg" },
+    "maps": { "usdc": { "$keyType": "Chain ID", "values": { "84532": "0xe03BE852Af71204A313A783651107C4329109357" } } }
+  },
+  "display": {
+    "formats": {
+      "upgradeToAndCall(address newImplementation,bytes data)": {
+        "$id": "upgradeToAndCall",
+        "intent": "Replace the contract code",
+        "fields": [
+          { "path": "newImplementation", "label": "New code", "format": "addressName", "params": { "types": ["contract"] } },
+          { "path": "data", "label": "Call after upgrade", "format": "raw" }
+        ]
+      },
+      "grantRole(bytes32 role,address account)": {
+        "$id": "grantRole",
+        "intent": "Grant a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          { "path": "account", "label": "Account", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      },
+      "revokeRole(bytes32 role,address account)": {
+        "$id": "revokeRole",
+        "intent": "Revoke a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          { "path": "account", "label": "Account", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      },
+      "deposit(uint256 _amount)": {
+        "$id": "deposit",
+        "intent": "Add house capital",
+        "fields": [
+          {
+            "path": "_amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      },
+      "adminVoid(uint256 _marketId)": { "$id": "adminVoid", "intent": "Void a market", "fields": [{ "path": "_marketId", "label": "Market id", "format": "raw" }] },
+      "unfreezePayout(uint256 _marketId)": {
+        "$id": "unfreezePayout",
+        "intent": "Unfreeze market payouts",
+        "fields": [{ "path": "_marketId", "label": "Market id", "format": "raw" }]
+      },
+      "setTreasury(address _treasury)": {
+        "$id": "setTreasury",
+        "intent": "Set the treasury",
+        "fields": [{ "path": "_treasury", "label": "Treasury", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }]
+      },
+      "setHouseCapitalFloor(uint256 _floor)": {
+        "$id": "setHouseCapitalFloor",
+        "intent": "Set house capital floor",
+        "fields": [
+          {
+            "path": "_floor",
+            "label": "Floor",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      },
+      "setNewUserReferralWeeklyCeiling(uint256 _ceiling)": {
+        "$id": "setWeeklyReferralCeiling",
+        "intent": "Set weekly referral ceiling",
+        "fields": [
+          {
+            "path": "_ceiling",
+            "label": "Weekly ceiling",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      },
+      "setAlpha(int256 _value)": {
+        "$id": "setAlpha",
+        "intent": "Set liquidity growth",
+        "fields": [{ "path": "_value", "label": "Alpha (x 1e18)", "format": "raw" }]
+      },
+      "setCoef(int256 _value)": {
+        "$id": "setCoef",
+        "intent": "Set thin-side void bar",
+        "fields": [{ "path": "_value", "label": "Coef (x 1e18)", "format": "raw" }]
+      },
+      "setMaxMove(int256 _value)": {
+        "$id": "setMaxMove",
+        "intent": "Set max price move",
+        "fields": [{ "path": "_value", "label": "Max move (x 1e18)", "format": "raw" }]
+      },
+      "setHalfSpreads(uint16[5] _rows)": {
+        "$id": "setHalfSpreads",
+        "intent": "Set half-spread table",
+        "fields": [{ "path": "_rows.[]", "label": "Half-spread (bps)", "format": "raw" }]
+      },
+      "setAllowedDelegate(address _delegate,bool _allowed)": {
+        "$id": "setAllowedDelegate",
+        "intent": "Set allowed 7702 delegate",
+        "fields": [
+          { "path": "_delegate", "label": "Delegate", "format": "addressName", "params": { "types": ["contract"] } },
+          { "path": "_allowed", "label": "Allowed", "format": "raw" }
+        ]
+      },
+      "setCreatorShareBps(uint16 _bps)": {
+        "$id": "setCreatorShareBps",
+        "intent": "Set creator share",
+        "fields": [{ "path": "_bps", "label": "Share (bps)", "format": "raw" }]
+      },
+      "setReferralSurchargeBps(uint16 _bps)": {
+        "$id": "setReferralSurchargeBps",
+        "intent": "Set referral surcharge",
+        "fields": [{ "path": "_bps", "label": "Surcharge (bps)", "format": "raw" }]
+      },
+      "setNewUserReferralDelay(uint32 _delay)": {
+        "$id": "setNewUserReferralDelay",
+        "intent": "Set referral payment delay",
+        "fields": [{ "path": "_delay", "label": "Delay", "format": "duration" }]
+      },
+      "setRoyaltyBps(uint16 _bps)": {
+        "$id": "setRoyaltyBps",
+        "intent": "Set holding royalty",
+        "fields": [{ "path": "_bps", "label": "Royalty (bps)", "format": "raw" }]
+      },
+      "setRoyaltyRecipient(address _recipient)": {
+        "$id": "setRoyaltyRecipient",
+        "intent": "Set royalty recipient",
+        "fields": [
+          { "path": "_recipient", "label": "Recipient", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      }
+    }
+  }
+}

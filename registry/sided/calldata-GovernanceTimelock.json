@@ -1,0 +1,107 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "GovernanceTimelock",
+    "contract": { "deployments": [{ "chainId": 84532, "address": "0x38C9BA792433488cAeC8d0D19cbFf3c5de3f3098" }] }
+  },
+  "metadata": { "owner": "Sided", "contractName": "Governance timelock", "info": { "url": "https://sided.gg" } },
+  "display": {
+    "formats": {
+      "schedule(address target,uint256 value,bytes data,bytes32 predecessor,bytes32 salt,uint256 delay)": {
+        "$id": "schedule",
+        "intent": "Schedule governance change",
+        "fields": [
+          { "path": "data", "label": "Change", "format": "calldata", "params": { "calleePath": "target", "amountPath": "value" } },
+          { "path": "target", "label": "Contract", "format": "addressName", "params": { "types": ["contract"] } },
+          { "path": "value", "label": "ETH sent", "format": "amount" },
+          { "path": "predecessor", "label": "Predecessor", "format": "raw" },
+          { "path": "salt", "label": "Salt", "format": "raw" },
+          { "path": "delay", "label": "Runs after", "format": "duration" }
+        ]
+      },
+      "scheduleBatch(address[] targets,uint256[] values,bytes[] payloads,bytes32 predecessor,bytes32 salt,uint256 delay)": {
+        "$id": "scheduleBatch",
+        "intent": "Schedule governance batch",
+        "fields": [
+          {
+            "path": "payloads.[]",
+            "label": "Change",
+            "format": "calldata",
+            "params": { "calleePath": "targets.[]", "amountPath": "values.[]" }
+          },
+          { "path": "targets.[]", "label": "Contract", "format": "addressName", "params": { "types": ["contract"] } },
+          { "path": "values.[]", "label": "ETH sent", "format": "amount" },
+          { "path": "predecessor", "label": "Predecessor", "format": "raw" },
+          { "path": "salt", "label": "Salt", "format": "raw" },
+          { "path": "delay", "label": "Runs after", "format": "duration" }
+        ]
+      },
+      "execute(address target,uint256 value,bytes payload,bytes32 predecessor,bytes32 salt)": {
+        "$id": "execute",
+        "intent": "Run governance change",
+        "fields": [
+          { "path": "payload", "label": "Change", "format": "calldata", "params": { "calleePath": "target", "amountPath": "value" } },
+          { "path": "target", "label": "Contract", "format": "addressName", "params": { "types": ["contract"] } },
+          { "path": "value", "label": "ETH sent", "format": "amount" },
+          { "path": "predecessor", "label": "Predecessor", "format": "raw" },
+          { "path": "salt", "label": "Salt", "format": "raw" }
+        ]
+      },
+      "executeBatch(address[] targets,uint256[] values,bytes[] payloads,bytes32 predecessor,bytes32 salt)": {
+        "$id": "executeBatch",
+        "intent": "Run governance batch",
+        "fields": [
+          {
+            "path": "payloads.[]",
+            "label": "Change",
+            "format": "calldata",
+            "params": { "calleePath": "targets.[]", "amountPath": "values.[]" }
+          },
+          { "path": "targets.[]", "label": "Contract", "format": "addressName", "params": { "types": ["contract"] } },
+          { "path": "values.[]", "label": "ETH sent", "format": "amount" },
+          { "path": "predecessor", "label": "Predecessor", "format": "raw" },
+          { "path": "salt", "label": "Salt", "format": "raw" }
+        ]
+      },
+      "cancel(bytes32 id)": {
+        "$id": "cancel",
+        "intent": "Cancel governance change",
+        "fields": [{ "path": "id", "label": "Operation id", "format": "raw" }]
+      },
+      "grantRole(bytes32 role,address account)": {
+        "$id": "grantRole",
+        "intent": "Grant a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          { "path": "account", "label": "Account", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      },
+      "revokeRole(bytes32 role,address account)": {
+        "$id": "revokeRole",
+        "intent": "Revoke a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          { "path": "account", "label": "Account", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      },
+      "renounceRole(bytes32 role,address callerConfirmation)": {
+        "$id": "renounceRole",
+        "intent": "Renounce a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          {
+            "path": "callerConfirmation",
+            "label": "Renouncing account",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] }
+          }
+        ]
+      },
+      "updateDelay(uint256 newDelay)": {
+        "$id": "updateDelay",
+        "intent": "Change the delay",
+        "fields": [{ "path": "newDelay", "label": "New delay", "format": "duration" }]
+      }
+    }
+  }
+}
