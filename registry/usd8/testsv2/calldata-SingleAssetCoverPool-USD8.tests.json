@@ -1,0 +1,363 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-SingleAssetCoverPool-USD8.json",
+  "dataProvider": {
+    "tokens": {
+      "0x2fe01f5e235eeab9045066f873f531de20f31947": {
+        "symbol": "USD8",
+        "decimals": 18,
+        "name": "USD8"
+      },
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USD Coin"
+      },
+      "0x38f52d6ca2410d2f6c64f6df4ea7221950b5e902": {
+        "symbol": "USD8-cp-USD8",
+        "decimals": 21,
+        "name": "USD8 Cover Pool USD8"
+      }
+    }
+  },
+  "tests": [
+    {
+      "description": "Mainnet: deposit 2 USD8",
+      "rawTx": "0x02f86e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b8446e553f650000000000000000000000000000000000000000000000001bc16d674ec80000000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c97838c0",
+      "expected": {
+        "intent": "Deposit Into Cover Pool",
+        "interpolatedIntent": "Deposit 2 USD8 into the USD8 cover pool for 0x724e8951d39E14CEBcB5fB02638f49A637C97838",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Deposit Amount",
+            "value": "2 USD8"
+          },
+          {
+            "label": "Share Receiver",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet: mint 1 pool share",
+      "rawTx": "0x02f86e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b84494bf804d00000000000000000000000000000000000000000000003635c9adc5dea00000000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c97838c0",
+      "expected": {
+        "intent": "Mint Cover Pool Shares",
+        "interpolatedIntent": "Mint 1 USD8-cp-USD8 of the USD8 cover pool for 0x724e8951d39E14CEBcB5fB02638f49A637C97838",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Shares To Mint",
+            "value": "1 USD8-cp-USD8"
+          },
+          {
+            "label": "Share Receiver",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet: request exit of 0.5 pool shares",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a4aa2f892d00000000000000000000000000000000000000000000001b1ae4d6e2ef500000c0",
+      "expected": {
+        "intent": "Request Cover Pool Exit",
+        "interpolatedIntent": "Request an irreversible exit of 0.5 USD8-cp-USD8 from the USD8 cover pool; shares stop earning now",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Shares To Exit",
+            "value": "0.5 USD8-cp-USD8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet: complete exit",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a459d76fe7000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c97838c0",
+      "expected": {
+        "intent": "Complete Cover Pool Exit",
+        "interpolatedIntent": "Complete the matured exit and send the USD8 to 0x724e8951d39E14CEBcB5fB02638f49A637C97838",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Asset Receiver",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet: claim rewards",
+      "rawTx": "0x02ed0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e9028084b88a802fc0",
+      "expected": {
+        "intent": "Claim Cover Pool Rewards",
+        "interpolatedIntent": "Claim pending USD8 cover pool rewards",
+        "owner": "USD8",
+        "fields": []
+      }
+    },
+    {
+      "description": "Mainnet: settle 5 matured exit epochs",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a4f61456530000000000000000000000000000000000000000000000000000000000000005c0",
+      "expected": {
+        "intent": "Settle Matured Exit Epochs",
+        "interpolatedIntent": "Settle up to 5 matured cover pool exit epochs",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Maximum Epochs",
+            "value": "5"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet: add 10 USD8 to reward stream",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a494419e750000000000000000000000000000000000000000000000008ac7230489e80000c0",
+      "expected": {
+        "intent": "Add USD8 To Cover Pool Rewards",
+        "interpolatedIntent": "Add 10 USD8 to the USD8 cover pool reward stream",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "USD8 To Add",
+            "value": "10 USD8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet pool share: send 1.5 USD8-cp-USD8",
+      "rawTx": "0x02f86e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b844a9059cbb000000000000000000000000b446b0c85cc4ef5f5ebf495c4fdd38ecc528417600000000000000000000000000000000000000000000005150ae84a8cdf00000c0",
+      "expected": {
+        "intent": "Send Pool Shares",
+        "interpolatedIntent": "Send 1.5 USD8-cp-USD8 to 0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Recipient",
+            "value": "0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+          },
+          {
+            "label": "Amount",
+            "value": "1.5 USD8-cp-USD8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet pool share: approve 100 USD8-cp-USD8",
+      "rawTx": "0x02f86e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b844095ea7b3000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c9783800000000000000000000000000000000000000000000152d02c7e14af6800000c0",
+      "expected": {
+        "intent": "Approve Pool Shares Spending",
+        "interpolatedIntent": "Allow 0x724e8951d39E14CEBcB5fB02638f49A637C97838 to spend 100 USD8-cp-USD8",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Spender",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          },
+          {
+            "label": "Amount",
+            "value": "100 USD8-cp-USD8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet pool share: approve unlimited USD8-cp-USD8",
+      "rawTx": "0x02f86e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b844095ea7b3000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c97838ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "expected": {
+        "intent": "Approve Pool Shares Spending",
+        "interpolatedIntent": "Allow 0x724e8951d39E14CEBcB5fB02638f49A637C97838 to spend Unlimited USD8-cp-USD8",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Spender",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          },
+          {
+            "label": "Amount",
+            "value": "Unlimited USD8-cp-USD8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet pool share: send 2 USD8-cp-USD8 from another account",
+      "rawTx": "0x02f88e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b86423b872dd000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c97838000000000000000000000000b446b0c85cc4ef5f5ebf495c4fdd38ecc528417600000000000000000000000000000000000000000000006c6b935b8bbd400000c0",
+      "expected": {
+        "intent": "Send Pool Shares From Account",
+        "interpolatedIntent": "Send 2 USD8-cp-USD8 from 0x724e8951d39E14CEBcB5fB02638f49A637C97838 to 0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "From",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          },
+          {
+            "label": "To",
+            "value": "0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+          },
+          {
+            "label": "Amount",
+            "value": "2 USD8-cp-USD8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Mainnet: permit 1 pool share",
+      "rawTx": "0x02f9010e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b8e4d505accf000000000000000000000000724e8951d39e14cebcb5fb02638f49a637c97838000000000000000000000000b446b0c85cc4ef5f5ebf495c4fdd38ecc528417600000000000000000000000000000000000000000000003635c9adc5dea00000000000000000000000000000000000000000000000000000000000006adf0240000000000000000000000000000000000000000000000000000000000000001c33333333333333333333333333333333333333333333333333333333333333334444444444444444444444444444444444444444444444444444444444444444c0",
+      "expected": {
+        "intent": "Permit Pool Shares Spending",
+        "interpolatedIntent": "Permit 0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176 to spend 1 USD8-cp-USD8 of 0x724e8951d39E14CEBcB5fB02638f49A637C97838",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Owner",
+            "value": "0x724e8951d39E14CEBcB5fB02638f49A637C97838"
+          },
+          {
+            "label": "Spender",
+            "value": "0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+          },
+          {
+            "label": "Amount",
+            "value": "1 USD8-cp-USD8"
+          },
+          {
+            "label": "Valid Until",
+            "value": "2026-10-26 07:33:20Z"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Admin: sweep ETH",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a41163b2b0000000000000000000000000b446b0c85cc4ef5f5ebf495c4fdd38ecc5284176c0",
+      "expected": {
+        "intent": "Sweep Stray ETH",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Recipient",
+            "value": "0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+          }
+        ],
+        "interpolatedIntent": "Sweep all stray ETH to 0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+      }
+    },
+    {
+      "description": "Admin: sweep token",
+      "rawTx": "0x02f86e0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b844258836fe0000000000000000000000002fe01f5e235eeab9045066f873f531de20f31947000000000000000000000000b446b0c85cc4ef5f5ebf495c4fdd38ecc5284176c0",
+      "expected": {
+        "intent": "Sweep Stray Token",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Token",
+            "value": "0x2fE01f5E235eeaB9045066f873f531dE20f31947"
+          },
+          {
+            "label": "Recipient",
+            "value": "0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+          }
+        ],
+        "interpolatedIntent": "Sweep all stray 0x2fE01f5E235eeaB9045066f873f531dE20f31947 to 0xB446b0c85cc4ef5f5Ebf495C4FDD38eCc5284176"
+      }
+    },
+    {
+      "description": "Admin: cap 100 USD8",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a4866512030000000000000000000000000000000000000000000000056bc75e2d63100000c0",
+      "expected": {
+        "intent": "Set Cover Pool Cap",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Cap (0 = Uncapped)",
+            "value": "100 USD8"
+          }
+        ],
+        "interpolatedIntent": "Set cover pool deposit cap to 100 USD8 (0 is uncapped)"
+      }
+    },
+    {
+      "description": "Admin: remove cap",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a4866512030000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Set Cover Pool Cap",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Cap (0 = Uncapped)",
+            "value": "0 USD8"
+          }
+        ],
+        "interpolatedIntent": "Set cover pool deposit cap to 0 USD8 (0 is uncapped)"
+      }
+    },
+    {
+      "description": "Admin: rewards 30 days",
+      "rawTx": "0x02f84d0107843b9aca008504a817c800830493e09438f52d6ca2410d2f6c64f6df4ea7221950b5e90280a45fe8301b0000000000000000000000000000000000000000000000000000000000278d00c0",
+      "expected": {
+        "intent": "Set Rewards Duration",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "New Duration",
+            "value": "720:00:00"
+          }
+        ],
+        "interpolatedIntent": "Set cover pool rewards duration to 720:00:00"
+      }
+    },
+    {
+      "description": "withdraw (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b864b460af9400000000000000000000000000000000000000000000000000000000000004d2000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Withdraw (not supported, call fails)",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Assets",
+            "value": "1234"
+          },
+          {
+            "label": "Receiver",
+            "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
+          },
+          {
+            "label": "Owner",
+            "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B"
+          }
+        ]
+      }
+    },
+    {
+      "description": "redeem (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409438f52d6ca2410d2f6c64f6df4ea7221950b5e90280b864ba08765200000000000000000000000000000000000000000000000000000000000004d2000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Redeem (not supported, call fails)",
+        "owner": "USD8",
+        "fields": [
+          {
+            "label": "Shares",
+            "value": "1234"
+          },
+          {
+            "label": "Receiver",
+            "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
+          },
+          {
+            "label": "Owner",
+            "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B"
+          }
+        ]
+      }
+    }
+  ]
+}
