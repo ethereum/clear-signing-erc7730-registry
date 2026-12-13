@@ -1,0 +1,487 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-Vault.json",
+  "dataProvider": {
+    "tokens": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USD Coin"
+      },
+      "0x1d71c888961c4600cf0e31f6196b4da7fe72e4b3": {
+        "symbol": "sdUSDC-vault",
+        "decimals": 18,
+        "name": "Shift-DeFi USDC Vault"
+      }
+    }
+  },
+  "tests": [
+    {
+      "description": "Transfer 10.5 vault shares",
+      "rawTx": "0x02f86e0101843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b844a9059cbb0000000000000000000000003440326f551b8a7ee198cee35cb5d517f2d296a200000000000000000000000000000000000000000000000091b77e5e5d9a0000c0",
+      "expected": {
+        "intent": "Send",
+        "interpolatedIntent": "Send 10.5 sdUSDC-vault to 0x3440326f551B8A7ee198cEE35cb5D517f2d296a2",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "10.5 sdUSDC-vault"
+          },
+          {
+            "label": "To",
+            "value": "0x3440326f551B8A7ee198cEE35cb5D517f2d296a2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "TransferFrom 2.25 vault shares",
+      "rawTx": "0x02f88e0102843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b86423b872dd0000000000000000000000005dad7600c5d89fe3824ffa99ec1c3eb8bf3b05010000000000000000000000003440326f551b8a7ee198cee35cb5d517f2d296a20000000000000000000000000000000000000000000000001f399b1438a10000c0",
+      "expected": {
+        "intent": "Send",
+        "interpolatedIntent": "Send 2.25 sdUSDC-vault from 0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501 to 0x3440326f551B8A7ee198cEE35cb5D517f2d296a2",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "2.25 sdUSDC-vault"
+          },
+          {
+            "label": "From",
+            "value": "0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501"
+          },
+          {
+            "label": "To",
+            "value": "0x3440326f551B8A7ee198cEE35cb5D517f2d296a2"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Approve 100 vault shares",
+      "rawTx": "0x02f86e0103843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b844095ea7b30000000000000000000000006a6ebbc5886c7039b397b1d8e19a29e77dd9bdcc0000000000000000000000000000000000000000000000056bc75e2d63100000c0",
+      "expected": {
+        "intent": "Approve",
+        "interpolatedIntent": "Approve 0x6A6EBBC5886c7039b397B1D8E19A29e77dd9BDcc to spend 100 sdUSDC-vault",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Spender",
+            "value": "0x6A6EBBC5886c7039b397B1D8E19A29e77dd9BDcc"
+          },
+          {
+            "label": "Amount",
+            "value": "100 sdUSDC-vault"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Approve unlimited vault shares",
+      "rawTx": "0x02f86e0104843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b844095ea7b30000000000000000000000006a6ebbc5886c7039b397b1d8e19a29e77dd9bdccffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "expected": {
+        "intent": "Approve",
+        "interpolatedIntent": "Approve 0x6A6EBBC5886c7039b397B1D8E19A29e77dd9BDcc to spend Unlimited sdUSDC-vault",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Spender",
+            "value": "0x6A6EBBC5886c7039b397B1D8E19A29e77dd9BDcc"
+          },
+          {
+            "label": "Amount",
+            "value": "Unlimited sdUSDC-vault"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Deposit 1,000 USDC",
+      "rawTx": "0x02f86e0105843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b8446e553f65000000000000000000000000000000000000000000000000000000003b9aca000000000000000000000000005dad7600c5d89fe3824ffa99ec1c3eb8bf3b0501c0",
+      "expected": {
+        "intent": "Deposit",
+        "interpolatedIntent": "Deposit 1000 USDC for 0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "1000 USDC"
+          },
+          {
+            "label": "Beneficiary",
+            "value": "0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Deposit 500 USDC with permit",
+      "rawTx": "0x02f8ee0106843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b8c450921b23000000000000000000000000000000000000000000000000000000001dcd65000000000000000000000000005dad7600c5d89fe3824ffa99ec1c3eb8bf3b0501000000000000000000000000000000000000000000000000000000006b36ec80000000000000000000000000000000000000000000000000000000000000001b414f72a4d550cad29f17d9d99a4af64b3776ec5538cd440cef0f03fef2e9e01060a73bfb121a98fb6b52dfb29eb0defd76b60065b8cf07902baf28c167d24dafc0",
+      "expected": {
+        "intent": "Deposit",
+        "interpolatedIntent": "Deposit 500 USDC for 0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "500 USDC"
+          },
+          {
+            "label": "Beneficiary",
+            "value": "0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501"
+          },
+          {
+            "label": "Permit expires",
+            "value": "2027-01-01 00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Request withdrawal of 50% of shares",
+      "rawTx": "0x02f84d0107843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a42e1a7d4d00000000000000000000000000000000000000000000000006f05b59d3b20000c0",
+      "expected": {
+        "intent": "Request withdrawal",
+        "interpolatedIntent": "Request withdrawal of 50% of your shares",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Share of balance",
+            "value": "50%"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Request withdrawal of 100% of shares",
+      "rawTx": "0x02f84d0108843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a42e1a7d4d0000000000000000000000000000000000000000000000000de0b6b3a7640000c0",
+      "expected": {
+        "intent": "Request withdrawal",
+        "interpolatedIntent": "Request withdrawal of 100% of your shares",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Share of balance",
+            "value": "100%"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Claim deposit from batch 12",
+      "rawTx": "0x02f86e0109843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b84468b50d3d000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000005dad7600c5d89fe3824ffa99ec1c3eb8bf3b0501c0",
+      "expected": {
+        "intent": "Claim deposit",
+        "interpolatedIntent": "Claim deposit from batch 12 for 0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Batch ID",
+            "value": "12"
+          },
+          {
+            "label": "Beneficiary",
+            "value": "0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Claim withdrawal from batch 7",
+      "rawTx": "0x02f86e010a843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b844b708ae5000000000000000000000000000000000000000000000000000000000000000070000000000000000000000005dad7600c5d89fe3824ffa99ec1c3eb8bf3b0501c0",
+      "expected": {
+        "intent": "Claim withdrawal",
+        "interpolatedIntent": "Claim withdrawal from batch 7 for 0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Batch ID",
+            "value": "7"
+          },
+          {
+            "label": "Beneficiary",
+            "value": "0x5dad7600C5D89fE3824fFa99ec1c3eB8BF3b0501"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Grant CONFIGURATOR_ROLE",
+      "rawTx": "0x02f86e010b843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b8442f2ff15d3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf000000000000000000000000005127efcd2fc6a781bfed49188da1081670b22d8c0",
+      "expected": {
+        "intent": "Grant role",
+        "interpolatedIntent": "Grant role 0x3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf0 to 0x05127efCD2FC6A781bfed49188da1081670b22d8",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Role",
+            "value": "0x3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf0"
+          },
+          {
+            "label": "Account",
+            "value": "0x05127efCD2FC6A781bfed49188da1081670b22d8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Revoke CONFIGURATOR_ROLE",
+      "rawTx": "0x02f86e010c843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b844d547741f3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf000000000000000000000000005127efcd2fc6a781bfed49188da1081670b22d8c0",
+      "expected": {
+        "intent": "Revoke role",
+        "interpolatedIntent": "Revoke role 0x3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf0 from 0x05127efCD2FC6A781bfed49188da1081670b22d8",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Role",
+            "value": "0x3b49a237fe2d18fa4d9642b8a0e065923cceb71b797783b619a030a61d848bf0"
+          },
+          {
+            "label": "Account",
+            "value": "0x05127efCD2FC6A781bfed49188da1081670b22d8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Renounce CONTAINER_MANAGER_ROLE",
+      "rawTx": "0x02f86e010d843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b84436568abe9e0eee57e754671c36275cc2f8894baa396154a343ee85071036fb6d40d5cff000000000000000000000000005127efcd2fc6a781bfed49188da1081670b22d8c0",
+      "expected": {
+        "intent": "Renounce role",
+        "interpolatedIntent": "Renounce role 0x9e0eee57e754671c36275cc2f8894baa396154a343ee85071036fb6d40d5cff0 for 0x05127efCD2FC6A781bfed49188da1081670b22d8",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Role",
+            "value": "0x9e0eee57e754671c36275cc2f8894baa396154a343ee85071036fb6d40d5cff0"
+          },
+          {
+            "label": "Account",
+            "value": "0x05127efCD2FC6A781bfed49188da1081670b22d8"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set max deposit to 100,000 USDC",
+      "rawTx": "0x02f84d010e843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a4c4511c6a000000000000000000000000000000000000000000000000000000174876e800c0",
+      "expected": {
+        "intent": "Set max deposit",
+        "interpolatedIntent": "Set max deposit to 100000 USDC",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Max deposit",
+            "value": "100000 USDC"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set min deposit to 100 USDC",
+      "rawTx": "0x02f84d010f843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a42a80cda30000000000000000000000000000000000000000000000000000000005f5e100c0",
+      "expected": {
+        "intent": "Set min deposit",
+        "interpolatedIntent": "Set min deposit to 100 USDC",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Min deposit",
+            "value": "100 USDC"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set max deposit batch size to 100,000 USDC",
+      "rawTx": "0x02f84d0110843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a4e91c1be7000000000000000000000000000000000000000000000000000000174876e800c0",
+      "expected": {
+        "intent": "Set max deposit batch size",
+        "interpolatedIntent": "Set max deposit batch size to 100000 USDC",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Max batch size",
+            "value": "100000 USDC"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set min deposit batch size to 100 USDC",
+      "rawTx": "0x02f84d0111843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a4a8c5e6f30000000000000000000000000000000000000000000000000000000005f5e100c0",
+      "expected": {
+        "intent": "Set min deposit batch size",
+        "interpolatedIntent": "Set min deposit batch size to 100 USDC",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Min batch size",
+            "value": "100 USDC"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set min withdraw batch ratio to 50%",
+      "rawTx": "0x02f84d0112843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a423f1d6d900000000000000000000000000000000000000000000000006f05b59d3b20000c0",
+      "expected": {
+        "intent": "Set min withdraw batch ratio",
+        "interpolatedIntent": "Set min withdraw batch ratio to 50%",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Min ratio",
+            "value": "50%"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set forced deposit threshold to 10 USDC",
+      "rawTx": "0x02f84d0113843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a4d5e2bba30000000000000000000000000000000000000000000000000000000000989680c0",
+      "expected": {
+        "intent": "Set forced deposit threshold",
+        "interpolatedIntent": "Set forced deposit threshold to 10 USDC",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Threshold",
+            "value": "10 USDC"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set forced withdraw threshold to 10 vault shares",
+      "rawTx": "0x02f84d0114843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a4d1c3a70f0000000000000000000000000000000000000000000000008ac7230489e80000c0",
+      "expected": {
+        "intent": "Set forced withdraw threshold",
+        "interpolatedIntent": "Set forced withdraw threshold to 10 sdUSDC-vault",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Threshold",
+            "value": "10 sdUSDC-vault"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set forced batch block limit to 7200 blocks",
+      "rawTx": "0x02f84d0115843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a4aac462fe0000000000000000000000000000000000000000000000000000000000001c20c0",
+      "expected": {
+        "intent": "Set forced batch block limit",
+        "interpolatedIntent": "Set forced batch block limit to 7200",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Blocks",
+            "value": "7200"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set reshuffling gateway",
+      "rawTx": "0x02f84d0116843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380a45f107e60000000000000000000000000ff89e1cf989dd683d61dc611f667f876bd8e3bc5c0",
+      "expected": {
+        "intent": "Set reshuffling gateway",
+        "interpolatedIntent": "Set reshuffling gateway to 0xff89e1cF989dD683d61dc611F667f876bd8e3bc5",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "New gateway",
+            "value": "0xff89e1cF989dD683d61dc611F667f876bd8e3bc5"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Add container on Arbitrum",
+      "rawTx": "0x02f86e0117843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b844daa56e39000000000000000000000000195bda233702dad4d71808e0de5634dbc3ce7dd9000000000000000000000000000000000000000000000000000000000000a4b1c0",
+      "expected": {
+        "intent": "Add container",
+        "interpolatedIntent": "Add container 0x195BDa233702daD4D71808E0de5634dBC3ce7Dd9 on chain 42161",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Container",
+            "value": "0x195BDa233702daD4D71808E0de5634dBC3ce7Dd9"
+          },
+          {
+            "label": "Chain ID",
+            "value": "42161"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Set weights 70% / 30% for two containers",
+      "rawTx": "0x02f9012f0118843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380b901048828ffa3000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000195bda233702dad4d71808e0de5634dbc3ce7dd90000000000000000000000001b33de4b06abd4b0d8d4ae41bf81acb021dde37300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000001b580000000000000000000000000000000000000000000000000000000000000bb8c0",
+      "expected": {
+        "intent": "Set container weights",
+        "owner": "Shift DeFi",
+        "fields": [
+          {
+            "label": "Container",
+            "value": "0x195BDa233702daD4D71808E0de5634dBC3ce7Dd9"
+          },
+          {
+            "label": "Container",
+            "value": "0x1B33de4B06Abd4B0d8d4AE41BF81aCB021DDE373"
+          },
+          {
+            "label": "Weight",
+            "value": "70%"
+          },
+          {
+            "label": "Weight",
+            "value": "30%"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Pause vault",
+      "rawTx": "0x02ed0119843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380848456cb59c0",
+      "expected": {
+        "intent": "Pause vault",
+        "interpolatedIntent": "Pause the vault",
+        "owner": "Shift DeFi",
+        "fields": []
+      }
+    },
+    {
+      "description": "Unpause vault",
+      "rawTx": "0x02ed011a843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380843f4ba83ac0",
+      "expected": {
+        "intent": "Unpause vault",
+        "interpolatedIntent": "Unpause the vault",
+        "owner": "Shift DeFi",
+        "fields": []
+      }
+    },
+    {
+      "description": "Enable reshuffling mode",
+      "rawTx": "0x02ed011b843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b38084a4fcdef8c0",
+      "expected": {
+        "intent": "Enable reshuffling mode",
+        "interpolatedIntent": "Enable reshuffling mode",
+        "owner": "Shift DeFi",
+        "fields": []
+      }
+    },
+    {
+      "description": "Disable reshuffling mode",
+      "rawTx": "0x02ed011c843b9aca008506fc23ac00830493e0941d71c888961c4600cf0e31f6196b4da7fe72e4b380843772f3e2c0",
+      "expected": {
+        "intent": "Disable reshuffling mode",
+        "interpolatedIntent": "Disable reshuffling mode",
+        "owner": "Shift DeFi",
+        "fields": []
+      }
+    }
+  ]
+}
