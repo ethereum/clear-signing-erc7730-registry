@@ -179,6 +179,9 @@ const encodeTypeKey = (key) => key.replace(/\s+/g, '');
 
 const cache = new Map();
 let pauseUntil = 0;
+
+/** Sourcify gave no answer after the retries. The check cannot decide. */
+class NoAnswer extends Error {}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** The Sourcify response for a contract, null when it is not verified. */
@@ -202,13 +205,22 @@ async function fetchContract(chainId, address) {
     }
     if (res.status === 404) return null;
     if (res.status === 429 || res.status >= 500) {
-      pauseUntil = Date.now() + 2000 * 2 ** attempt;
+      pauseUntil = Date.now() + (await retryDelay(res, attempt));
       continue;
     }
     if (!res.ok) throw new Error(`Sourcify answered ${res.status}`);
     return res.json();
   }
-  throw new Error(`no answer from Sourcify for ${chainId}:${address}`);
+  throw new NoAnswer(`Sourcify gave no answer for ${chainId}:${address} after 6 attempts`);
+}
+
+/** The wait in ms before the next attempt. A 429 answer gives it in seconds. */
+async function retryDelay(res, attempt) {
+  const backoff = 2000 * 2 ** attempt;
+  if (res.status !== 429) return backoff;
+  const body = await res.json().catch(() => null);
+  const seconds = Number(body?.retryAfterSeconds ?? res.headers.get('retry-after'));
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 120) * 1000 : backoff;
 }
 
 /**
@@ -342,6 +354,8 @@ async function detectStandards(deployments, notices) {
     try {
       functions = await functionsOf(chainId, address);
     } catch (error) {
+      // No answer is not "not verified": the job must fail, not pass.
+      if (error instanceof NoAnswer) throw error;
       notices.push(`${where}: ${error.message}. The check requires no standard for this deployment.`);
       continue;
     }
@@ -374,7 +388,7 @@ function permitErrors(found, ctx, descriptor) {
     });
     if (uncovered.length > 0) {
       errors.push(
-        `The contract implements ${p.id} (${uncovered.join(', ')}), but no eip712-*.json descriptor of the registry lists this deployment with the ${template.ownKeys.join(', ')} format. Add an eip712-*.json file in your entity folder that includes ${template.file} and sets the domain of the token. ${HELP}`,
+        `The contract implements ${p.id} (${uncovered.join(', ')}), but no eip712-*.json descriptor of the registry lists this deployment with the ${template.ownKeys.join(', ')} format. Add this deployment to an eip712-*.json file of your entity folder that includes ${template.file} and sets the domain of the token, or add a new file of that kind. ${HELP}`,
       );
     }
   }
@@ -528,7 +542,10 @@ async function main() {
     try {
       result = await checkDescriptor(abs, ctx);
     } catch (error) {
-      result = { errors: [], warnings: [], notices: [`Check not run: ${reason(error)}`] };
+      result =
+        error instanceof NoAnswer
+          ? { errors: [`Check not run: ${error.message}. Run the job again.`], warnings: [], notices: [] }
+          : { errors: [], warnings: [], notices: [`Check not run: ${reason(error)}`] };
     }
     if (result === null) {
       console.log(`⏭️ ${descriptor} (no deployments)`);
