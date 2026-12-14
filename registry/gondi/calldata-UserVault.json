@@ -11,7 +11,7 @@
       ]
     }
   },
-  "metadata": { "contractName": "UserVault" },
+  "metadata": { "contractName": "UserVault", "enums": { "rights": { "True": "Grant all", "False": "Deny all" } } },
   "display": {
     "formats": {
       "mint()": { "intent": "Create NFT vault", "interpolatedIntent": "Create a new NFT vault", "fields": [] },
@@ -83,6 +83,67 @@
           },
           { "path": "_erc1155TokensIds.[]", "label": "ERC-1155 token ID", "format": "raw", "visible": "always" },
           { "path": "_collections.[]", "label": "Collection", "visible": "never" }
+        ]
+      },
+      "transferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "fields": [
+          { "path": "_from", "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+          {
+            "path": "_to",
+            "label": "To",
+            "format": "addressName",
+            "params": { "types": ["eoa"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "_tokenId", "label": "NFT", "format": "nftName", "params": { "collectionPath": "@.to" }, "visible": "always" }
+        ]
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "fields": [
+          { "path": "_from", "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+          { "path": "_to", "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+          { "path": "_tokenId", "label": "NFT", "format": "nftName", "params": { "collectionPath": "@.to" } }
+        ]
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId, bytes data)": {
+        "intent": "Send NFT",
+        "fields": [
+          { "path": "_from", "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+          { "path": "_to", "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
+          { "path": "_tokenId", "label": "NFT", "format": "nftName", "params": { "collectionPath": "@.to" } },
+          { "path": "data", "label": "Data", "format": "raw" }
+        ]
+      },
+      "approve(address _approved, uint256 _tokenId)": {
+        "intent": "Approve operator for NFT",
+        "fields": [
+          {
+            "path": "_approved",
+            "label": "Operator",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          { "path": "_tokenId", "label": "NFT", "format": "nftName", "params": { "collectionPath": "@.to" } }
+        ]
+      },
+      "setApprovalForAll(address _operator, bool _approved)": {
+        "intent": "Manage operator rights for",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Collection",
+            "format": "addressName",
+            "params": { "types": ["collection"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_operator",
+            "label": "Operator",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          { "path": "_approved", "label": "Access rights", "format": "enum", "params": { "$ref": "$.metadata.enums.rights" } }
         ]
       }
     }
