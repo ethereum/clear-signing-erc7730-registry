@@ -55,7 +55,70 @@
     "constants": {
       "addressAsNull": "0x0000000000000000000000000000000000000000"
     },
-    "contractName": "Rango Diamond"
+    "contractName": "Rango Diamond",
+    "enums": {
+      "allbridgeChainId": {
+        "1": "Ethereum",
+        "2": "BNB Chain",
+        "3": "Tron",
+        "5": "Polygon",
+        "6": "Arbitrum",
+        "8": "Avalanche",
+        "9": "Base",
+        "10": "Optimism",
+        "11": "Celo",
+        "12": "Sonic",
+        "14": "Unichain"
+      },
+      "layerZeroV1ChainId": {
+        "101": "Ethereum",
+        "102": "BNB Chain",
+        "106": "Avalanche",
+        "109": "Polygon",
+        "110": "Arbitrum",
+        "111": "Optimism",
+        "112": "Fantom",
+        "151": "Metis",
+        "177": "Kava",
+        "181": "Mantle",
+        "183": "Linea",
+        "184": "Base"
+      },
+      "layerZeroV2EndpointId": {
+        "30101": "Ethereum",
+        "30102": "BNB Chain",
+        "30106": "Avalanche",
+        "30109": "Polygon",
+        "30110": "Arbitrum",
+        "30111": "Optimism",
+        "30145": "Gnosis",
+        "30150": "Kaia",
+        "30151": "Metis",
+        "30177": "Kava",
+        "30181": "Mantle",
+        "30183": "Linea",
+        "30184": "Base",
+        "30211": "Aurora",
+        "30214": "Scroll",
+        "30217": "Manta Pacific",
+        "30280": "Sei",
+        "30290": "Taiko",
+        "30295": "Flare",
+        "30312": "ApeChain",
+        "30316": "Hedera",
+        "30320": "Unichain",
+        "30324": "Abstract",
+        "30332": "Sonic",
+        "30333": "Rootstock",
+        "30339": "Ink",
+        "30340": "Soneium",
+        "30359": "Cronos EVM",
+        "30362": "Berachain",
+        "30364": "Story",
+        "30383": "Plasma",
+        "30410": "Tempo"
+      }
+    }
   },
   "display": {
     "formats": {
@@ -75,6 +138,12 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.recipient",
             "label": "Recipient",
             "format": "addressName",
@@ -92,7 +161,13 @@
           {
             "label": "Depositor",
             "path": "request.depositor",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
             "label": "Exclusive Relayer",
@@ -102,7 +177,11 @@
           {
             "label": "Output Token",
             "path": "request.outputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["token"]
+            }
           },
           {
             "label": "Fill Deadline",
@@ -171,9 +250,16 @@
             }
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "bridgeRequest.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Executor Fee",
@@ -213,8 +299,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -266,14 +358,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -306,14 +406,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -328,7 +441,13 @@
           {
             "label": "Depositor",
             "path": "bridgeRequest.depositor",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
             "label": "Exclusive Relayer",
@@ -338,7 +457,11 @@
           {
             "label": "Output Token",
             "path": "bridgeRequest.outputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["token"]
+            }
           },
           {
             "label": "Fill Deadline",
@@ -360,7 +483,11 @@
             "label": "Relay Fee",
             "path": "bridgeRequest.totalRelayFeeAmount",
             "visible": "always",
-            "format": "raw"
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "request.toToken",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           },
           {
             "label": "Quote Timestamp",
@@ -390,21 +517,31 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "label": "Recipient",
             "path": "request.recipient",
             "visible": "always",
             "format": "raw"
           },
           {
-            "label": "Destination Chain ID",
+            "label": "AllBridge Dest Chain",
             "path": "request.destinationChainId",
             "visible": "always",
-            "format": "raw"
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.allbridgeChainId"
+            }
           },
           {
-            "label": "Receive Token Address",
+            "label": "Receive Token",
             "path": "request.receiveTokenAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "Nonce",
@@ -420,7 +557,7 @@
             "label": "Transfer Fee",
             "path": "request.transferFee",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
             "label": "Fee Token Amount",
@@ -459,9 +596,16 @@
             }
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "bridgeRequest.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Executor Fee",
@@ -501,8 +645,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -544,14 +694,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -584,14 +742,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -605,15 +776,19 @@
             "format": "raw"
           },
           {
-            "label": "Destination Chain ID",
+            "label": "AllBridge Dest Chain",
             "path": "bridgeRequest.destinationChainId",
             "visible": "always",
-            "format": "raw"
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.allbridgeChainId"
+            }
           },
           {
-            "label": "Receive Token Address",
+            "label": "Receive Token",
             "path": "bridgeRequest.receiveTokenAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "Nonce",
@@ -629,7 +804,7 @@
             "label": "Transfer Fee",
             "path": "bridgeRequest.transferFee",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
             "label": "Fee Token Amount",
@@ -642,7 +817,7 @@
       "genericBridge((uint8 bridgeId, (address target, address spender, bytes data, uint256 startIndexForAmount, uint256 nativeValueToSend, bool valueIsBridgeAmount)[] calls, address recipient, uint256 dstChainId, bool hasInterchainMessage, bool hasDestinationSwap, uint256 extraFee, uint256 extraERC20Fee) bridgeRequest, (address requestId, address token, uint256 amount, (address affiliatorAddress, uint256 amount, uint8 feeType)[] affiliateFees, uint256 totalAffiliateFee, uint16 dAppTag, string dAppName) request)": {
         "$id": "genericBridge",
         "intent": "Bridge",
-        "interpolatedIntent": "Bridge {request.amount} to {bridgeRequest.recipient}",
+        "interpolatedIntent": "Bridge {request.amount}",
         "fields": [
           {
             "path": "request.amount",
@@ -655,8 +830,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "bridgeRequest.recipient",
-            "label": "Recipient",
+            "label": "Stated Recipient",
             "format": "addressName",
             "params": {
               "types": ["eoa", "contract"],
@@ -670,9 +851,34 @@
             "visible": "never"
           },
           {
-            "label": "Target",
-            "path": "bridgeRequest.calls.[].target",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Bridge Contract",
+                "path": "bridgeRequest.calls.[].target",
+                "visible": "always",
+                "format": "addressName",
+                "params": {
+                  "types": ["contract"],
+                  "sources": ["local", "ens"]
+                }
+              },
+              {
+                "label": "Native Value",
+                "path": "bridgeRequest.calls.[].nativeValueToSend",
+                "visible": "always",
+                "format": "amount"
+              }
+            ]
+          },
+          {
+            "label": "Bridge Call",
+            "path": "bridgeRequest.calls.[].data",
+            "visible": "always",
+            "format": "calldata",
+            "params": {
+              "calleePath": "bridgeRequest.calls.[].target"
+            }
           },
           {
             "label": "Spender",
@@ -680,33 +886,23 @@
             "visible": "never"
           },
           {
-            "label": "Data",
-            "path": "bridgeRequest.calls.[].data",
-            "visible": "never"
-          },
-          {
-            "label": "Start Index For Amount",
+            "label": "Amount Index",
             "path": "bridgeRequest.calls.[].startIndexForAmount",
             "visible": "never"
           },
           {
-            "label": "Native Value To Send",
-            "path": "bridgeRequest.calls.[].nativeValueToSend",
-            "visible": "never"
-          },
-          {
-            "label": "Value Is Bridge Amount",
+            "label": "Value Is Amount",
             "path": "bridgeRequest.calls.[].valueIsBridgeAmount",
             "visible": "never"
           },
           {
-            "label": "Destination Chain",
+            "label": "Stated Chain",
             "path": "bridgeRequest.dstChainId",
             "visible": "always",
             "format": "chainId"
           },
           {
-            "label": "Has Interchain Message",
+            "label": "Interchain Msg",
             "path": "bridgeRequest.hasInterchainMessage",
             "visible": "never"
           },
@@ -736,9 +932,16 @@
             "visible": "never"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliateFees.[].affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Amount",
@@ -775,7 +978,7 @@
       "genericSwapAndBridge((address requestId, address fromToken, address toToken, uint256 amountIn, (address affiliatorAddress, uint256 amount, uint8 feeType)[] affiliateFees, uint256 totalAffiliateFee, uint256 minimumAmountExpected, bool feeFromInputToken, uint16 dAppTag, string dAppName) request, (address spender, address target, address swapFromToken, address swapToToken, bool needsTransferFromUser, uint256 amount, bytes callData)[] calls, (uint8 bridgeId, (address target, address spender, bytes data, uint256 startIndexForAmount, uint256 nativeValueToSend, bool valueIsBridgeAmount)[] calls, address recipient, uint256 dstChainId, bool hasInterchainMessage, bool hasDestinationSwap, uint256 extraFee, uint256 extraERC20Fee) bridgeRequest)": {
         "$id": "genericSwapAndBridge",
         "intent": "Swap and Bridge",
-        "interpolatedIntent": "Swap {request.amountIn} for at least {request.minimumAmountExpected} and bridge to {bridgeRequest.recipient}",
+        "interpolatedIntent": "Swap {request.amountIn} for at least {request.minimumAmountExpected} and bridge",
         "fields": [
           {
             "path": "request.amountIn",
@@ -788,8 +991,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -799,7 +1008,7 @@
           },
           {
             "path": "bridgeRequest.recipient",
-            "label": "Recipient",
+            "label": "Stated Recipient",
             "format": "addressName",
             "params": {
               "types": ["eoa", "contract"],
@@ -823,9 +1032,16 @@
             "visible": "never"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliateFees.[].affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Amount",
@@ -844,9 +1060,10 @@
             "format": "raw"
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -879,14 +1096,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -899,9 +1129,40 @@
             "visible": "never"
           },
           {
-            "label": "Target",
-            "path": "bridgeRequest.calls.[].target",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Bridge Contract",
+                "path": "bridgeRequest.calls.[].target",
+                "visible": "always",
+                "format": "addressName",
+                "params": {
+                  "types": ["contract"],
+                  "sources": ["local", "ens"]
+                }
+              },
+              {
+                "label": "Native Value",
+                "path": "bridgeRequest.calls.[].nativeValueToSend",
+                "visible": "always",
+                "format": "amount"
+              },
+              {
+                "label": "Sends Swap Output",
+                "path": "bridgeRequest.calls.[].valueIsBridgeAmount",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
+          },
+          {
+            "label": "Bridge Call",
+            "path": "bridgeRequest.calls.[].data",
+            "visible": "always",
+            "format": "calldata",
+            "params": {
+              "calleePath": "bridgeRequest.calls.[].target"
+            }
           },
           {
             "label": "Spender",
@@ -909,33 +1170,18 @@
             "visible": "never"
           },
           {
-            "label": "Data",
-            "path": "bridgeRequest.calls.[].data",
-            "visible": "never"
-          },
-          {
-            "label": "Start Index For Amount",
+            "label": "Amount Index",
             "path": "bridgeRequest.calls.[].startIndexForAmount",
             "visible": "never"
           },
           {
-            "label": "Native Value To Send",
-            "path": "bridgeRequest.calls.[].nativeValueToSend",
-            "visible": "never"
-          },
-          {
-            "label": "Value Is Bridge Amount",
-            "path": "bridgeRequest.calls.[].valueIsBridgeAmount",
-            "visible": "never"
-          },
-          {
-            "label": "Destination Chain",
+            "label": "Stated Chain",
             "path": "bridgeRequest.dstChainId",
             "visible": "always",
             "format": "chainId"
           },
           {
-            "label": "Has Interchain Message",
+            "label": "Interchain Msg",
             "path": "bridgeRequest.hasInterchainMessage",
             "visible": "never"
           },
@@ -947,12 +1193,18 @@
           {
             "label": "Extra Fee",
             "path": "bridgeRequest.extraFee",
-            "visible": "never"
+            "visible": "always",
+            "format": "amount"
           },
           {
             "label": "Extra ERC20 Fee",
             "path": "bridgeRequest.extraERC20Fee",
-            "visible": "never"
+            "visible": "always",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "request.toToken",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           }
         ]
       },
@@ -970,6 +1222,12 @@
               "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
             },
             "visible": "always"
+          },
+          {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
           },
           {
             "path": "request.minimumAmountExpected",
@@ -1007,9 +1265,16 @@
             "visible": "never"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliateFees.[].affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Amount",
@@ -1028,9 +1293,10 @@
             "format": "raw"
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -1063,14 +1329,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -1093,6 +1372,12 @@
               "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
             },
             "visible": "always"
+          },
+          {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
           },
           {
             "path": "request.receiver",
@@ -1125,12 +1410,18 @@
             "label": "Relayer Gas",
             "path": "request.relayerGas",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
-            "label": "Src Gas Refund Address",
+            "label": "Gas Refund To",
             "path": "request.srcGasRefundAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
             "label": "Im Message",
@@ -1168,9 +1459,16 @@
             }
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "bridgeRequest.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Executor Fee",
@@ -1210,8 +1508,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -1259,14 +1563,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -1299,14 +1611,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -1338,12 +1663,18 @@
             "label": "Relayer Gas",
             "path": "bridgeRequest.relayerGas",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
-            "label": "Src Gas Refund Address",
+            "label": "Gas Refund To",
             "path": "bridgeRequest.srcGasRefundAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
             "label": "Im Message",
@@ -1368,15 +1699,24 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "label": "Bridge Type",
             "path": "stargateRequest.bridgeType",
             "visible": "never"
           },
           {
-            "label": "Destination Chain ID",
+            "label": "Stargate Dest Chain",
             "path": "stargateRequest.dstChainId",
             "visible": "always",
-            "format": "raw"
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.layerZeroV1ChainId"
+            }
           },
           {
             "label": "Src Pool Id",
@@ -1384,19 +1724,31 @@
             "visible": "never"
           },
           {
-            "label": "Dst Pool Id",
+            "label": "Destination Pool ID",
             "path": "stargateRequest.dstPoolId",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
-            "label": "Src Gas Refund Address",
+            "label": "Gas Refund To",
             "path": "stargateRequest.srcGasRefundAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
-            "label": "Min Amount LD",
+            "label": "Min Received",
             "path": "stargateRequest.minAmountLD",
-            "visible": "never"
+            "visible": "always",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "bridgeRequest.token",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           },
           {
             "label": "Dst Gas For Call",
@@ -1404,14 +1756,18 @@
             "visible": "never"
           },
           {
-            "label": "Dst Native Amount",
+            "label": "Dest Native Amount",
             "path": "stargateRequest.dstNativeAmount",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": [0]
+            },
+            "format": "raw"
           },
           {
-            "label": "Dst Native Addr",
+            "label": "Dest Native To",
             "path": "stargateRequest.dstNativeAddr",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "Recipient",
@@ -1423,7 +1779,7 @@
             "label": "Stargate Fee",
             "path": "stargateRequest.stgFee",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
             "label": "Im Message",
@@ -1461,9 +1817,16 @@
             }
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "bridgeRequest.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Executor Fee",
@@ -1503,8 +1866,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -1546,14 +1915,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -1586,14 +1963,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -1606,10 +1996,13 @@
             "visible": "never"
           },
           {
-            "label": "Destination Chain ID",
+            "label": "Stargate Dest Chain",
             "path": "stargateRequest.dstChainId",
             "visible": "always",
-            "format": "raw"
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.layerZeroV1ChainId"
+            }
           },
           {
             "label": "Src Pool Id",
@@ -1617,19 +2010,31 @@
             "visible": "never"
           },
           {
-            "label": "Dst Pool Id",
+            "label": "Destination Pool ID",
             "path": "stargateRequest.dstPoolId",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
-            "label": "Src Gas Refund Address",
+            "label": "Gas Refund To",
             "path": "stargateRequest.srcGasRefundAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
-            "label": "Min Amount LD",
+            "label": "Min Received",
             "path": "stargateRequest.minAmountLD",
-            "visible": "never"
+            "visible": "always",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "request.toToken",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           },
           {
             "label": "Dst Gas For Call",
@@ -1637,14 +2042,18 @@
             "visible": "never"
           },
           {
-            "label": "Dst Native Amount",
+            "label": "Dest Native Amount",
             "path": "stargateRequest.dstNativeAmount",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": [0]
+            },
+            "format": "raw"
           },
           {
-            "label": "Dst Native Addr",
+            "label": "Dest Native To",
             "path": "stargateRequest.dstNativeAddr",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "Recipient",
@@ -1656,7 +2065,7 @@
             "label": "Stargate Fee",
             "path": "stargateRequest.stgFee",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
             "label": "Im Message",
@@ -1681,20 +2090,29 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "label": "Pool Contract",
             "path": "stargateRequest.poolContract",
             "visible": "never"
           },
           {
-            "label": "Dst Eid",
+            "label": "Destination Chain",
             "path": "stargateRequest.dstEid",
-            "visible": "never"
+            "visible": "always",
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.layerZeroV2EndpointId"
+            }
           },
           {
-            "label": "Destination Chain",
+            "label": "Dst Chain Id",
             "path": "stargateRequest.dstChainId",
-            "visible": "always",
-            "format": "chainId"
+            "visible": "never"
           },
           {
             "label": "Recipient",
@@ -1703,20 +2121,31 @@
             "format": "raw"
           },
           {
-            "label": "Min Amount LD",
+            "label": "Min Received",
             "path": "stargateRequest.minAmountLD",
-            "visible": "never"
+            "visible": "always",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "bridgeRequest.token",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           },
           {
-            "label": "Refund Address",
+            "label": "Gas Refund To",
             "path": "stargateRequest.refundAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
             "label": "Native Fee",
             "path": "stargateRequest.nativeFee",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
             "label": "Extra Options",
@@ -1764,9 +2193,16 @@
             }
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "bridgeRequest.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Executor Fee",
@@ -1806,8 +2242,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -1849,14 +2291,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -1889,14 +2339,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -1909,15 +2372,18 @@
             "visible": "never"
           },
           {
-            "label": "Dst Eid",
+            "label": "Destination Chain",
             "path": "stargateV2Request.dstEid",
-            "visible": "never"
+            "visible": "always",
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.layerZeroV2EndpointId"
+            }
           },
           {
-            "label": "Destination Chain",
+            "label": "Dst Chain Id",
             "path": "stargateV2Request.dstChainId",
-            "visible": "always",
-            "format": "chainId"
+            "visible": "never"
           },
           {
             "label": "Recipient",
@@ -1926,20 +2392,31 @@
             "format": "raw"
           },
           {
-            "label": "Min Amount LD",
+            "label": "Min Received",
             "path": "stargateV2Request.minAmountLD",
-            "visible": "never"
+            "visible": "always",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "request.toToken",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           },
           {
-            "label": "Refund Address",
+            "label": "Gas Refund To",
             "path": "stargateV2Request.refundAddress",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            }
           },
           {
             "label": "Native Fee",
             "path": "stargateV2Request.nativeFee",
             "visible": "always",
-            "format": "raw"
+            "format": "amount"
           },
           {
             "label": "Extra Options",
@@ -1972,6 +2449,12 @@
               "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
             },
             "visible": "always"
+          },
+          {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
           },
           {
             "path": "request.minimumAmountExpected",
@@ -2027,14 +2510,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -2067,14 +2558,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -2097,6 +2601,12 @@
               "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
             },
             "visible": "always"
+          },
+          {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
           },
           {
             "path": "symbiosisRequest.receiver",
@@ -2195,9 +2705,16 @@
             }
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "bridgeRequest.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Executor Fee",
@@ -2237,8 +2754,14 @@
             "visible": "always"
           },
           {
+            "label": "Native Sent",
+            "path": "@.value",
+            "visible": "always",
+            "format": "amount"
+          },
+          {
             "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
+            "label": "Min Swap Output",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.toToken",
@@ -2290,14 +2813,22 @@
             "format": "raw"
           },
           {
-            "label": "Affiliator Address",
+            "label": "Affiliate",
             "path": "request.affiliatorAddress",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Fee From Input Token",
+            "label": "Fee From Input",
             "path": "request.feeFromInputToken",
-            "visible": "never"
+            "visible": "always",
+            "format": "raw"
           },
           {
             "label": "D App Tag",
@@ -2330,14 +2861,27 @@
             "visible": "never"
           },
           {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Call Amount",
+                "path": "calls.[].amount",
+                "visible": "always",
+                "format": "tokenAmount",
+                "params": {
+                  "tokenPath": "calls.[].swapFromToken",
+                  "nativeCurrencyAddress": [
+                    "$.metadata.constants.addressAsNull"
+                  ]
+                }
+              },
+              {
+                "label": "Taken From You",
+                "path": "calls.[].needsTransferFromUser",
+                "visible": "always",
+                "format": "raw"
+              }
+            ]
           },
           {
             "label": "Call Data",
@@ -2399,305 +2943,6 @@
             "path": "bridgeRequest.toChainId",
             "visible": "always",
             "format": "chainId"
-          }
-        ]
-      },
-      "acrossBridge((address spokePoolAddress, address depositor, address exclusiveRelayer, address outputToken, uint32 fillDeadline, uint32 exclusivityDeadline, address recipient, uint256 destinationChainId, uint256 decimalsAdjustedTotalRelayFeePct, uint32 quoteTimestamp, bytes message) request, (address requestId, address token, uint256 amount, (address affiliatorAddress, uint256 amount, uint8 feeType)[] affiliateFees, uint256 totalAffiliateFee, uint16 dAppTag, string dAppName) bridgeRequest)": {
-        "$id": "acrossBridge",
-        "intent": "Bridge",
-        "interpolatedIntent": "Bridge {bridgeRequest.amount} to {request.recipient}",
-        "fields": [
-          {
-            "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
-            "format": "tokenAmount",
-            "params": {
-              "tokenPath": "bridgeRequest.token",
-              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
-            },
-            "visible": "always"
-          },
-          {
-            "path": "request.recipient",
-            "label": "Recipient",
-            "format": "addressName",
-            "params": {
-              "types": ["eoa", "contract"],
-              "sources": ["local", "ens"]
-            },
-            "visible": "always"
-          },
-          {
-            "label": "Spoke Pool Address",
-            "path": "request.spokePoolAddress",
-            "visible": "never"
-          },
-          {
-            "label": "Depositor",
-            "path": "request.depositor",
-            "visible": "never"
-          },
-          {
-            "label": "Exclusive Relayer",
-            "path": "request.exclusiveRelayer",
-            "visible": "never"
-          },
-          {
-            "label": "Output Token",
-            "path": "request.outputToken",
-            "visible": "never"
-          },
-          {
-            "label": "Fill Deadline",
-            "path": "request.fillDeadline",
-            "visible": "never"
-          },
-          {
-            "label": "Exclusivity Deadline",
-            "path": "request.exclusivityDeadline",
-            "visible": "never"
-          },
-          {
-            "label": "Destination Chain",
-            "path": "request.destinationChainId",
-            "visible": "always",
-            "format": "chainId"
-          },
-          {
-            "label": "Relay Fee %",
-            "path": "request.decimalsAdjustedTotalRelayFeePct",
-            "visible": "always",
-            "format": "raw"
-          },
-          {
-            "label": "Quote Timestamp",
-            "path": "request.quoteTimestamp",
-            "visible": "never"
-          },
-          {
-            "label": "Message",
-            "path": "request.message",
-            "visible": "never"
-          },
-          {
-            "label": "Request Id",
-            "path": "bridgeRequest.requestId",
-            "visible": "never"
-          },
-          {
-            "label": "Token",
-            "path": "bridgeRequest.token",
-            "visible": "never"
-          },
-          {
-            "label": "Affiliator Address",
-            "path": "bridgeRequest.affiliateFees.[].affiliatorAddress",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "bridgeRequest.affiliateFees.[].amount",
-            "visible": "never"
-          },
-          {
-            "label": "Fee Type",
-            "path": "bridgeRequest.affiliateFees.[].feeType",
-            "visible": "never"
-          },
-          {
-            "label": "Affiliate Fee",
-            "path": "bridgeRequest.totalAffiliateFee",
-            "visible": "always",
-            "format": "tokenAmount",
-            "params": {
-              "tokenPath": "bridgeRequest.token",
-              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
-            }
-          },
-          {
-            "label": "D App Tag",
-            "path": "bridgeRequest.dAppTag",
-            "visible": "never"
-          },
-          {
-            "label": "D App Name",
-            "path": "bridgeRequest.dAppName",
-            "visible": "never"
-          }
-        ]
-      },
-      "acrossSwapAndBridge((address requestId, address fromToken, address toToken, uint256 amountIn, (address affiliatorAddress, uint256 amount, uint8 feeType)[] affiliateFees, uint256 totalAffiliateFee, uint256 minimumAmountExpected, bool feeFromInputToken, uint16 dAppTag, string dAppName) request, (address spender, address target, address swapFromToken, address swapToToken, bool needsTransferFromUser, uint256 amount, bytes callData)[] calls, (address spokePoolAddress, address depositor, address exclusiveRelayer, address outputToken, uint32 fillDeadline, uint32 exclusivityDeadline, address recipient, uint256 destinationChainId, uint256 decimalsAdjustedTotalRelayFeePct, uint32 quoteTimestamp, bytes message) bridgeRequest)": {
-        "$id": "acrossSwapAndBridge",
-        "intent": "Swap and Bridge",
-        "interpolatedIntent": "Swap {request.amountIn} for at least {request.minimumAmountExpected} and bridge to {bridgeRequest.recipient}",
-        "fields": [
-          {
-            "path": "request.amountIn",
-            "label": "Amount to Send",
-            "format": "tokenAmount",
-            "params": {
-              "tokenPath": "request.fromToken",
-              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
-            },
-            "visible": "always"
-          },
-          {
-            "path": "request.minimumAmountExpected",
-            "label": "Minimum to Receive",
-            "format": "tokenAmount",
-            "params": {
-              "tokenPath": "request.toToken",
-              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
-            },
-            "visible": "always"
-          },
-          {
-            "path": "bridgeRequest.recipient",
-            "label": "Recipient",
-            "format": "addressName",
-            "params": {
-              "types": ["eoa", "contract"],
-              "sources": ["local", "ens"]
-            },
-            "visible": "always"
-          },
-          {
-            "label": "Request Id",
-            "path": "request.requestId",
-            "visible": "never"
-          },
-          {
-            "label": "From Token",
-            "path": "request.fromToken",
-            "visible": "never"
-          },
-          {
-            "label": "To Token",
-            "path": "request.toToken",
-            "visible": "never"
-          },
-          {
-            "label": "Affiliator Address",
-            "path": "request.affiliateFees.[].affiliatorAddress",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "request.affiliateFees.[].amount",
-            "visible": "never"
-          },
-          {
-            "label": "Fee Type",
-            "path": "request.affiliateFees.[].feeType",
-            "visible": "never"
-          },
-          {
-            "label": "Affiliate Fee",
-            "path": "request.totalAffiliateFee",
-            "visible": "always",
-            "format": "raw"
-          },
-          {
-            "label": "Fee From Input Token",
-            "path": "request.feeFromInputToken",
-            "visible": "never"
-          },
-          {
-            "label": "D App Tag",
-            "path": "request.dAppTag",
-            "visible": "never"
-          },
-          {
-            "label": "D App Name",
-            "path": "request.dAppName",
-            "visible": "never"
-          },
-          {
-            "label": "Spender",
-            "path": "calls.[].spender",
-            "visible": "never"
-          },
-          {
-            "label": "Target",
-            "path": "calls.[].target",
-            "visible": "never"
-          },
-          {
-            "label": "Swap From Token",
-            "path": "calls.[].swapFromToken",
-            "visible": "never"
-          },
-          {
-            "label": "Swap To Token",
-            "path": "calls.[].swapToToken",
-            "visible": "never"
-          },
-          {
-            "label": "Needs Transfer From User",
-            "path": "calls.[].needsTransferFromUser",
-            "visible": "never"
-          },
-          {
-            "label": "Amount",
-            "path": "calls.[].amount",
-            "visible": "never"
-          },
-          {
-            "label": "Call Data",
-            "path": "calls.[].callData",
-            "visible": "never"
-          },
-          {
-            "label": "Spoke Pool Address",
-            "path": "bridgeRequest.spokePoolAddress",
-            "visible": "never"
-          },
-          {
-            "label": "Depositor",
-            "path": "bridgeRequest.depositor",
-            "visible": "never"
-          },
-          {
-            "label": "Exclusive Relayer",
-            "path": "bridgeRequest.exclusiveRelayer",
-            "visible": "never"
-          },
-          {
-            "label": "Output Token",
-            "path": "bridgeRequest.outputToken",
-            "visible": "never"
-          },
-          {
-            "label": "Fill Deadline",
-            "path": "bridgeRequest.fillDeadline",
-            "visible": "never"
-          },
-          {
-            "label": "Exclusivity Deadline",
-            "path": "bridgeRequest.exclusivityDeadline",
-            "visible": "never"
-          },
-          {
-            "label": "Destination Chain",
-            "path": "bridgeRequest.destinationChainId",
-            "visible": "always",
-            "format": "chainId"
-          },
-          {
-            "label": "Relay Fee %",
-            "path": "bridgeRequest.decimalsAdjustedTotalRelayFeePct",
-            "visible": "always",
-            "format": "raw"
-          },
-          {
-            "label": "Quote Timestamp",
-            "path": "bridgeRequest.quoteTimestamp",
-            "visible": "never"
-          },
-          {
-            "label": "Message",
-            "path": "bridgeRequest.message",
-            "visible": "never"
           }
         ]
       }
