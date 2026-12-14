@@ -32,7 +32,7 @@ This is a plausibility read, not verification against the contract source — th
 CI fails when a contract implements ERC-20, ERC-4626, ERC-721, ERC-7540 or a permit and the registry does not cover it (see the [requirement](../README.md#pull-request-content-requirements)). Two cases are only warnings, and the reviewer decides:
 
 - **Only standard token functions.** Do not merge the descriptor: wallets build the display of a plain token on the fly. Accept it only when the standard display is wrong for the token, for example a fee on transfer or a rebasing amount. Other labels or another intent are not a reason.
-- **Own formats without the `ercs/` include.** Accept it when the contract uses other parameter names than the `ercs/` file, because the linter requires the names of the verified ABI. Otherwise ask for the include.
+- **Own formats without the `ercs/` include.** Accept it when the descriptor already includes another file, because `includes` takes one file, or when the formats change the display for a clear reason. Other parameter names in the contract are not a reason: a path uses the names of the format key. Otherwise ask for the include.
 
 ### 5. One entity per PR
 
