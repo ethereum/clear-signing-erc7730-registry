@@ -1,24 +1,42 @@
 name: AI Review
+run-name: "AI Review of #${{ inputs.pr || github.event.pull_request.number }}${{ (github.event_name != 'workflow_dispatch' || inputs.automatic) && ' (automatic)' || '' }}"
 
 # An advisory review of the descriptors of a pull request by an LLM. It
 # never blocks a merge: it is not a required check, and a red result only
 # means the review could not run. How it works: docs/ai-review/README.md.
 #
-# It runs on pull_request_target, so it runs the workflow file of the base
-# branch with secrets on pull requests from forks too. Two rules hold in
-# every job: nothing from the pull request is executed, and nothing from it
-# reaches a shell line (the steps read the changed files, the run
-# conclusions and the test report bundle through the GitHub API, as data);
-# the Claude token and the permission to write comments never share a job.
+# A pull request gets one review that nobody asks for. Descriptor Test
+# Results starts this workflow when it has published the test report bundle
+# of a green test run, and a pull request that leaves the draft state starts
+# it too. The decide job lets such an automatic start through only when the
+# pull request is not a draft and has no AI review yet. Every later review
+# is started by hand: "Run workflow", with the pull request number.
 #
-# The review job is bound to the Environment ai-review, which holds the token
-# and requires a maintainer's approval: the check waits until a maintainer
-# clicks. Descriptor Test Results publishes the bundle one to three minutes
-# after the tests complete; a click inside that window fails on the bundle,
-# wait and re-run.
+# The workflow file is the one of the default branch, or of the base branch
+# on pull_request_target, also for a pull request from a fork. Two rules
+# hold in every job: nothing from the pull request is executed, and nothing
+# from it reaches a shell line (the steps read the pull request, the changed
+# files, the run conclusions and the test report bundle through the GitHub
+# API, as data); the Claude token and the permission to write comments never
+# share a job.
+#
+# The review job is bound to the Environment ai-review, which holds the
+# token. The Environment has no required reviewers, so it must allow the
+# default branch only: a start by hand can name any branch, and the workflow
+# file of another branch must not get the token.
 on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the pull request to review
+        required: true
+        type: number
+      automatic:
+        description: Automatic start, set by Descriptor Test Results. Leave it off for a review by hand.
+        type: boolean
+        default: false
   pull_request_target:
-    types: [opened, reopened, synchronize]
+    types: [ready_for_review]
     # The same files as Descriptor Tests: without a descriptor change there
     # is no test run and no bundle, so nothing to review.
     paths:
@@ -30,12 +48,13 @@ permissions:
   actions: read
   pull-requests: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 env:
   REPORTS_BRANCH: test-reports
+  # The most review units that an automatic review takes. A unit is one
+  # request to the model: a descriptor with one distinct contract code. A
+  # larger pull request waits for a start by hand, so that nobody can spend
+  # the subscription with a large pull request.
+  AI_REVIEW_AUTOMATIC_MAX_UNITS: "15"
   AI_REVIEW_MODEL: claude-opus-5-5
   AI_REVIEW_EFFORT: high
   # The list-price value of the subscription's weekly limit, measured by hand
@@ -43,11 +62,75 @@ env:
   AI_REVIEW_WEEKLY_BUDGET_USD: "2100"
 
 jobs:
+  # Reads the pull request through the API and says whether this start
+  # reviews it. It holds no secret.
+  decide:
+    name: Decide whether to review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      review: ${{ steps.decide.outputs.review }}
+      pr: ${{ steps.decide.outputs.pr }}
+      head_sha: ${{ steps.decide.outputs.head_sha }}
+      automatic: ${{ steps.decide.outputs.automatic }}
+    steps:
+      - name: Read the pull request and decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr || github.event.pull_request.number }}
+          AUTOMATIC: ${{ github.event_name != 'workflow_dispatch' || inputs.automatic }}
+        run: |
+          # Ends the run green: this start has nothing to review.
+          skip() {
+            printf '## AI review: not started\n\n%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+            echo "$1"
+            echo "review=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::The input is not a pull request number."; exit 1; }
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '{state, draft, sha: .head.sha}' > pr.json
+          head_sha=$(jq -r .sha pr.json)
+          {
+            echo "pr=${PR_NUMBER}"
+            echo "head_sha=${head_sha}"
+            echo "automatic=${AUTOMATIC}"
+          } >> "$GITHUB_OUTPUT"
+          [ "$(jq -r .state pr.json)" = "open" ] || skip "Pull request #${PR_NUMBER} is not open."
+
+          if [ "$AUTOMATIC" = "true" ]; then
+            [ "$(jq -r .draft pr.json)" = "false" ] \
+              || skip "The pull request is a draft. The review starts when it is marked as ready."
+            # The comment bodies are pull request data and stay inside jq.
+            reviews=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate \
+              --jq '.[] | select(.user.type == "Bot" and (.body | startswith("<!-- ai-review: "))) | .id')
+            [ -z "$reviews" ] \
+              || skip "The pull request already has an AI review. A maintainer starts the next one by hand."
+            # The review job fails without a bundle. This start ends green
+            # instead, because the tests of the head commit start the
+            # workflow again when their bundle is published.
+            bundles=$(gh api "repos/${GITHUB_REPOSITORY}/contents/pr/${PR_NUMBER}/index.json?ref=${REPORTS_BRANCH}" \
+              -H "Accept: application/vnd.github.raw+json" 2>/dev/null \
+              | jq --arg sha "$head_sha" '[.runs[]? | select(.headSha == $sha)] | length' 2>/dev/null || true)
+            [ "${bundles:-0}" -gt 0 ] \
+              || skip "No test report bundle for commit ${head_sha:0:7} yet. Descriptor Test Results starts the review when it publishes the bundle of a green test run."
+          fi
+          echo "review=true" >> "$GITHUB_OUTPUT"
+
   review:
-    name: Review (optional, needs a maintainer's approval)
+    name: Review
+    needs: decide
+    if: needs.decide.outputs.review == 'true'
     environment: ai-review
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # A new review of a pull request replaces the one in progress. The group
+    # is on this job, so a start that reviews nothing cancels nothing.
+    concurrency:
+      group: ai-review-${{ needs.decide.outputs.pr }}
+      cancel-in-progress: true
+    outputs:
+      over_limit_units: ${{ steps.limit.outputs.units }}
     steps:
       # A pull request can edit the workflows that check it, so one that
       # touches anything outside the registry could have made Registry Checks
@@ -57,7 +140,7 @@ jobs:
       - name: Stop when the pull request changes files outside the registry
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ needs.decide.outputs.pr }}
         run: |
           gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --paginate \
             --jq '.[] | .filename, (.previous_filename // empty)' \
@@ -74,8 +157,26 @@ jobs:
           echo "::error::The pull request changes $count file(s) outside registry/ and ercs/. See the job summary."
           exit 1
 
+      # The file list above is that of the newest commit. The checks and the
+      # test report below are those of the commit that the job decide read.
+      # This step comes after the file list, so all three are of one commit.
+      - name: Stop when the pull request has a newer commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ needs.decide.outputs.pr }}
+          HEAD_SHA: ${{ needs.decide.outputs.head_sha }}
+        run: |
+          now=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
+          [ "$now" != "$HEAD_SHA" ] || exit 0
+          msg="The pull request has a newer commit (${now:0:7}) than the one that this run reads (${HEAD_SHA:0:7}), so nothing is reviewed. Start a review when the tests of the newer commit are green."
+          printf '## AI review: not run\n\n%s\n' "$msg" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$msg"
+          exit 1
+
       # The latest pull_request or pull_request_target run of each workflow
       # for the head commit, except the helpers that do not check the PR.
+      # This workflow is left out by its file, because run-name replaces the
+      # workflow name in the name of its runs.
       # Registry Checks, Descriptor Lint and Descriptor Tests must have
       # succeeded; any other workflow that failed stops the review too, so a
       # check added later counts without an edit here. Cancelled or skipped
@@ -83,12 +184,21 @@ jobs:
       - name: Check that Registry Checks, Descriptor Lint and Descriptor Tests are green
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ needs.decide.outputs.head_sha }}
         run: |
-          gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${HEAD_SHA}&per_page=100" \
-            --jq '[.workflow_runs[] | select(.event == "pull_request" or (.event == "pull_request_target" and (.name | IN("AI Review", "PR Labels", "Descriptor Tests Queued") | not)))]
-                  | group_by(.name) | map(max_by(.created_at))
-                  | map({name, status, conclusion, url: .html_url})' > runs.json
+          read_runs() {
+            gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${HEAD_SHA}&per_page=100" \
+              --jq '[.workflow_runs[] | select(.event == "pull_request" or (.event == "pull_request_target" and (.path | endswith("/ai-review.yml") | not) and (.name | IN("PR Labels", "Descriptor Tests Queued") | not)))]
+                    | group_by(.name) | map(max_by(.created_at))
+                    | map({name, status, conclusion, url: .html_url})' > runs.json
+          }
+          # Descriptor Lint and Registry Checks can finish some minutes after
+          # the tests, so a run that has started gets ten minutes to finish.
+          for _ in $(seq 20); do
+            read_runs
+            jq -e 'any(.[]; (.name | IN("Registry Checks", "Descriptor Lint", "Descriptor Tests")) and .status != "completed") | not' runs.json > /dev/null && break
+            sleep 30
+          done
           jq -r '.[] | "\(.name): \(.status) \(.conclusion // "-")"' runs.json
 
           verdict() {
@@ -119,15 +229,15 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ env.REPORTS_BRANCH }}
-          sparse-checkout: pr/${{ github.event.pull_request.number }}
+          sparse-checkout: pr/${{ needs.decide.outputs.pr }}
           path: reports
           persist-credentials: false
 
       - name: Find the test report bundle of the head commit
         id: bundle
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ needs.decide.outputs.pr }}
+          HEAD_SHA: ${{ needs.decide.outputs.head_sha }}
         run: |
           index="reports/pr/${PR_NUMBER}/index.json"
           run_id=$( [ -f "$index" ] && jq -r --arg sha "$HEAD_SHA" \
@@ -186,6 +296,20 @@ jobs:
           path: ai-review/inputs
           retention-days: 30
 
+      # Nobody approves an automatic review, so its size has a limit. The post
+      # job says on the pull request that the review waits for a start by hand.
+      - name: Stop an automatic review above the unit limit
+        id: limit
+        if: needs.decide.outputs.automatic == 'true'
+        run: |
+          units=$(jq '.units | length' ai-review/inputs/index.json)
+          if [ "$units" -le "$AI_REVIEW_AUTOMATIC_MAX_UNITS" ]; then exit 0; fi
+          echo "units=$units" >> "$GITHUB_OUTPUT"
+          msg="This pull request has $units review units, and an automatic review takes at most $AI_REVIEW_AUTOMATIC_MAX_UNITS. Start the review by hand: Run workflow, with the pull request number."
+          printf '## AI review: not run\n\n%s\n' "$msg" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$msg"
+          exit 1
+
       # Claude runs through Claude Code on a Claude subscription. The install
       # runs the package's postinstall, which only puts in place the binary
       # the next step runs anyway.
@@ -219,8 +343,8 @@ jobs:
   # some units got none.
   post:
     name: Post the review
-    needs: review
-    if: ${{ !cancelled() }}
+    needs: [decide, review]
+    if: ${{ !cancelled() && needs.decide.outputs.review == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -253,26 +377,51 @@ jobs:
         if: steps.download.outcome == 'success'
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ needs.decide.outputs.head_sha }}
         run: |
           node scripts/.github/scripts/ai-review/render.js --answers answers --out comments \
             --run-url "$RUN_URL" --head-sha "$HEAD_SHA"
+
+      # Without this note, nobody on the pull request knows why no review
+      # came. Its marker is not the marker of a review, so the next automatic
+      # start looks at the size again.
+      - name: Write the note for a pull request above the unit limit
+        if: needs.review.outputs.over_limit_units != ''
+        env:
+          UNITS: ${{ needs.review.outputs.over_limit_units }}
+        run: |
+          mkdir -p comments
+          {
+            echo "<!-- ai-review-notice -->"
+            echo "## 🤖 AI review"
+            echo
+            echo "The automatic AI review did not run. This pull request has ${UNITS} review units, and an automatic review takes at most ${AI_REVIEW_AUTOMATIC_MAX_UNITS}. A maintainer can start the review by hand."
+            echo
+            echo "<sub>A review unit is one descriptor with one distinct contract code. [How the AI review works](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/master/docs/ai-review/README.md)</sub>"
+          } > comments/notice.md
 
       # One comment per model and pull request: the comment that starts with
       # the same marker is updated, otherwise a new one is created. The
       # marker names the model, so a new model gets a new comment.
       - name: Post the comments
-        if: steps.download.outcome == 'success'
+        if: steps.download.outcome == 'success' || needs.review.outputs.over_limit_units != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ needs.decide.outputs.pr }}
         with:
           script: |
             const fs = require('fs');
             const { owner, repo } = context.repo;
             const issue_number = Number(process.env.PR_NUMBER);
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
-            for (const file of fs.readdirSync('comments').filter((f) => f.endsWith('.md')).sort()) {
+            const files = fs.readdirSync('comments').filter((f) => f.endsWith('.md')).sort();
+            // A review replaces the note that says none ran.
+            const note = comments.find((c) => c.user.type === 'Bot' && c.body.startsWith('<!-- ai-review-notice -->'));
+            if (note && !files.includes('notice.md')) {
+              await github.rest.issues.deleteComment({ owner, repo, comment_id: note.id });
+              core.info(`deleted note ${note.id}`);
+            }
+            for (const file of files) {
               const body = fs.readFileSync(`comments/${file}`, 'utf8');
               const marker = body.slice(0, body.indexOf('\n'));
               const existing = comments.find((c) => c.user.type === 'Bot' && c.body.startsWith(marker));
