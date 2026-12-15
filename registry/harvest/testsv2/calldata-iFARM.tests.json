@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-iFARM.json",
+  "dataProvider": {
+    "tokens": {
+      "0xa0246c9032bc3a600820415ae600c6388619a14d": { "symbol": "FARM", "decimals": 18, "name": "FARM Reward Token" },
+      "0x1571ed0bed4d987fe2b498ddbae7dfa19519f651": { "symbol": "iFARM", "decimals": 18, "name": "iFARM" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Deposit - chain 1",
+      "rawTx": "0x02f84e0182054f8408f0d18084107e1b6083028fc8941571ed0bed4d987fe2b498ddbae7dfa19519f65180a4b6b55f25000000000000000000000000000000000000000000000004e5c421180b38d0cfc0",
+      "txHash": "0x794ea5204c1119a7c38ccc3fb28e1510a76074a72423e0269c9022e14457caab",
+      "expected": { "intent": "Deposit", "owner": "Harvest Finance", "fields": [{ "label": "Amount", "value": "90.343370812110196943 FARM" }] }
+    },
+    {
+      "description": "Deposit for - chain 1 (synthetic)",
+      "rawTx": "0x02f86f01820c8f8408f0d1808416758300830acfd1941571ed0bed4d987fe2b498ddbae7dfa19519f65180b84436efd16f0000000000000000000000000000000000000000000000008ac7230489e800000000000000000000000000006a74649acfd7822ae8fb78463a9f2192752e5aa2c0",
+      "expected": {
+        "intent": "Deposit",
+        "owner": "Harvest Finance",
+        "fields": [
+          { "label": "Amount", "value": "10 FARM" },
+          { "label": "Send shares to", "value": "0x6a74649aCFD7822ae8Fb78463a9f2192752E5Aa2" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw shares - chain 1",
+      "rawTx": "0x02f84e01820c8f8408f0d1808416758300830acfd1941571ed0bed4d987fe2b498ddbae7dfa19519f65180a42e1a7d4d000000000000000000000000000000000000000000000012157c533cbdf222f1c0",
+      "txHash": "0x3d220f3f1da987f1b09de56cce3850fc462509329641a4ee2f674d8927e2cf39",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Harvest Finance",
+        "fields": [{ "label": "Shares", "value": "333.589597219030442737 iFARM" }]
+      }
+    }
+  ]
+}

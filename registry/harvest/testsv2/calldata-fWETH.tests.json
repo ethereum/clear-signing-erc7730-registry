@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-fWETH.json",
+  "dataProvider": {
+    "tokens": {
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": { "symbol": "WETH", "decimals": 18, "name": "Wrapped Ether" },
+      "0xfe09e53a81fe2808bc493ea64319109b5baa573e": { "symbol": "fWETH", "decimals": 18, "name": "FARM_WETH" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Deposit - chain 1",
+      "rawTx": "0x02f84e01820277843b9aca0084c76d14a08302356994fe09e53a81fe2808bc493ea64319109b5baa573e80a4b6b55f25000000000000000000000000000000000000000000000000016345785d8a0000c0",
+      "txHash": "0x5c6454dddf04e35bdb26b8c68e47d7f23fdd88c13daead5ecdd42841884ea0d5",
+      "expected": { "intent": "Deposit", "owner": "Harvest Finance", "fields": [{ "label": "Amount", "value": "0.1 WETH" }] }
+    },
+    {
+      "description": "Deposit for - chain 1 (synthetic)",
+      "rawTx": "0x02f86e018210b4839896808406279c0283024c0794fe09e53a81fe2808bc493ea64319109b5baa573e80b84436efd16f0000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000001d7ce995313e3277c76bdea9448e43603e382409c0",
+      "expected": {
+        "intent": "Deposit",
+        "owner": "Harvest Finance",
+        "fields": [
+          { "label": "Amount", "value": "2 WETH" },
+          { "label": "Send shares to", "value": "0x1D7Ce995313E3277C76bDeA9448E43603e382409" }
+        ]
+      }
+    },
+    {
+      "description": "Deposit (ERC-4626) - chain 1",
+      "rawTx": "0x02f86e018204a8839896808404ca9d748301e3ee94fe09e53a81fe2808bc493ea64319109b5baa573e80b8446e553f650000000000000000000000000000000000000000000000000000243d5e0754d20000000000000000000000002de361134127481d6f3144a3a12d36cdd3e70024c0",
+      "txHash": "0x829230766247a01174cec4df83836cbd0004ccd96919c595e56e206eed84e0b5",
+      "expected": {
+        "intent": "Deposit",
+        "owner": "Harvest Finance",
+        "fields": [
+          { "label": "Amount", "value": "0.000039845989143762 WETH" },
+          { "label": "Send shares to", "value": "0x2DE361134127481D6f3144A3A12D36CdD3e70024" }
+        ]
+      }
+    },
+    {
+      "description": "Mint (ERC-4626) - chain 1",
+      "rawTx": "0x02f86e018210b4839896808406279c0283024c0794fe09e53a81fe2808bc493ea64319109b5baa573e80b84494bf804d0000000000000000000000000000000000000000000000000000417bce6c80010000000000000000000000001d7ce995313e3277c76bdea9448e43603e382409c0",
+      "txHash": "0x46d3b2b6fc987c2655f616c5da4321af5e734ec3955210daf0a41e3c012ac64b",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Harvest Finance",
+        "fields": [
+          { "label": "Shares", "value": "0.000072000000000001fWETH" },
+          { "label": "Send shares to", "value": "0x1D7Ce995313E3277C76bDeA9448E43603e382409" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw shares - chain 1",
+      "rawTx": "0x02f84e01820278843b9aca0084ccb6c58a8301c4ae94fe09e53a81fe2808bc493ea64319109b5baa573e80a42e1a7d4d000000000000000000000000000000000000000000000000014144d01246fe86c0",
+      "txHash": "0x05f30b75ebc57662f8a3507d336782259e9dcd7f5e678409f0d9580396409724",
+      "expected": { "intent": "Withdraw", "owner": "Harvest Finance", "fields": [{ "label": "Shares", "value": "0.090429127974649478fWETH" }] }
+    },
+    {
+      "description": "Withdraw (ERC-4626) - chain 1 (synthetic)",
+      "rawTx": "0x02f88e018210b4839896808406279c0283024c0794fe09e53a81fe2808bc493ea64319109b5baa573e80b864b460af9400000000000000000000000000000000000000000000000006f05b59d3b200000000000000000000000000001d7ce995313e3277c76bdea9448e43603e3824090000000000000000000000001d7ce995313e3277c76bdea9448e43603e382409c0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Harvest Finance",
+        "fields": [
+          { "label": "Amount", "value": "0.5 WETH" },
+          { "label": "To", "value": "0x1D7Ce995313E3277C76bDeA9448E43603e382409" },
+          { "label": "Owner", "value": "0x1D7Ce995313E3277C76bDeA9448E43603e382409" }
+        ]
+      }
+    },
+    {
+      "description": "Redeem (ERC-4626) - chain 1 (synthetic)",
+      "rawTx": "0x02f88e018210b4839896808406279c0283024c0794fe09e53a81fe2808bc493ea64319109b5baa573e80b864ba08765200000000000000000000000000000000000000000000000003782dace9d900000000000000000000000000001d7ce995313e3277c76bdea9448e43603e3824090000000000000000000000001d7ce995313e3277c76bdea9448e43603e382409c0",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "Harvest Finance",
+        "fields": [
+          { "label": "Shares", "value": "0.25fWETH" },
+          { "label": "To", "value": "0x1D7Ce995313E3277C76bDeA9448E43603e382409" },
+          { "label": "Owner", "value": "0x1D7Ce995313E3277C76bDeA9448E43603e382409" }
+        ]
+      }
+    }
+  ]
+}
