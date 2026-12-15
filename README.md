@@ -40,6 +40,15 @@ ercs/
   ...
 ```
 
+The check "File names follow the registry layout" fails a pull request that breaks one of these rules:
+
+- A file or folder name has only the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`.
+- No two paths differ only in letter case. The default file systems of macOS and Windows ignore letter case, so a clone there can hold only one of the two.
+- The name of an entity folder has only `a-z`, `0-9` and `-`.
+- No file is directly in `registry/`.
+- An entity folder has only the files above and the subfolders `tests/`, `testsv2/` and `sigs/`. These subfolders have no folders in them.
+- A file in `tests/` or `testsv2/` has the name of its descriptor, with `.tests.json` in place of `.json`. A file in `sigs/` has the name of its descriptor, followed by `.eip155-<chainId>-0x<address>.json`. The descriptor must exist, so rename or delete these files together with their descriptor.
+
 ## Submission Process
 
 - Submit the files through a pull request to this registry repository.
