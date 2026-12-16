@@ -120,12 +120,17 @@
         "fields": [
           { "path": "#._troveId", "label": "Trove ID", "format": "raw" },
           {
+            "path": "#._flashLoanAmount",
+            "label": "Collateral sold",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.collateralToken" }
+          },
+          {
             "path": "#._minExpectedCollateral",
             "label": "Min collateral out",
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.collateralToken" }
-          },
-          { "path": "#._flashLoanAmount", "label": "", "format": "raw", "visible": "never" }
+          }
         ]
       },
       "openTroveWithRawETH((address owner, uint256 ownerIndex, uint256 collAmount, uint256 boldAmount, uint256 upperHint, uint256 lowerHint, uint256 annualInterestRate, address batchManager, uint256 maxUpfrontFee, address addManager, address removeManager, address receiver) _params)": {
@@ -198,7 +203,7 @@
       },
       "openLeveragedTroveWithRawETH((address owner, uint256 ownerIndex, uint256 collAmount, uint256 flashLoanAmount, uint256 boldAmount, uint256 upperHint, uint256 lowerHint, uint256 annualInterestRate, address batchManager, uint256 maxUpfrontFee, address addManager, address removeManager, address receiver) _params)": {
         "intent": "Open leveraged Trove",
-        "interpolatedIntent": "Open leveraged Trove: borrow {_params.boldAmount}",
+        "interpolatedIntent": "Open leveraged Trove: add {_params.boldAmount} debt",
         "fields": [
           { "path": "#._params.owner", "label": "Owner", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } },
           {
@@ -216,7 +221,7 @@
           },
           {
             "path": "#._params.boldAmount",
-            "label": "Borrow BOLD",
+            "label": "BOLD debt added",
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.boldToken" }
           },
@@ -283,7 +288,7 @@
           },
           {
             "path": "#._params.boldAmount",
-            "label": "Borrow BOLD",
+            "label": "BOLD debt added",
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.boldToken" }
           },

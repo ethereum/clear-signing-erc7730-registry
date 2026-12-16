@@ -106,8 +106,8 @@
         "interpolatedIntent": "Close Trove: min out {_minExpectedCollateral}",
         "fields": [
           { "path": "#._troveId", "label": "Trove ID", "format": "raw" },
-          { "path": "#._minExpectedCollateral", "label": "Min ETH out", "format": "amount" },
-          { "path": "#._flashLoanAmount", "label": "", "format": "raw", "visible": "never" }
+          { "path": "#._flashLoanAmount", "label": "Collateral sold", "format": "amount" },
+          { "path": "#._minExpectedCollateral", "label": "Min ETH out", "format": "amount" }
         ]
       },
       "openTroveWithRawETH((address owner, uint256 ownerIndex, uint256 collAmount, uint256 boldAmount, uint256 upperHint, uint256 lowerHint, uint256 annualInterestRate, address batchManager, uint256 maxUpfrontFee, address addManager, address removeManager, address receiver) _params)": {
@@ -175,19 +175,19 @@
       },
       "openLeveragedTroveWithRawETH((address owner, uint256 ownerIndex, uint256 collAmount, uint256 flashLoanAmount, uint256 boldAmount, uint256 upperHint, uint256 lowerHint, uint256 annualInterestRate, address batchManager, uint256 maxUpfrontFee, address addManager, address removeManager, address receiver) _params)": {
         "intent": "Open leveraged Trove",
-        "interpolatedIntent": "Open leveraged Trove: borrow {_params.boldAmount}",
+        "interpolatedIntent": "Open leveraged Trove: add {_params.boldAmount} debt",
         "fields": [
           { "path": "#._params.owner", "label": "Owner", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } },
           { "path": "@.value", "label": "Collateral + gas deposit", "format": "amount" },
           {
             "path": "#._params.flashLoanAmount",
-            "label": "Leverage (ETH)",
+            "label": "Leverage (WETH)",
             "format": "tokenAmount",
             "params": { "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2" }
           },
           {
             "path": "#._params.boldAmount",
-            "label": "Borrow BOLD",
+            "label": "BOLD debt added",
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.boldToken" }
           },
@@ -249,13 +249,13 @@
           { "path": "#._params.troveId", "label": "Trove ID", "format": "raw" },
           {
             "path": "#._params.flashLoanAmount",
-            "label": "Leverage (ETH)",
+            "label": "Leverage (WETH)",
             "format": "tokenAmount",
             "params": { "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2" }
           },
           {
             "path": "#._params.boldAmount",
-            "label": "Borrow BOLD",
+            "label": "BOLD debt added",
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.boldToken" }
           },
@@ -278,7 +278,7 @@
           { "path": "#._params.troveId", "label": "Trove ID", "format": "raw" },
           {
             "path": "#._params.flashLoanAmount",
-            "label": "Deleverage (ETH)",
+            "label": "Deleverage (WETH)",
             "format": "tokenAmount",
             "params": { "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2" }
           },
