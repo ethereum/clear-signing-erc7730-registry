@@ -2,7 +2,10 @@
   "$schema": "../../../specs/erc7730-tests-v2.schema.json",
   "descriptor": "../calldata-Vault-cbBTC-Morpho-Gauntlet-Core.json",
   "dataProvider": {
-    "tokens": { "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf": { "symbol": "cbBTC", "decimals": 8, "name": "Coinbase Wrapped BTC" } }
+    "tokens": {
+      "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf": { "symbol": "cbBTC", "decimals": 8, "name": "Coinbase Wrapped BTC" },
+      "0x79091f30b3ba1102734b2484f209986250b2630b": { "symbol": "kmgcCBBTC", "decimals": 8, "name": "Kiln MORPHO Gauntlet cbBTC Core" }
+    }
   },
   "tests": [
     {
@@ -16,6 +19,82 @@
           { "label": "Deposit asset", "value": "0.00000911 cbBTC" },
           { "label": "Share ticker", "value": "kmgccbBTC" },
           { "label": "Send shares to", "value": "0x4179b87f8faE24ED5A4bCe952b794426D68f4406" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409479091f30b3ba1102734b2484f209986250b2630b80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000000000004a817c80c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Amount", "value": "12.5 kmgcCBBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409479091f30b3ba1102734b2484f209986250b2630b80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000000000004a817c80c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 kmgcCBBTC" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409479091f30b3ba1102734b2484f209986250b2630b80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000000000004a817c80c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Amount", "value": "12.5 kmgcCBBTC" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409479091f30b3ba1102734b2484f209986250b2630b80b84494bf804d000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Deposit asset", "value": "cbBTC" },
+          { "label": "Minted shares", "value": "12.5 kmgcCBBTC" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "withdraw (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409479091f30b3ba1102734b2484f209986250b2630b80b864b460af94000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "12.5 cbBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "redeem (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409479091f30b3ba1102734b2484f209986250b2630b80b864ba087652000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Shares to redeem", "value": "12.5 kmgcCBBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
         ]
       }
     }

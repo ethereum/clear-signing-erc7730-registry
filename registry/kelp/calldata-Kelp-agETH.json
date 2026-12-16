@@ -1,5 +1,6 @@
 {
   "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc20-tokens.json",
   "context": {
     "$id": "Kelp agETH",
     "contract": { "deployments": [{ "chainId": 1, "address": "0xe1b4d34e8754600962cd944b535180bd758e6c2e" }] }
@@ -54,6 +55,59 @@
           { "path": "#.month", "label": "Claim month", "format": "raw", "visible": "always" },
           { "path": "#.day", "label": "Claim day", "format": "raw", "visible": "always" },
           { "path": "#.receiverAddr", "$ref": "$.display.definitions.receiver", "visible": "always" }
+        ]
+      },
+      "mint(uint256 shares, address receiver)": {
+        "intent": "Deposit rsETH to Kelp Gain",
+        "fields": [
+          {
+            "path": "#.shares",
+            "label": "Shares to mint",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "@.to" },
+            "visible": "always"
+          },
+          { "path": "#.receiver", "$ref": "$.display.definitions.receiver", "visible": "always" }
+        ]
+      },
+      "withdraw(uint256 assets, address receiver, address owner)": {
+        "intent": "Withdraw (not supported, call fails)",
+        "fields": [
+          { "path": "#.assets", "label": "Assets", "format": "raw", "visible": "always" },
+          {
+            "path": "#.receiver",
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "#.owner",
+            "label": "Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "redeem(uint256 shares, address receiver, address owner)": {
+        "intent": "Redeem (not supported, call fails)",
+        "fields": [
+          { "path": "#.shares", "label": "Shares", "format": "raw", "visible": "always" },
+          {
+            "path": "#.receiver",
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "#.owner",
+            "label": "Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
         ]
       }
     }

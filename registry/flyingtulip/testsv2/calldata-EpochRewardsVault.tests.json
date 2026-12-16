@@ -1,7 +1,12 @@
 {
   "$schema": "../../../specs/erc7730-tests-v2.schema.json",
   "descriptor": "../calldata-EpochRewardsVault.json",
-  "dataProvider": { "tokens": { "0xF7D85EC4E7710f71992752eac2111312e73E9C9C": { "symbol": "ftUSD", "decimals": 6, "name": "Flying Tulip USD" } } },
+  "dataProvider": {
+    "tokens": {
+      "0xF7D85EC4E7710f71992752eac2111312e73E9C9C": { "symbol": "ftUSD", "decimals": 6, "name": "Flying Tulip USD" },
+      "0xeb48218a4c35c814c7678cbcae88c6ee037f7625": { "symbol": "sftUSD", "decimals": 6, "name": "Staked Flying Tulip USD" }
+    }
+  },
   "tests": [
     {
       "description": "Stake ftUSD",
@@ -41,6 +46,68 @@
         "owner": "Flying Tulip",
         "fields": [{ "label": "Recipient", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }],
         "interpolatedIntent": "Claim FT to 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094eb48218a4c35c814c7678cbcae88c6ee037f762580b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Flying Tulip",
+        "fields": [
+          { "label": "Amount", "value": "12.5 sftUSD" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094eb48218a4c35c814c7678cbcae88c6ee037f762580b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Flying Tulip",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 sftUSD" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f424094eb48218a4c35c814c7678cbcae88c6ee037f762580b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b0000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Flying Tulip",
+        "fields": [
+          { "label": "Amount", "value": "12.5 sftUSD" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094eb48218a4c35c814c7678cbcae88c6ee037f762580b84494bf804d0000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Stake ftUSD",
+        "owner": "Flying Tulip",
+        "fields": [
+          { "label": "Shares to mint", "value": "12.5 sftUSD" },
+          { "label": "Receiver", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "redeem (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f424094eb48218a4c35c814c7678cbcae88c6ee037f762580b864ba0876520000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Unstake ftUSD",
+        "owner": "Flying Tulip",
+        "fields": [
+          { "label": "Shares to redeem", "value": "12.5 sftUSD" },
+          { "label": "Receiver", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
       }
     }
   ]

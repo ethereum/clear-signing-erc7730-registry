@@ -1,7 +1,16 @@
 {
   "$schema": "../../../specs/erc7730-tests-v2.schema.json",
   "descriptor": "../calldata-Vault-USDT-Morpho-Steakhouse-USDT-multisig.json",
-  "dataProvider": { "tokens": { "0xdAC17F958D2ee523a2206206994597C13D831ec7": { "decimals": 6, "name": "Tether USD", "symbol": "USDT" } } },
+  "dataProvider": {
+    "tokens": {
+      "0xdAC17F958D2ee523a2206206994597C13D831ec7": { "decimals": 6, "name": "Tether USD", "symbol": "USDT" },
+      "0x00f05efa6d73335225f23b5adb1fc873795aaccf": {
+        "symbol": "lmMsthUSDT",
+        "decimals": 6,
+        "name": "Ledger Multisig Morpho Steakhouse USDT"
+      }
+    }
+  },
   "tests": [
     {
       "description": "Deposit - chain 1",
@@ -14,6 +23,82 @@
           { "label": "Deposit asset", "value": "1.000001 USDT" },
           { "label": "Share ticker", "value": "lmMsthUSDT" },
           { "label": "Send shares to", "value": "0xEF6648842F74612e3566F52a361C4fbA8aA30CCe" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409400f05efa6d73335225f23b5adb1fc873795aaccf80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Amount", "value": "12.5 lmMsthUSDT" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409400f05efa6d73335225f23b5adb1fc873795aaccf80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 lmMsthUSDT" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409400f05efa6d73335225f23b5adb1fc873795aaccf80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b0000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Amount", "value": "12.5 lmMsthUSDT" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409400f05efa6d73335225f23b5adb1fc873795aaccf80b84494bf804d0000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDT" },
+          { "label": "Minted shares", "value": "12.5 lmMsthUSDT" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "withdraw (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409400f05efa6d73335225f23b5adb1fc873795aaccf80b864b460af940000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "12.5 USDT" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "redeem (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409400f05efa6d73335225f23b5adb1fc873795aaccf80b864ba0876520000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Shares to redeem", "value": "12.5 lmMsthUSDT" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
         ]
       }
     }

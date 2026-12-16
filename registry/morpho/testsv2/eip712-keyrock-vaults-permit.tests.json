@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-keyrock-vaults-permit.json",
+  "dataProvider": {
+    "tokens": { "0x04422053addbc9bb2759b248b574e3fca76bc145": { "symbol": "kUSDC", "decimals": 18, "name": "Keyrock USDC" } }
+  },
+  "tests": [
+    {
+      "description": "Permit kUSDC spending (synthetic) - chain 1",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": { "chainId": 1, "verifyingContract": "0x04422053aDDbc9bB2759b248B574e3FCA76Bc145" },
+        "message": {
+          "owner": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582",
+          "value": "12500000000000000000",
+          "nonce": "0",
+          "deadline": "1776739200"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "Keyrock",
+        "fields": [
+          { "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" },
+          { "label": "Max spending amount", "value": "12.5 kUSDC" },
+          { "label": "Valid until", "value": "2026-04-21 02:40:00Z" },
+          { "label": "Owner", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "Permit unlimited kUSDC spending (synthetic) - chain 1",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": { "chainId": 1, "verifyingContract": "0x04422053aDDbc9bB2759b248B574e3FCA76Bc145" },
+        "message": {
+          "owner": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "nonce": "0",
+          "deadline": "1776739200"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "Keyrock",
+        "fields": [
+          { "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" },
+          { "label": "Max spending amount", "value": "Unlimited kUSDC" },
+          { "label": "Valid until", "value": "2026-04-21 02:40:00Z" },
+          { "label": "Owner", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    }
+  ]
+}
