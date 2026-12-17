@@ -42,11 +42,7 @@ jobs:
         env:
           SOURCIFY_TOKEN: ${{ secrets.SOURCIFY_TOKEN_CLEAR_SIGNING_CI }}
         run: |
-          # Lint only root descriptors. Exclude the test fixtures under tests/ and
-          # testsv2/ and the auditor attestations under sigs/ (same set as
-          # registry-checks.yml's files_ignore) — they are not ERC-7730 descriptors
-          # and fail descriptor validation.
-          FILES=$(find registry -type f \( -name 'calldata-*.json' -o -name 'eip712-*.json' \) \
-            -not -path '*/tests/*' -not -path '*/testsv2/*' -not -path '*/sigs/*' \
-            -not -name '*.tests.json')
+          # Lint only the newest revision of each descriptor. The content of an
+          # old revision cannot change.
+          FILES=$(node .github/scripts/descriptor-files.js)
           erc7730 lint --require-verified $FILES --gha

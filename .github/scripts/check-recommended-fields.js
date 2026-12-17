@@ -42,6 +42,7 @@ const path = require('path');
 // The same include walk as the affected-descriptors detection, so the two
 // scripts cannot disagree on what a descriptor includes.
 const { includeClosure } = require('./list-affected-descriptors');
+const { newestRevisions, parseDescriptorPath } = require('./descriptor-files');
 
 const MESSAGES = {
   'no-interpolated-intent':
@@ -63,6 +64,8 @@ function repoPath(absPath) {
 }
 
 function main() {
+  // The content of an old revision cannot change, so it gets no suggestions.
+  const newest = new Set([...newestRevisions(process.cwd()).values()].map((revision) => revision.path));
   const changed = [...process.argv.slice(2), ...(process.env.CHANGED_FILES || '').split(/\s+/)]
     .map((f) => f.trim())
     // A descriptor or a shared file, at any depth, as the other tools accept
@@ -70,7 +73,8 @@ function main() {
     .filter(
       (f) =>
         /^(registry|ercs)\/(.+\/)?(calldata|eip712|common)-[^/]*\.json$/.test(f) &&
-        !/\/(tests|testsv2|sigs)\//.test(f),
+        !/\/(tests|testsv2|sigs)\//.test(f) &&
+        (!parseDescriptorPath(f) || newest.has(f)),
     );
 
   const items = [];

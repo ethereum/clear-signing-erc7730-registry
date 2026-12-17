@@ -188,7 +188,7 @@ For EIP-712 messages, the token is usually the verifying contract itself:
   {
     "filename": "eip712-TransferWithAuthorization.json",
     "descriptor": {
-      "$schema": "../../specs/erc7730-v2.schema.json",
+      "$schema": "../../specs/erc7730-v2.0.0.schema.json",
       "context": {
         "$id": "TransferWithAuthorization",
         "eip712": {

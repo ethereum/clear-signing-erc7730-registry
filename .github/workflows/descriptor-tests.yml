@@ -96,15 +96,15 @@ jobs:
           # that includes it, so deleted files are passed too.
           RESULT=$(CHANGED_FILES="$CHANGED_FILES $DELETED_FILES" \
             node base-scripts/.github/scripts/list-affected-descriptors.js)
-          echo "$RESULT" | jq .
-          echo "test_matrix=$(echo "$RESULT" | jq -c '.matrix')" >> $GITHUB_OUTPUT
+          echo "$RESULT" | jq . | tee "$RUNNER_TEMP/affected.json"
+          # The steps below read the full matrix from the file: Linux limits
+          # the length of an environment variable. The other jobs get only
+          # the keys that they use.
+          echo "test_matrix=$(echo "$RESULT" | jq -c '[.matrix[] | {descriptor, test_file, entity, descriptor_name}]')" >> $GITHUB_OUTPUT
           echo "has_tests=$(echo "$RESULT" | jq -r '.has_tests')" >> $GITHUB_OUTPUT
           echo "has_affected=$(echo "$RESULT" | jq -r '.has_affected')" >> $GITHUB_OUTPUT
           echo "affected_descriptors=$(echo "$RESULT" | jq -c '.affected_descriptors')" >> $GITHUB_OUTPUT
           echo "missing_tests=$(echo "$RESULT" | jq -c '.missing_tests // []')" >> $GITHUB_OUTPUT
-          # An older base script has no "changes" key; the fallback keeps the
-          # output valid JSON, and the report then says "unknown".
-          echo "changes=$(echo "$RESULT" | jq -c '.changes // {}')" >> $GITHUB_OUTPUT
 
       # descriptor-test-results.yml runs after this workflow and posts the
       # comment that a fork run cannot write. It learns the pull request and the
@@ -126,19 +126,13 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HAS_TESTS: ${{ steps.detect.outputs.has_tests }}
           HAS_AFFECTED: ${{ steps.detect.outputs.has_affected }}
-          TEST_MATRIX: ${{ steps.detect.outputs.test_matrix }}
-          MISSING_TESTS: ${{ steps.detect.outputs.missing_tests }}
-          # Whether the pull request added, modified or left alone the
-          # descriptor, its test file and its included files. The detect
-          # script decides this from the changed files of the pull request.
-          CHANGES: ${{ steps.detect.outputs.changes }}
         run: |
-          # This step also runs after a failure, so the detect outputs can be
-          # empty. jq needs valid JSON for --argjson. An empty changes map
-          # makes the report say "unknown".
-          TEST_MATRIX="${TEST_MATRIX:-[]}"
-          MISSING_TESTS="${MISSING_TESTS:-[]}"
-          if [ -z "$CHANGES" ]; then CHANGES='{}'; fi
+          # This step also runs after a failure, so the file of the detect
+          # step can be missing or empty. "changes" says what the pull request
+          # did to the descriptor, its test file and its included files. An
+          # empty map makes the report say "unknown".
+          AFFECTED="$RUNNER_TEMP/affected.json"
+          if ! jq -e 'type == "object"' "$AFFECTED" > /dev/null 2>&1; then echo '{}' > "$AFFECTED"; fi
 
           mkdir -p pr-context/tests
           jq -n \
@@ -148,16 +142,15 @@ jobs:
             --arg base_sha "$BASE_SHA" \
             --arg has_tests "$HAS_TESTS" \
             --arg has_affected "$HAS_AFFECTED" \
-            --argjson matrix "$TEST_MATRIX" \
-            --argjson missing "$MISSING_TESTS" \
-            --argjson changes "$CHANGES" \
+            --slurpfile affected "$AFFECTED" \
             '{pr_number: $pr_number, head_sha: $head_sha, head_repo: $head_repo, base_sha: $base_sha,
               has_tests: ($has_tests == "true"),
               has_affected: ($has_affected == "true"),
-              matrix: $matrix, missing_tests: $missing, changes: $changes}' \
+              matrix: ($affected[0].matrix // []), missing_tests: ($affected[0].missing_tests // []),
+              changes: ($affected[0].changes // {})}' \
             > pr-context/context.json
 
-          echo "$TEST_MATRIX" | jq -r '.[] | "\(.entity)\t\(.descriptor_name)\t\(.test_file)"' |
+          jq -r '.matrix[]? | "\(.entity)\t\(.descriptor_name)\t\(.test_file)"' "$AFFECTED" |
             while IFS=$'\t' read -r entity descriptor test_file; do
               cp "$test_file" "pr-context/tests/${entity}__${descriptor}.tests.json"
             done
@@ -170,13 +163,15 @@ jobs:
               echo "::warning file=$1::Could not resolve the includes of $1 for the test report"
             fi
           }
-          echo "$TEST_MATRIX" | jq -r '.[].descriptor' | while IFS= read -r descriptor; do
-            if [ -z "$descriptor" ]; then continue; fi
+          # The base version has a different name when the pull request changes
+          # the descriptor. Its copy gets the path of the head version.
+          jq -r '.matrix[]? | "\(.descriptor)\t\(.base_descriptor // .descriptor)"' "$AFFECTED" |
+          while IFS=$'\t' read -r descriptor base; do
             if [ -f "$descriptor" ]; then
               resolve "$descriptor" "pr-context/descriptors/$descriptor"
             fi
-            if [ -f "base-scripts/$descriptor" ]; then
-              resolve "base-scripts/$descriptor" "pr-context/base-descriptors/$descriptor"
+            if [ -f "base-scripts/$base" ]; then
+              resolve "base-scripts/$base" "pr-context/base-descriptors/$descriptor"
             fi
           done
 
@@ -232,11 +227,18 @@ jobs:
           path: base-scripts
           sparse-checkout: .github
 
+      # A test applies to the newest revision only, and names it without the
+      # number and the hash. The runners index each descriptor file that they
+      # find, so they get a copy of the registry without the old revisions.
+      - name: Copy the newest revisions for the runner
+        working-directory: registry
+        run: node ../base-scripts/.github/scripts/descriptor-files.js --test-tree "$GITHUB_WORKSPACE/test-tree"
+
       - name: Run Sourcify clear-signing tests
         uses: ./base-scripts/.github/actions/run-sourcify-tests
         with:
           test-matrix: ${{ needs.detect-testsv2.outputs.test_matrix }}
-          registry-root: ${{ github.workspace }}/registry
+          registry-root: ${{ github.workspace }}/test-tree
           output-dir: ${{ github.workspace }}/results
 
       - name: Upload results
@@ -269,11 +271,18 @@ jobs:
           path: base-scripts
           sparse-checkout: .github
 
+      # A test applies to the newest revision only, and names it without the
+      # number and the hash. The runners index each descriptor file that they
+      # find, so they get a copy of the registry without the old revisions.
+      - name: Copy the newest revisions for the runner
+        working-directory: registry
+        run: node ../base-scripts/.github/scripts/descriptor-files.js --test-tree "$GITHUB_WORKSPACE/test-tree"
+
       - name: Run Rust clear-signing tests
         uses: ./base-scripts/.github/actions/run-rust-tests
         with:
           test-matrix: ${{ needs.detect-testsv2.outputs.test_matrix }}
-          registry-root: ${{ github.workspace }}/registry
+          registry-root: ${{ github.workspace }}/test-tree
           output-dir: ${{ github.workspace }}/results
 
       - name: Upload results

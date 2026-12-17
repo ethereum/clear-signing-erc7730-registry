@@ -63,7 +63,8 @@ jobs:
         # The script groups the files by the schema each one names and runs
         # check-jsonschema once per schema. A "$schema" key that is a URL or
         # that points outside specs/ fails the check instead of silently
-        # falling back to the default schema.
+        # falling back to the default schema. The script skips an old revision
+        # unless it is the newest one of its schema MAJOR.
         run: .github/scripts/validate-json-schemas.sh $CHANGED_FILES
 
   validate_schema_change:
@@ -121,10 +122,9 @@ jobs:
   # only after the merge, in the sync-indexes workflow.
   #
   # The same run builds index.v2.json in memory, which also reads the old
-  # revisions under history/ and the attestations under sigs/. It fails if
-  # two descriptors supply one context key, if a history file or an
-  # attestation is not valid, or if an attestation signs a hash that no
-  # revision has.
+  # revisions and the attestations under sigs/. It fails if two descriptors
+  # supply one context key, if the hash in a file name is wrong, if an
+  # attestation is not valid, or if it signs a hash that no revision has.
   validate_index:
     name: No index entry is overwritten
     runs-on: ubuntu-latest
@@ -142,7 +142,6 @@ jobs:
           files: |
             registry/**/*.json
             ercs/**/*.json
-            history/**/*.json
           files_ignore: |
             registry/**/tests/**
             registry/**/testsv2/**
@@ -192,6 +191,13 @@ jobs:
           # In other locales, a range such as a-z can match more than ASCII.
           export LC_ALL=C
 
+          # The name of each descriptor, without the number and the hash.
+          declare -A DESCRIPTORS
+          REVISION='^registry/([^/]+/(calldata|eip712)-.+)\.[1-9][0-9]*\.0x[0-9a-f]{64}\.json$'
+          while IFS= read -r path; do
+            if [[ $path =~ $REVISION ]]; then DESCRIPTORS["${BASH_REMATCH[1]}"]=1; fi
+          done < <(grep -E '^registry/[^/]+/[^/]+$' "$RUNNER_TEMP/paths.txt")
+
           FOUND=0
           fail() {
             echo "::error file=${path},line=1::$1 See the \"Registry structure\" section of README.md."
@@ -206,6 +212,9 @@ jobs:
               continue
             fi
 
+            if [[ $path == ercs/* && ! $path =~ ^ercs/[^/]+\.[1-9][0-9]*\.json$ ]]; then
+              fail "A file in ercs/ must be <name>.<number>.json."
+            fi
             [[ $path == registry/* ]] || continue
             IFS=/ read -r _ entity sub name deeper <<< "$path"
 
@@ -219,8 +228,12 @@ jobs:
 
             # A file in the entity folder itself.
             if [[ -z $name ]]; then
-              [[ $sub =~ ^(calldata|eip712|common)-.+\.json$ ]] ||
-                fail "A file in an entity folder must be calldata-*.json, eip712-*.json or common-*.json."
+              if [[ $sub =~ ^(calldata|eip712)-.+\.json$ ]]; then
+                [[ $path =~ $REVISION ]] ||
+                  fail "A descriptor file must be <descriptor name>.<number>.<descriptor hash>.json. Run \`node tools/scripts/update-revisions.js\`, which gives the file its name."
+              elif [[ ! $sub =~ ^common-.+\.[1-9][0-9]*\.json$ ]]; then
+                fail "A file in an entity folder must be calldata-*.<number>.<hash>.json, eip712-*.<number>.<hash>.json or common-*.<number>.json."
+              fi
               continue
             fi
 
@@ -246,8 +259,8 @@ jobs:
             fi
             if [[ ! $descriptor =~ ^(calldata|eip712)- ]]; then
               fail "A file in ${sub}/ must have the name of a calldata-* or eip712-* descriptor."
-            elif [[ ! -f registry/$entity/$descriptor.json ]]; then
-              fail "This file belongs to the descriptor registry/${entity}/${descriptor}.json, which does not exist. Rename or delete this file together with its descriptor."
+            elif [[ -z ${DESCRIPTORS["$entity/$descriptor"]:-} ]]; then
+              fail "This file belongs to the descriptor ${descriptor} of registry/${entity}/, which does not exist. Rename or delete this file together with its descriptor."
             fi
           done < "$RUNNER_TEMP/paths.txt"
 
@@ -309,10 +322,10 @@ jobs:
 
   # An auditor attestation signs the hash of one exact descriptor revision. A
   # pull request can change an attested descriptor, also through a shared file
-  # it includes, but the attested revision must then stay available under
-  # history/. tools/scripts/lib/history.js has the rules for the history files
-  # and for the attestation files, and generate-index.js checks that
-  # index.v2.json can be built from them.
+  # it includes, but the file of the attested revision must then stay.
+  # tools/scripts/lib/revisions.js has the rules for the numbers, the old
+  # revisions, the included files and the attestations, and generate-index.js
+  # checks that index.v2.json can be built from them.
   #
   # The name is a required check of the master ruleset, so it stays as it is.
   validate_attested_descriptors:
@@ -352,11 +365,11 @@ jobs:
         timeout-minutes: 10
         run: npm ci
 
-      - name: Test the index and history rules
+      - name: Test the index and revision rules
         timeout-minutes: 5
         run: node --test tools/scripts/tests/index-v2.test.js
 
-      - name: Check the history files, the attestations and the index files
+      - name: Check the revisions, the attestations and the index files
         timeout-minutes: 5
         id: check
         env:
@@ -365,14 +378,13 @@ jobs:
           # request, and the merge queue that carries it, are exempt.
           CHECK_INDEX_FILES: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'github-actions[bot]' }}
         run: |
-          ARGS=(--base "$BASE" --fix-files-out "$RUNNER_TEMP/fix-files.txt" --late-files-out "$RUNNER_TEMP/late-files.txt")
+          ARGS=(--base "$BASE" --late-files-out "$RUNNER_TEMP/late-files.txt")
           if [ "$CHECK_INDEX_FILES" = "true" ]; then ARGS+=(--index-files); fi
-          node .github/scripts/check-history.js "${ARGS[@]}"
-          if [ -s "$RUNNER_TEMP/fix-files.txt" ]; then echo "fix_files=true" >> "$GITHUB_OUTPUT"; fi
+          node .github/scripts/check-revisions.js "${ARGS[@]}"
           if [ -s "$RUNNER_TEMP/late-files.txt" ]; then echo "late_files=true" >> "$GITHUB_OUTPUT"; fi
 
-      # A history file that comes with a late attestation must be a revision
-      # that was in the registry, and its number must agree with its age.
+      # The file that comes with a late attestation must be a revision that
+      # was in the registry, and its number must agree with its age.
       # Only the git history can show that, so it is fetched only for this
       # rare case.
       - name: Fetch the full history of the base branch
@@ -382,29 +394,9 @@ jobs:
           BASE: ${{ steps.base.outputs.sha }}
         run: git fetch --no-tags --unshallow origin "$BASE"
 
-      - name: Compare the late history files with the git history
+      - name: Compare the late revisions with the git history
         timeout-minutes: 10
         if: steps.check.outputs.late_files == 'true'
         env:
           BASE: ${{ steps.base.outputs.sha }}
-        run: node .github/scripts/check-history.js --base "$BASE" --late-files-only
-
-      # A correction for an old schema MAJOR has no linter run and no tests,
-      # so it must at least match the schema that it names.
-      - name: Setup python
-        timeout-minutes: 10
-        if: steps.check.outputs.fix_files == 'true'
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
-        with:
-          python-version: "3.12"
-          cache: "pip"
-
-      - name: Install check-jsonschema
-        timeout-minutes: 10
-        if: steps.check.outputs.fix_files == 'true'
-        run: pip install -r .github/requirements-schema.txt
-
-      - name: Validate the corrections for an old schema MAJOR
-        timeout-minutes: 10
-        if: steps.check.outputs.fix_files == 'true'
-        run: xargs -0 .github/scripts/validate-json-schemas.sh < "$RUNNER_TEMP/fix-files.txt"
+        run: node .github/scripts/check-revisions.js --base "$BASE" --late-files-only

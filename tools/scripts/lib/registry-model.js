@@ -1,7 +1,9 @@
 /**
- * Shared model of the registry for the v2 index: descriptors, history files
- * and attestations. generate-index.js builds index.v2.json from it, and the
- * history tools use it to compare two states of the repository.
+ * Shared model of the registry for the v2 index: the revisions of each
+ * descriptor, the included files and the attestations. generate-index.js
+ * builds index.v2.json from it, and the revision tools use it to compare two
+ * states of the repository. .github/scripts/descriptor-files.js has the rules
+ * for the file names.
  *
  * Every function takes the root folder of a repository tree, so the same code
  * reads the working tree and an extracted base commit.
@@ -12,6 +14,13 @@ const path = require('path');
 const { keccak_256 } = require('js-sha3');
 const { toEventSelector } = require('viem');
 const { resolveDescriptor } = require('../../../.github/scripts/resolve-erc7730-includes.js');
+const {
+  listIncludedFiles,
+  listRevisions,
+  newestFirst,
+  parseIncludedPath,
+  schemaMajor,
+} = require('../../../.github/scripts/descriptor-files.js');
 
 const INDEX_VERSION = 2;
 const INDEX_FILE = 'index.v2.json';
@@ -24,10 +33,8 @@ const EAS_CHAIN_ID = 1;
 const EAS_CONTRACT = '0xa1207f3bba224e2c9c3c6d5af63d0eb1582ce587';
 
 const HASH_START_LENGTH = 8;
-const HISTORY_NAME = /^(.+)\.([1-9][0-9]*)\.(0x[0-9a-f]{64})\.json$/;
 const SIG_NAME = /^(.+?)(?:\.(0x[0-9a-f]{8}))?\.eip155-(\d+)-(0x[0-9a-fA-F]{40})\.json$/;
-const DESCRIPTOR_NAME = /^(calldata|eip712)-.*\.json$/;
-const EXCLUDED_DIRS = new Set(['tests', 'testsv2', 'sigs']);
+const EXACT_SCHEMA = /^erc7730-v\d+\.\d+\.\d+\.schema\.json$/;
 
 function keccak256Hex(str) {
   return `0x${keccak_256(str)}`;
@@ -52,13 +59,32 @@ function descriptorHash(resolved) {
   return keccak256Hex(canonicalize(resolved));
 }
 
-/** Schema MAJOR from the "$schema" key, which can be a path or a URL. */
-function schemaMajor(descriptor) {
-  const match = /erc7730-v(\d+)(?:\.\d+\.\d+)?(?:-[a-z0-9.]+)?\.schema\.json$/.exec(
-    descriptor.$schema ?? '',
-  );
-  if (!match) throw new Error(`cannot read the schema MAJOR from "$schema": ${descriptor.$schema}`);
-  return match[1];
+/** Repo-relative path that a key of a file points to. */
+function targetOf(file, ref) {
+  return path.posix.normalize(path.posix.join(path.posix.dirname(file), ref));
+}
+
+/**
+ * The exact-version schema file that "$schema" names, or null. An alias, a
+ * URL and the draft are not exact versions.
+ */
+function exactSchemaFile(file, schema) {
+  if (typeof schema !== 'string' || /^[a-z][a-z0-9+.-]*:|^\//i.test(schema)) return null;
+  const target = targetOf(file, schema);
+  return path.posix.dirname(target) === 'specs' && EXACT_SCHEMA.test(path.posix.basename(target)) ? target : null;
+}
+
+/**
+ * Exact schema version of a revision, from the "version" key of its schema
+ * file. The attested revisions from before the migration name the alias of
+ * their MAJOR. They are all valid against its first release.
+ */
+function schemaVersion(root, revision) {
+  const file = exactSchemaFile(revision.path, revision.resolved.$schema);
+  if (!file) return `${revision.major}.0.0`;
+  const { version } = readJson(path.join(root, file));
+  if (!version) throw new Error(`${file} has no "version" key.`);
+  return version;
 }
 
 function caip(chainId, address) {
@@ -123,49 +149,8 @@ function listDir(dir) {
   return fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : [];
 }
 
-/** Descriptor paths under registry/, relative to the root, sorted. */
-function findDescriptors(root) {
-  const found = [];
-  const walk = (relDir) => {
-    for (const entry of listDir(path.join(root, relDir))) {
-      const rel = `${relDir}/${entry.name}`;
-      if (entry.isDirectory()) {
-        if (!EXCLUDED_DIRS.has(entry.name)) walk(rel);
-      } else if (DESCRIPTOR_NAME.test(entry.name) && !entry.name.endsWith('.tests.json')) {
-        found.push(rel);
-      }
-    }
-  };
-  walk('registry');
-  return found.sort();
-}
-
-/** "registry/1inch/calldata-X.json" -> "1inch/calldata-X" */
-function descriptorId(descriptorPath) {
-  return descriptorPath.replace(/^registry\//, '').replace(/\.json$/, '');
-}
-
-function historyPath(id, number, hash) {
-  const [entity, ...rest] = id.split('/');
-  return `history/${entity}/${rest.join('/')}.${number}.${hash}.json`;
-}
-
-/** History files under history/<entity>/, with the parts of their names. */
-function findHistoryFiles(root) {
-  const found = [];
-  for (const entity of listDir(path.join(root, 'history'))) {
-    if (!entity.isDirectory()) continue;
-    for (const entry of listDir(path.join(root, 'history', entity.name))) {
-      const file = `history/${entity.name}/${entry.name}`;
-      const match = HISTORY_NAME.exec(entry.name);
-      found.push(
-        match
-          ? { path: file, id: `${entity.name}/${match[1]}`, number: Number(match[2]), hash: match[3] }
-          : { path: file, invalidName: true },
-      );
-    }
-  }
-  return found.sort((a, b) => a.path.localeCompare(b.path));
+function revisionPath(id, number, hash) {
+  return `registry/${id}.${number}.${hash}.json`;
 }
 
 /** Attestation files under registry/<entity>/sigs/, with the parts of their names. */
@@ -210,46 +195,51 @@ function attestationFileName(name, hash, attester) {
  *
  * A problem with one file goes into `errors` and the file is left out, so one
  * call reports every problem and the callers decide what is fatal.
+ *
+ * With `legacy`, a descriptor without a number is correct and counts as
+ * number 1. Only an old commit can have that layout.
+ *
+ * `descriptors` maps each ID to { id, revisions, newest }, with the newest
+ * revision first.
  */
-function loadRegistry(root) {
+function loadRegistry(root, { legacy = false } = {}) {
   const errors = [];
-  const descriptors = new Map();
+  const groups = new Map();
 
-  for (const descriptorPath of findDescriptors(root)) {
+  for (const entry of listRevisions(root)) {
     try {
-      const resolved = resolveDescriptor(path.join(root, descriptorPath));
-      descriptors.set(descriptorId(descriptorPath), {
-        id: descriptorId(descriptorPath),
-        path: descriptorPath,
-        hash: descriptorHash(resolved),
-        major: schemaMajor(resolved),
-        contexts: contextKeys(resolved),
-        resolved,
-      });
+      const { includes } = readJson(path.join(root, entry.path));
+      const resolved = resolveDescriptor(path.join(root, entry.path));
+      const hash = descriptorHash(resolved);
+      if (!legacy && entry.hash !== hash) {
+        errors.push({
+          file: entry.path,
+          message:
+            (entry.numbered
+              ? `The content has the descriptor hash ${hash}, but the file name has ${entry.hash}.`
+              : `The name of a descriptor file must be <descriptor name>.<number>.<descriptor hash>.json. The descriptor hash is ${hash}.`) +
+            ' Run `node tools/scripts/update-revisions.js`, which gives each changed file its correct name.',
+        });
+        // The file is still loaded, so a wrong name gives one error only.
+      }
+      const revision = { ...entry, includes, hash, major: schemaMajor(resolved), contexts: contextKeys(resolved), resolved };
+      if (!groups.has(entry.id)) groups.set(entry.id, []);
+      groups.get(entry.id).push(revision);
     } catch (error) {
-      errors.push({ file: descriptorPath, message: error.message });
+      errors.push({ file: entry.path, message: error.message });
     }
   }
 
-  const history = [];
-  for (const entry of findHistoryFiles(root)) {
-    if (entry.invalidName) {
-      errors.push({
-        file: entry.path,
-        message: 'The name of a history file must be <descriptor name>.<number>.<descriptor hash>.json.',
-      });
-      continue;
-    }
+  const descriptors = new Map();
+  for (const [id, revisions] of groups) {
+    revisions.sort(newestFirst);
+    descriptors.set(id, { id, revisions, newest: revisions[0] });
+  }
+
+  const included = new Map();
+  for (const entry of listIncludedFiles(root)) {
     try {
-      const content = readJson(path.join(root, entry.path));
-      if (content.includes !== undefined) {
-        throw new Error('A history file must be fully resolved, but this file has an "includes" key.');
-      }
-      const hash = descriptorHash(content);
-      if (hash !== entry.hash) {
-        throw new Error(`The content has the descriptor hash ${hash}, but the file name says ${entry.hash}.`);
-      }
-      history.push({ ...entry, major: schemaMajor(content), contexts: contextKeys(content) });
+      included.set(entry.path, { ...entry, content: readJson(path.join(root, entry.path)) });
     } catch (error) {
       errors.push({ file: entry.path, message: error.message });
     }
@@ -285,19 +275,19 @@ function loadRegistry(root) {
     }
   }
 
-  return { root, descriptors, history, attestations, errors };
+  return { root, descriptors, included, attestations, errors };
 }
 
-/** Highest history number of a descriptor, 0 if it has no history file. */
-function lastHistoryNumber(registry, id) {
-  return registry.history.filter((h) => h.id === id).reduce((max, h) => Math.max(max, h.number), 0);
+/** All revisions of all descriptors. */
+function allRevisions(registry) {
+  return [...registry.descriptors.values()].flatMap((descriptor) => descriptor.revisions);
 }
 
 /**
  * Builds index.v2.json from a loaded registry.
  *
- * The result depends only on the files below the root: the editable
- * descriptors, the history files and the attestation files.
+ * The result depends only on the files below the root: the descriptor files,
+ * the files that they include, the schema files and the attestation files.
  */
 function buildIndex(registry) {
   const errors = [...registry.errors];
@@ -305,81 +295,67 @@ function buildIndex(registry) {
   const groups = {};
   const revisionsByHash = new Map();
 
-  const addRevision = (id, major, hash, file) => {
-    const revision = { hash, path: file, attestations: {} };
-    ((groups[id] ??= { revisions: {} }).revisions[major] ??= []).push(revision);
-    revisionsByHash.set(hash, { revision, id });
-  };
-
-  for (const descriptor of registry.descriptors.values()) {
+  for (const { id, newest, revisions } of registry.descriptors.values()) {
     // The contexts of a group come from the newest revision only.
-    for (const key of descriptor.contexts) {
+    for (const key of newest.contexts) {
       const other = contexts[key];
-      if (other && other.descriptor !== descriptor.id) {
+      if (other && other.descriptor !== id) {
         errors.push({
-          file: descriptor.path,
+          file: newest.path,
           message:
-            `The context key ${key} is also supplied by registry/${other.descriptor}.json. ` +
+            `The context key ${key} is also supplied by the descriptor ${other.descriptor}. ` +
             'Each context key can have only one descriptor.',
         });
         continue;
       }
-      contexts[key] = { descriptor: descriptor.id };
+      contexts[key] = { descriptor: id };
     }
 
-    const separator = descriptor.resolved.context?.eip712?.domainSeparator;
-    const deployments = descriptor.resolved.context?.eip712?.deployments ?? [];
+    const separator = newest.resolved.context?.eip712?.domainSeparator;
+    const deployments = newest.resolved.context?.eip712?.deployments ?? [];
     if (separator && deployments.length > 1) {
       errors.push({
-        file: descriptor.path,
+        file: newest.path,
         message:
           'A descriptor with a "domainSeparator" can have a maximum of one deployment. ' +
           'One separator is the hash of one domain, so a second deployment can never match.',
       });
     }
-
-    addRevision(descriptor.id, descriptor.major, descriptor.hash, descriptor.path);
-    if (!descriptor.contexts.length) {
+    if (!newest.contexts.length) {
       errors.push({
-        file: descriptor.path,
+        file: newest.path,
         message:
           'The descriptor supplies no context key, so the index cannot point to it. A calldata descriptor needs a deployment or a factory. ' +
           'An EIP-712 descriptor needs a deployment or a domainSeparator, and format keys that are full encodeType strings.',
       });
     }
-  }
 
-  // History files follow the editable file, with the highest number first.
-  const byNumberDescending = [...registry.history].sort(
-    (a, b) => a.id.localeCompare(b.id) || b.number - a.number,
-  );
-  const numbers = new Set();
-  for (const entry of byNumberDescending) {
-    const descriptor = registry.descriptors.get(entry.id);
-    if (!descriptor) {
-      errors.push({
-        file: entry.path,
-        message:
-          `The descriptor registry/${entry.id}.json does not exist. A pull request that deletes a ` +
-          'descriptor also deletes its history files, and a rename also renames them.',
-      });
-      continue;
+    const numbers = new Set();
+    for (const revision of revisions) {
+      if (numbers.has(revision.number)) {
+        errors.push({
+          file: revision.path,
+          message: `Two files of this descriptor have the number ${revision.number}. If a different pull request added the other file, update this branch and run \`node tools/scripts/update-revisions.js\`.`,
+        });
+        continue;
+      }
+      numbers.add(revision.number);
+      const known = revisionsByHash.get(revision.hash);
+      if (known) {
+        errors.push({ file: revision.path, message: `The descriptor hash ${revision.hash} is also the hash of ${known.entry.path}.` });
+        continue;
+      }
+      let version;
+      try {
+        version = schemaVersion(registry.root, revision);
+      } catch (error) {
+        errors.push({ file: revision.path, message: `The schema version cannot be read: ${error.message}` });
+        continue;
+      }
+      const entry = { hash: revision.hash, schemaVersion: version, path: revision.path, attestations: {} };
+      ((groups[id] ??= { revisions: {} }).revisions[revision.major] ??= []).push(entry);
+      revisionsByHash.set(revision.hash, { entry, id });
     }
-    if (numbers.has(`${entry.id}#${entry.number}`)) {
-      errors.push({ file: entry.path, message: `The number ${entry.number} is used by two history files of this descriptor.` });
-      continue;
-    }
-    numbers.add(`${entry.id}#${entry.number}`);
-
-    const known = revisionsByHash.get(entry.hash);
-    if (known) {
-      // A revert: the editable file has this content again. The hash stays in
-      // the list one time, with the path of the editable file.
-      if (known.id === entry.id && known.revision.path === descriptor.path) continue;
-      errors.push({ file: entry.path, message: `The descriptor hash ${entry.hash} is also the hash of ${known.revision.path}.` });
-      continue;
-    }
-    addRevision(entry.id, entry.major, entry.hash, entry.path);
   }
 
   for (const attestation of registry.attestations) {
@@ -389,21 +365,21 @@ function buildIndex(registry) {
         file: attestation.path,
         message:
           `The attestation signs the descriptor hash ${attestation.hash}, but no revision in the registry has ` +
-          'this hash. If the descriptor changed after the review, add the history file of the reviewed ' +
-          'revision with tools/scripts/save-history.js.',
+          'this hash. If the descriptor changed after the review, restore the reviewed revision with ' +
+          '`node tools/scripts/update-revisions.js --restore <commit> <descriptor>`.',
       });
       continue;
     }
-    if (known.revision.attestations[attestation.signer]) {
+    if (known.entry.attestations[attestation.signer]) {
       errors.push({
         file: attestation.path,
         message:
           `The attester ${attestation.signer} already has the attestation ` +
-          `${known.revision.attestations[attestation.signer].path} for this descriptor hash.`,
+          `${known.entry.attestations[attestation.signer].path} for this descriptor hash.`,
       });
       continue;
     }
-    known.revision.attestations[attestation.signer] = { uid: attestation.uid, path: attestation.path };
+    known.entry.attestations[attestation.signer] = { uid: attestation.uid, path: attestation.path };
     attestation.descriptorId = known.id;
 
     // The name is for people. The hash in the signed data makes the bond, so
@@ -412,7 +388,7 @@ function buildIndex(registry) {
     if (attestation.entity !== known.id.split('/')[0] || attestation.name !== expectedName) {
       errors.push({
         file: attestation.path,
-        message: `The attestation is for registry/${known.id}.json, so it must be in the sigs/ folder of that descriptor and its name must start with "${expectedName}.".`,
+        message: `The attestation is for the descriptor ${known.id}, so it must be in the sigs/ folder of that descriptor and its name must start with "${expectedName}.".`,
       });
     }
     if (attestation.hashStart && !attestation.hash.startsWith(attestation.hashStart)) {
@@ -449,19 +425,19 @@ module.exports = {
   EAS_CONTRACT,
   EAS_DOMAIN_NAME,
   EAS_SCHEMA_UID,
-  HASH_START_LENGTH,
   INDEX_FILE,
   INDEX_FILES,
+  allRevisions,
   attestationFileName,
   buildIndex,
   canonicalize,
   contextKeys,
   descriptorHash,
-  descriptorId,
-  findDescriptors,
-  historyPath,
+  exactSchemaFile,
   keccak256Hex,
-  lastHistoryNumber,
   loadRegistry,
+  parseIncludedPath,
+  revisionPath,
   schemaMajor,
+  targetOf,
 };

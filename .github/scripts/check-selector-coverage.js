@@ -25,30 +25,21 @@ const path = require('path');
 const { parseArgs } = require('util');
 const { parseAbiItem, parseTransaction, slice, toFunctionSelector } = require('viem');
 const { resolveDescriptor } = require('./resolve-erc7730-includes');
+const { newestRevisions, parseDescriptorPath, plainPath, testFileOf } = require('./descriptor-files');
 
 const repoRoot = process.cwd();
-const EXCLUDED_DIRS = new Set(['tests', 'testsv2', 'sigs']);
 
 /** Repo-relative path with forward slashes. */
 function rel(absPath) {
   return path.relative(repoRoot, absPath).split(path.sep).join('/');
 }
 
-function collectDescriptors(target, out) {
-  const stat = fs.statSync(target);
-  if (stat.isFile()) {
-    out.push(target);
-    return out;
-  }
-  for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
-    const full = path.join(target, entry.name);
-    if (entry.isDirectory()) {
-      if (!EXCLUDED_DIRS.has(entry.name)) collectDescriptors(full, out);
-    } else if (/^calldata-.*\.json$/.test(entry.name) && !entry.name.endsWith('.tests.json')) {
-      out.push(full);
-    }
-  }
-  return out;
+/** A file, or the newest revisions below a directory. */
+function collectDescriptors(target) {
+  if (fs.statSync(target).isFile()) return [target];
+  return [...newestRevisions(repoRoot).values()]
+    .map((revision) => path.join(repoRoot, revision.path))
+    .filter((file) => file.startsWith(target + path.sep));
 }
 
 // --- Selectors ---------------------------------------------------------------
@@ -104,7 +95,9 @@ function checkDescriptor(descriptorAbs) {
   }
   if (selectors.size === 0 && errors.length === 0) return null;
 
-  const testFile = `${path.posix.dirname(descriptor)}/testsv2/${path.posix.basename(descriptor, '.json')}.tests.json`;
+  const { id } = parseDescriptorPath(descriptor) ?? {};
+  if (!id) return [`${descriptor} is not the path of a descriptor.`];
+  const testFile = testFileOf(id);
   let fixture;
   try {
     fixture = JSON.parse(fs.readFileSync(path.join(repoRoot, testFile), 'utf8'));
@@ -116,12 +109,14 @@ function checkDescriptor(descriptorAbs) {
   // The file name pairs the fixture with the descriptor, and the "descriptor"
   // field must agree. A fixture copied from another descriptor without
   // updating the field would otherwise count the shared functions as covered.
+  // The field has no number and no hash, so it stays when the descriptor
+  // changes.
   const named = typeof fixture.descriptor === 'string'
     ? path.resolve(repoRoot, path.dirname(testFile), fixture.descriptor)
     : null;
-  if (named !== descriptorAbs) {
+  if (named !== path.join(repoRoot, plainPath(id))) {
     errors.push(
-      `${testFile} names ${JSON.stringify(fixture.descriptor ?? null)} as its descriptor, but its file name pairs it with ${descriptor}`,
+      `${testFile} names ${JSON.stringify(fixture.descriptor ?? null)} as its descriptor, but it must be ${JSON.stringify(path.posix.relative(path.posix.dirname(testFile), plainPath(id)))}`,
     );
     return errors;
   }
@@ -169,7 +164,7 @@ function main() {
     process.exit(2);
   }
 
-  const descriptors = [...new Set(targets.flatMap((t) => collectDescriptors(path.resolve(t), [])))].sort();
+  const descriptors = [...new Set(targets.flatMap((t) => collectDescriptors(path.resolve(t))))].sort();
   let checked = 0;
   let failed = 0;
   const report = {};

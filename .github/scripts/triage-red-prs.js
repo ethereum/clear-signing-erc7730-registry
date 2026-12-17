@@ -16,8 +16,8 @@
  *   and the author did nothing for more than N weeks: close it with a comment;
  * - the check "Attested descriptors are unchanged" is red: most often the
  *   pull request changes a descriptor that an auditor attested, and the fix
- *   is to save the old revision under history/. Comment once to ask the
- *   author for that. The
+ *   is to keep the attested file and to put the change in a new file.
+ *   Comment once to ask the author for that. The
  *   check counts for the close rule only N weeks after that comment;
  * - a reviewer requested changes and the author did nothing for more than
  *   N weeks: close it with a comment.
@@ -335,7 +335,7 @@ function attestedComment(pr) {
     `<!-- ${ATTESTED_MARKER} -->`,
     `@${pr.author.login} the check "${ATTESTED_CHECK}" is red. Most often this means that the pull request changes a descriptor that an auditor attested.`,
     '',
-    'The attested revision must stay available to wallets. Run `node tools/scripts/save-history.js` and commit the new file under `history/`. Do not delete the attestation. The annotations of the check name the files and the exact problem.',
+    'The attested revision must stay available to wallets. Run `node tools/scripts/update-revisions.js`, which restores the attested file and puts the change in a new file, and commit the result. Do not delete the attestation. The annotations of the check name the files and the exact problem.',
     '',
     `*Posted by [triage-red-prs.js](${SCRIPT_URL}).*`,
   ].join('\n');

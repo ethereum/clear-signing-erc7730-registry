@@ -4,12 +4,11 @@ name: 🔄 sync index files
 on:
   push:
     branches: [master]
-    # The descriptors, the old revisions and the attestations feed the index.
+    # The descriptor files and the attestations feed the index.
     # The index files themselves live at the repo root, so the index-only
     # commit of this workflow never re-triggers it.
     paths:
       - "registry/**"
-      - "history/**"
       - "ercs/**"
   workflow_dispatch:
 
@@ -69,12 +68,17 @@ jobs:
         timeout-minutes: 10
         run: npm ci
 
+      # A problem in the v2 index fails this step, but the generator still
+      # writes the two older index files. So the steps below also run after a
+      # failure, and the job stays red.
       - name: Generate index files
+        id: generate
         timeout-minutes: 10
         run: npm run generate-index
 
       - name: Check changes
         id: changes
+        if: ${{ !cancelled() && steps.generate.outcome != 'skipped' }}
         timeout-minutes: 10
         shell: bash
         run: |
@@ -101,20 +105,23 @@ jobs:
           # If master moves before the push, build the index again on the new
           # master. No other run does it when the new commit is not a
           # registry change.
+          FAILED=0
           for attempt in 1 2 3; do
             # Only the index files go into the commit.
             git add index.calldata.json index.eip712.json index.v2.json
             if git diff --cached --quiet; then
               echo "The index files are up to date."
-              exit 0
+              exit "$FAILED"
             fi
             git commit -m "chore: update index files - ${CURRENT_DATE}"
-            if git push origin "HEAD:${BRANCH}"; then exit 0; fi
+            if git push origin "HEAD:${BRANCH}"; then exit "$FAILED"; fi
             echo "The push failed (attempt ${attempt}). Building the index again on the newest master."
             git fetch --no-tags --depth=1 origin "${BRANCH}"
             git reset --hard FETCH_HEAD
             npm ci
-            npm run generate-index
+            # The older index files are written also when the v2 index fails.
+            FAILED=0
+            npm run generate-index || FAILED=1
           done
           echo "::error::The index files could not be pushed to ${BRANCH}."
           exit 1
