@@ -38,6 +38,9 @@ jobs:
         id: changed-json-files
         uses: tj-actions/changed-files@22103cc46bda19c2b464ffe86db46df6922fd323 # v47.0.5
         with:
+          # The names are long, and Linux limits the length of an environment
+          # variable. So the step below reads the list from a file.
+          write_output_files: true
           files: |
             registry/**/*.json
             ercs/**/*.json
@@ -58,14 +61,12 @@ jobs:
       - name: Validate changed files against JSON schemas
         timeout-minutes: 60
         if: steps.changed-json-files.outputs.any_changed == 'true'
-        env:
-          CHANGED_FILES: ${{ steps.changed-json-files.outputs.all_changed_files }}
         # The script groups the files by the schema each one names and runs
         # check-jsonschema once per schema. A "$schema" key that is a URL or
         # that points outside specs/ fails the check instead of silently
         # falling back to the default schema. The script skips an old revision
         # unless it is the newest one of its schema MAJOR.
-        run: .github/scripts/validate-json-schemas.sh $CHANGED_FILES
+        run: .github/scripts/validate-json-schemas.sh $(cat .github/outputs/all_changed_files.txt)
 
   validate_schema_change:
     name: Every file matches a changed schema
