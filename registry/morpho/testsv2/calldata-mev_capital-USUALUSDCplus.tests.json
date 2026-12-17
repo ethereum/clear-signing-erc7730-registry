@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-mev_capital-USUALUSDCplus.json",
+  "dataProvider": {
+    "tokens": {
+      "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": { "decimals": 6, "name": "USD Coin", "symbol": "USDC" },
+      "0xd63070114470f685b75B74D60EEc7c1113d33a3D": { "symbol": "USUALUSDC+", "decimals": 18, "name": " Usual Boosted USDC" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Deposit - chain 1",
+      "rawTx": "0x02f86f01820282840ca6d7078425f48515830aae6094d63070114470f685b75b74d60eec7c1113d33a3d80b8446e553f650000000000000000000000000000000000000000000000000000000000124b980000000000000000000000007bb36bbca7a1c9ea886fa86a0cd446844c417a4ac0",
+      "txHash": "0x322508374901dcc6f04b821ba2ce0002349f11eb851ad210bb5a6574eae27e81",
+      "expected": {
+        "intent": "Deposit",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Deposit asset", "value": "1.199 USDC" },
+          { "label": "Share ticker", "value": "USUALUSDC+" },
+          { "label": "Send shares to", "value": "0x7Bb36bbCa7a1C9Ea886fa86a0cD446844c417A4A" }
+        ]
+      }
+    },
+    {
+      "description": "Mint - chain 1",
+      "rawTx": "0xf86b820316840c0514c68316e36094d63070114470f685b75b74d60eec7c1113d33a3d80b84494bf804d000000000000000000000000000000000000000000000000000000e8990a4600000000000000000000000000000000000000000000000000000000000000dead018080",
+      "txHash": "0xa911e9410b6a291422836baec7ef78d6994fa3f142e21e298f14ffc053099a01",
+      "expected": {
+        "intent": "Mint",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDC" },
+          { "label": "Minted shares", "value": "0.000000999 USUALUSDC+" },
+          { "label": "Mint shares to", "value": "0x000000000000000000000000000000000000dEaD" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw - chain 1",
+      "rawTx": "0x02f88f01820283840ca6d7078425f48515830dbba094d63070114470f685b75b74d60eec7c1113d33a3d80b864b460af94000000000000000000000000000000000000000000000000000000000010c8e0000000000000000000000000b614765e70ea8524accb4735a7299ecfe25abcfe0000000000000000000000007bb36bbca7a1c9ea886fa86a0cd446844c417a4ac0",
+      "txHash": "0xa5287508d5682d33b02ee16cab2fdd0dea1501093673f91aa40b6b1f71a7d19f",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "1.1 USDC" },
+          { "label": "To", "value": "0xB614765E70ea8524aCCb4735A7299ECFE25ABcfe" },
+          { "label": "Owner", "value": "0x7Bb36bbCa7a1C9Ea886fa86a0cD446844c417A4A" }
+        ]
+      }
+    },
+    {
+      "description": "Redeem - chain 1",
+      "rawTx": "0x02f88d012f8405f5e1008409a973208323854b94d63070114470f685b75b74d60eec7c1113d33a3d80b864ba08765200000000000000000000000000000000000000000000027a3d260076023720b30000000000000000000000001665d08e19f4f03b085058b056f9ae3f4ff03c8a0000000000000000000000001665d08e19f4f03b085058b056f9ae3f4ff03c8ac0",
+      "txHash": "0x54509ba249472c8891aabb8a513d309541f86e6d96fb4e2ee88c81d6f910e849",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Shares to redeem", "value": "11699.641952524127641779 USUALUSDC+" },
+          { "label": "To", "value": "0x1665d08E19f4F03B085058b056f9Ae3f4ff03c8A" },
+          { "label": "Owner", "value": "0x1665d08E19f4F03B085058b056f9Ae3f4ff03c8A" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094d63070114470f685b75b74d60eec7c1113d33a3d80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Amount", "value": "12.5 USUALUSDC+" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094d63070114470f685b75b74d60eec7c1113d33a3d80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 USUALUSDC+" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f424094d63070114470f685b75b74d60eec7c1113d33a3d80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "MEV Capital",
+        "fields": [
+          { "label": "Amount", "value": "12.5 USUALUSDC+" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    }
+  ]
+}
