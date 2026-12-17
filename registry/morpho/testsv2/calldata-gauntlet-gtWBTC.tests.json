@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-gauntlet-gtWBTC.json",
+  "dataProvider": {
+    "tokens": {
+      "0x0913da6da4b42f538b445599b46bb4622342cf52": { "symbol": "vbWBTC", "decimals": 8, "name": "Vault Bridge WBTC" },
+      "0xf243523996adbb273f0b237b53f30017c4364bbc": { "decimals": 18, "name": "Gauntlet WBTC", "symbol": "gtWBTC" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Deposit (synthetic) on chain 747474 #1",
+      "rawTx": "0x02f871830b67d280843b9aca008504a817c8008307a12094f243523996adbb273f0b237b53f30017c4364bbc80b8446e553f6500000000000000000000000000000000000000000000000000000022ecb25c000000000000000000000000001234567890abcdef1234567890abcdef12345678c0",
+      "expected": {
+        "intent": "Deposit",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Deposit asset", "value": "1500 vbWBTC" },
+          { "label": "Share ticker", "value": "gtWBTC" },
+          { "label": "Send shares to", "value": "0x1234567890AbcdEF1234567890aBcdef12345678" }
+        ]
+      }
+    },
+    {
+      "description": "Mint (synthetic) on chain 747474 #2",
+      "rawTx": "0x02f871830b67d280843b9aca008504a817c8008307a12094f243523996adbb273f0b237b53f30017c4364bbc80b84494bf804d00000000000000000000000000000000000000000000005150ae84a8cdf000000000000000000000000000001234567890abcdef1234567890abcdef12345678c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Deposit asset", "value": "vbWBTC" },
+          { "label": "Minted shares", "value": "1500 gtWBTC" },
+          { "label": "Mint shares to", "value": "0x1234567890AbcdEF1234567890aBcdef12345678" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw (synthetic) on chain 747474 #3",
+      "rawTx": "0x02f891830b67d280843b9aca008504a817c8008307a12094f243523996adbb273f0b237b53f30017c4364bbc80b864b460af9400000000000000000000000000000000000000000000000000000022ecb25c000000000000000000000000001234567890abcdef1234567890abcdef123456780000000000000000000000001234567890abcdef1234567890abcdef12345678c0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "1500 vbWBTC" },
+          { "label": "To", "value": "0x1234567890AbcdEF1234567890aBcdef12345678" },
+          { "label": "Owner", "value": "0x1234567890AbcdEF1234567890aBcdef12345678" }
+        ]
+      }
+    },
+    {
+      "description": "Redeem (synthetic) on chain 747474 #4",
+      "rawTx": "0x02f891830b67d280843b9aca008504a817c8008307a12094f243523996adbb273f0b237b53f30017c4364bbc80b864ba08765200000000000000000000000000000000000000000000005150ae84a8cdf000000000000000000000000000001234567890abcdef1234567890abcdef123456780000000000000000000000001234567890abcdef1234567890abcdef12345678c0",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Shares to redeem", "value": "1500 gtWBTC" },
+          { "label": "To", "value": "0x1234567890AbcdEF1234567890aBcdef12345678" },
+          { "label": "Owner", "value": "0x1234567890AbcdEF1234567890aBcdef12345678" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 747474",
+      "rawTx": "0x02f868830b67d2018080830f424094f243523996adbb273f0b237b53f30017c4364bbc80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Amount", "value": "12.5 gtWBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 747474",
+      "rawTx": "0x02f868830b67d2018080830f424094f243523996adbb273f0b237b53f30017c4364bbc80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 gtWBTC" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 747474",
+      "rawTx": "0x02f888830b67d2018080830f424094f243523996adbb273f0b237b53f30017c4364bbc80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Amount", "value": "12.5 gtWBTC" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    }
+  ]
+}
