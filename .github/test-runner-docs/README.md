@@ -107,4 +107,6 @@ The optional keys are read by the test report bundle, see [`bundle.md`](./bundle
 
 Wrap the runner in a composite action under `.github/actions/run-<name>-tests/` that takes the test matrix of the `detect-testsv2` job, runs the runner once per entry and writes one `<entity>__<descriptor>.json` per entry into an output directory. Add a sibling job in [`descriptor-tests.yml`](../workflows/descriptor-tests.yml) that calls the action and then [`upload-test-results`](../actions/upload-test-results/action.yml), which validates the files, publishes them as one artifact and fails the job on a case that did not pass. One job per implementation, not one per descriptor, keeps the checks of a pull request short.
 
+Give the action the folder that [`descriptor-files.js --test-tree`](../scripts/descriptor-files.js) writes, not the checkout. It has only the newest revision of each descriptor, at the path that the `descriptor` key of the test file names.
+
 See [`run-sourcify-tests`](../actions/run-sourcify-tests/action.yml) for a complete reference implementation.

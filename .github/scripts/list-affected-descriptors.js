@@ -3,8 +3,9 @@
  * Lists ERC-7730 descriptors affected by a set of changed files, following
  * "includes" references transitively.
  *
- * A descriptor (registry/<entity>/{calldata,eip712}-*.json) is affected when:
- * - the descriptor file itself changed, or
+ * Only the newest revision of a descriptor counts. descriptor-files.js has
+ * the rules for the file names. A descriptor is affected when:
+ * - its newest revision is a new or a changed file, or
  * - its testsv2 file (registry/<entity>/testsv2/<name>.tests.json) changed, or
  * - any file in its transitive "includes" chain changed — e.g. a shared
  *   ercs/*.json file, or an entity-local common file (which may itself
@@ -19,7 +20,8 @@
  * With the optional BASE_ROOT environment variable (a directory that holds
  * the registry/ and ercs/ trees of the base), a changed file with the same
  * JSON as its base version is not a change. "erc7730 format" changes only
- * the layout of the files.
+ * the layout of the files, and a late attestation can change only the number
+ * in the name of the newest revision.
  *
  * The optional ADDED_FILES, MODIFIED_FILES, RENAMED_FILES and DELETED_FILES
  * environment variables carry the same paths split by what the pull request
@@ -29,7 +31,7 @@
  * Prints a JSON object to stdout:
  *   {
  *     "affected_descriptors": [...],  // repo-relative descriptor paths, sorted
- *     "matrix": [{"descriptor", "test_file", "entity", "descriptor_name"}, ...],
+ *     "matrix": [{"descriptor", "base_descriptor", "test_file", "entity", "descriptor_name"}, ...],
  *     "missing_tests": [...],         // affected descriptors with no test file
  *     "changes": {...},               // per affected descriptor, see below
  *     "has_affected": true|false,     // at least one affected descriptor
@@ -38,6 +40,8 @@
  *
  * "matrix" only contains affected descriptors that have an existing testsv2
  * file, in the shape consumed by the Descriptor Tests workflow.
+ * "descriptor_name" has no number and no hash. "base_descriptor" is the path
+ * of the newest revision below BASE_ROOT, or null.
  *
  * "changes" says, for each affected descriptor, what the pull request did to
  * it: {"descriptor": added|modified|deleted|unchanged, "tests": the same for
@@ -51,36 +55,9 @@
 const fs = require('fs');
 const path = require('path');
 
+const { newestRevisions, parseDescriptorPath, testFileOf } = require('./descriptor-files');
+
 const repoRoot = process.cwd();
-
-const EXCLUDED_DIRS = new Set(['tests', 'testsv2', 'sigs']);
-
-function isDescriptorBasename(name) {
-  return /^(calldata|eip712)-.*\.json$/.test(name) && !name.endsWith('.tests.json');
-}
-
-/**
- * Recursively collect descriptor files under a directory, skipping the test
- * fixtures and the auditor attestations.
- */
-function collectDescriptors(dir, out) {
-  let entries;
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (EXCLUDED_DIRS.has(entry.name)) continue;
-      collectDescriptors(full, out);
-    } else if (entry.isFile() && isDescriptorBasename(entry.name)) {
-      out.push(full);
-    }
-  }
-  return out;
-}
 
 /** Repo-relative path with forward slashes. */
 function rel(absPath) {
@@ -171,10 +148,29 @@ function main() {
     : modifiedFiles.has(file) ? 'modified'
     : 'unchanged';
 
-  const descriptors = collectDescriptors(path.join(repoRoot, 'registry'), [])
-    .map(rel)
-    .sort();
-  const descriptorSet = new Set(descriptors);
+  const newest = newestRevisions(repoRoot);
+  const baseNewest = process.env.BASE_ROOT ? newestRevisions(process.env.BASE_ROOT) : new Map();
+  const descriptors = [...newest.values()].map((revision) => revision.path).sort();
+
+  /** True when the newest revision has the JSON of the newest one in the base. */
+  const sameAsBase = (id) => {
+    const before = baseNewest.get(id);
+    if (!before) return false;
+    try {
+      const text = (root, file) => normalizeJson(fs.readFileSync(path.join(root, file), 'utf8'));
+      return text(repoRoot, newest.get(id).path) === text(process.env.BASE_ROOT, before.path);
+    } catch {
+      return false;
+    }
+  };
+
+  // The file of the newest revision is new after each change, so the base
+  // says if the descriptor is new.
+  const descriptorKind = (id) => {
+    const change = kind(newest.get(id).path);
+    if (baseNewest.has(id)) return change === 'unchanged' && sameAsBase(id) ? 'unchanged' : 'modified';
+    return change;
+  };
 
   const affected = new Set();
   const changedShared = [];
@@ -184,13 +180,18 @@ function main() {
     if (/(^|\/)tests\//.test(file)) continue; // legacy tests/ fixtures — not covered here
     const testMatch = file.match(/^(.*)\/testsv2\/([^/]+)\.tests\.json$/);
     if (testMatch) {
-      const descriptor = `${testMatch[1]}/${testMatch[2]}.json`;
-      if (descriptorSet.has(descriptor)) affected.add(descriptor);
+      const descriptor = newest.get(`${testMatch[1].replace(/^registry\//, '')}/${testMatch[2]}`);
+      if (descriptor) affected.add(descriptor.path);
       continue;
     }
     if (file.endsWith('.tests.json')) continue;
-    if (descriptorSet.has(file)) {
-      affected.add(file);
+    const revision = parseDescriptorPath(file);
+    if (revision) {
+      // A change of an old revision affects nothing. If a file was deleted,
+      // a different file can be the newest revision now.
+      const current = newest.get(revision.id);
+      const gone = !fs.existsSync(path.join(repoRoot, file));
+      if (current && (current.path === file || gone) && !sameAsBase(revision.id)) affected.add(current.path);
     } else {
       // Not a descriptor: potentially a shared file included by descriptors.
       changedShared.push(file);
@@ -210,10 +211,10 @@ function main() {
   const missingTests = [];
   const changes = {};
   for (const descriptor of affectedSorted) {
-    const descriptorName = path.posix.basename(descriptor, '.json');
-    const testFile = `${path.posix.dirname(descriptor)}/testsv2/${descriptorName}.tests.json`;
+    const { id, entity, name } = parseDescriptorPath(descriptor);
+    const testFile = testFileOf(id);
     changes[descriptor] = {
-      descriptor: kind(descriptor),
+      descriptor: descriptorKind(id),
       tests: kind(testFile),
       includes: [...includeClosure(path.join(repoRoot, descriptor))]
         .filter((f) => changed.has(f))
@@ -225,9 +226,10 @@ function main() {
     }
     matrix.push({
       descriptor,
+      base_descriptor: baseNewest.get(id)?.path ?? null,
       test_file: testFile,
-      entity: descriptor.split('/')[1],
-      descriptor_name: descriptorName,
+      entity,
+      descriptor_name: name,
     });
   }
 

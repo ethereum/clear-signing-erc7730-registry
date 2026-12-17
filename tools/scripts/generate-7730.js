@@ -41,7 +41,7 @@
  *   --api-key <key>         API key (overrides env var for the selected backend)
  *   --api-url <url>         Custom API base URL (openai/anthropic only)
  *   --rpc-url <url>         JSON-RPC endpoint for proxy detection (overrides RPC_URL env)
- *   --schema-path <path>    Relative schema path in output (default: ../../specs/erc7730-v2.schema.json)
+ *   --schema-path <path>    Relative schema path in output (default: ../../specs/erc7730-v2.0.0.schema.json)
  *   --help, -h              Show this help message
  *
  * Environment Variables:
@@ -105,7 +105,7 @@ const CONFIG = {
   apiKey: getArgValue("--api-key", null),
   apiUrl: getArgValue("--api-url", null),
   rpcUrl: getArgValue("--rpc-url", process.env.RPC_URL || null),
-  schemaPath: getArgValue("--schema-path", "../../specs/erc7730-v2.schema.json"),
+  schemaPath: getArgValue("--schema-path", "../../specs/erc7730-v2.0.0.schema.json"),
   cursorTimeout: getArgValue("--cursor-timeout", 180) * 1000,
 };
 
@@ -142,7 +142,7 @@ const ACCEPTED_OPTIONS = [
   "  --api-key <key>         API key (overrides env var for the selected backend)",
   "  --api-url <url>         Custom API base URL (openai/anthropic backends only)",
   "  --rpc-url <url>         JSON-RPC endpoint for proxy detection (overrides RPC_URL env)",
-  "  --schema-path <path>    Relative schema path (default: ../../specs/erc7730-v2.schema.json)",
+  "  --schema-path <path>    Relative schema path (default: ../../specs/erc7730-v2.0.0.schema.json)",
   "  --help, -h              Show this help message",
 ];
 
@@ -789,7 +789,7 @@ function loadSpec() {
 }
 
 function loadSchema() {
-  const schemaPath = path.join(ROOT_DIR, "specs", "erc7730-v2.schema.json");
+  const schemaPath = path.join(ROOT_DIR, "specs", "erc7730-v2.0.0.schema.json");
   try {
     return fs.readFileSync(schemaPath, "utf-8");
   } catch {

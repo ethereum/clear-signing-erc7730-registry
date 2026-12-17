@@ -50,15 +50,21 @@ const { isDeepStrictEqual } = require('util');
 const { resolveDescriptor } = require('./resolve-erc7730-includes');
 const { selectorOf, reason } = require('./check-selector-coverage');
 const { includeClosure, normalizeJson } = require('./list-affected-descriptors');
+const { newestIncluded, newestRevisions, parseDescriptorPath, parseIncludedPath } = require('./descriptor-files');
 
 const repoRoot = process.cwd();
 const SOURCIFY_URL = (process.env.SOURCIFY_URL || 'https://sourcify.dev/server').replace(/\/$/, '');
 const SOURCIFY_TOKEN = process.env.SOURCIFY_TOKEN || '';
-const EXCLUDED_DIRS = new Set(['tests', 'testsv2', 'sigs']);
 
 const HELP = 'See "Pull Request content requirements" in README.md.';
 const rel = (abs) => path.relative(repoRoot, abs).split(path.sep).join('/');
-const ercs = (name) => path.join(repoRoot, 'ercs', name);
+/** Path of the newest version of an ercs/ file, which the tables below name without its number. */
+const ercs = (name) => {
+  const key = path.posix.join('ercs', name).replace(/\.json$/, '');
+  return path.join(repoRoot, newestIncluded(repoRoot, key) ?? `${key}.json`);
+};
+/** The name of an included file without its number, the same for each version. */
+const unversioned = (file) => parseIncludedPath(file)?.key ?? file;
 
 // --- Standards ---------------------------------------------------------------
 
@@ -122,7 +128,7 @@ const PERMITS = [
   },
   {
     id: 'DAI permit',
-    file: path.join('..', 'registry', 'permit', 'common-dai-permit.json'),
+    file: '../registry/permit/common-dai-permit.json',
     functions: ['permit(address,address,uint256,uint256,bool,uint8,bytes32,bytes32)', 'nonces(address)', 'DOMAIN_SEPARATOR()'],
   },
 ];
@@ -253,7 +259,7 @@ function canonicalType(input) {
 /** "chainId:address" -> Set of EIP-712 encodeType keys, over the whole registry. */
 function permitIndex() {
   const index = new Map();
-  for (const file of collect(path.join(repoRoot, 'registry'), [], /^eip712-.*\.json$/)) {
+  for (const file of newestFiles('eip712-')) {
     let doc;
     try {
       doc = resolveDescriptor(file);
@@ -273,7 +279,7 @@ function permitIndex() {
 /** "chainId:address" -> the calldata descriptors that list the deployment. */
 function calldataIndex() {
   const index = new Map();
-  for (const file of collect(path.join(repoRoot, 'registry'), [])) {
+  for (const file of newestFiles('calldata-')) {
     let doc;
     try {
       doc = resolveDescriptor(file);
@@ -291,21 +297,17 @@ function calldataIndex() {
 
 // --- Check -------------------------------------------------------------------
 
-function collect(target, out, pattern = /^calldata-.*\.json$/) {
-  const stat = fs.statSync(target);
-  if (stat.isFile()) {
-    out.push(target);
-    return out;
-  }
-  for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
-    const full = path.join(target, entry.name);
-    if (entry.isDirectory()) {
-      if (!EXCLUDED_DIRS.has(entry.name)) collect(full, out, pattern);
-    } else if (pattern.test(entry.name) && !entry.name.endsWith('.tests.json')) {
-      out.push(full);
-    }
-  }
-  return out;
+/** Absolute paths of the newest revisions whose name starts with `prefix`. */
+function newestFiles(prefix) {
+  return [...newestRevisions(repoRoot).values()]
+    .filter((revision) => revision.name.startsWith(prefix))
+    .map((revision) => path.join(repoRoot, revision.path));
+}
+
+/** A file, or the newest revisions below a directory. */
+function collect(target) {
+  if (fs.statSync(target).isFile()) return [target];
+  return newestFiles('').filter((file) => file.startsWith(target + path.sep));
 }
 
 /** The ercs/ file to include for a vault, from the vault standards that were found. */
@@ -323,14 +325,15 @@ const CHAIN_ID = (v) => Number.isSafeInteger(v) && v > 0;
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
 /**
- * True when BASE_ROOT holds the same JSON for the file: "erc7730 format"
+ * True when BASE_ROOT holds the same JSON for the descriptor: "erc7730 format"
  * changes only the layout, and that is not a change for Rule 2.
  */
 function sameAsBase(file) {
   if (!process.env.BASE_ROOT) return false;
   try {
-    const read = (root) => normalizeJson(fs.readFileSync(path.join(root, file), 'utf8'));
-    return read(repoRoot) === read(process.env.BASE_ROOT);
+    const before = newestRevisions(process.env.BASE_ROOT).get(parseDescriptorPath(file).id).path;
+    const read = (root, name) => normalizeJson(fs.readFileSync(path.join(root, name), 'utf8'));
+    return read(repoRoot, file) === read(process.env.BASE_ROOT, before);
   } catch {
     return false;
   }
@@ -444,7 +447,7 @@ async function checkDescriptor(abs, ctx) {
 
   const formats = formatsOf(merged);
   const selectors = selectorMap(formats);
-  const closure = includeClosure(abs);
+  const closure = new Set([...includeClosure(abs)].map(unversioned));
 
   // Rule 2: only standard token functions. Vaults have other functions.
   const rule2 = !ctx.changed || (ctx.changed.has(descriptor) && !sameAsBase(descriptor));
@@ -478,7 +481,7 @@ async function checkDescriptor(abs, ctx) {
         );
       }
     }
-    const includesTemplate = [template.file, ...template.aliases].some((f) => closure.has(f));
+    const includesTemplate = [template.file, ...template.aliases].some((f) => closure.has(unversioned(f)));
     if (!includesTemplate && missing.length === 0) {
       warnings.push(
         `The descriptor writes the ${s.id} formats itself, but does not include ${template.file}. Include the file, unless the descriptor already includes another file or the formats change the display for a clear reason.`,
@@ -530,7 +533,7 @@ async function main() {
     changed: changedList.length > 0 ? new Set(changedList.map((f) => f.replace(/^\.\//, ''))) : null,
   };
 
-  const descriptors = [...new Set(targets.flatMap((t) => collect(path.resolve(t), [], /^(calldata|eip712)-.*\.json$/)))]
+  const descriptors = [...new Set(targets.flatMap((t) => collect(path.resolve(t))))]
     .filter((f) => /^(calldata|eip712)-/.test(path.basename(f)))
     .sort();
 

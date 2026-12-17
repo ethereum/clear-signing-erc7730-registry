@@ -8,7 +8,7 @@
 
 - Review descriptors regularly, e.g. by adding this repo to your [Watch list](https://github.com/watching) and setting up [Notifications](https://github.com/settings/notifications)
 - Publish a signed attestation (or open an issue) for each descriptor reviewed
-- Maintain your attestation as descriptors evolve — new version = new attestation required. [dropped-attestations.md](dropped-attestations.md) lists the descriptors whose attestation was removed because the descriptor changed
+- Maintain your attestation as descriptors evolve — new version = new attestation required. The file of the version that you attested stays in the registry, and your attestation stays valid for it
 
 ---
 
@@ -122,18 +122,31 @@ After a full review passes, create an **EAS offchain attestation** (ERC-8176 sch
 With `clearsig` installed:
 
 ```bash
-clearsig descriptor-hash registry/<project>/<descriptorname>.json
+clearsig descriptor-hash registry/<project>/<descriptorname>.<number>.<descriptorhash>.json
 # 0x...
 ```
+
+The name of the file has the same hash, and CI checks it. Calculate the hash yourself and compare the two.
 
 - Go to [Ethereum Attestation Service](https://easscan.org/schema/view/0xe023eef113c1670774801c34b377fdf612dd8a4d2fa92fe382e15bd91fafb5c2), select 'Attest with schema' and use 'Offchain'
 - Sign the attestation
 - Copy and save the raw attestation data on EAS as json file and submit it via PR to the registry at:
 
 ```
-registry/<project>/sigs/<descriptorname>.eip155-1-0xYourAddress.json
+registry/<project>/sigs/<descriptorname>.<hashstart>.eip155-1-0xYourAddress.json
 ```
-If a sig folder does not exist, create one.
+`<descriptorname>` has no number and no full hash. `<hashstart>` is `0x` and the first 8 hex characters of the descriptor hash, for example `0x269a902e`. If a sig folder does not exist, create one.
+
+CI verifies the signature, the UID and the file name, and it checks that the signed hash is the hash of a descriptor in the registry.
+
+If the descriptor changed after your review, the file that you reviewed can be gone from `registry/`. Then add it to the same PR:
+
+```bash
+npm ci
+node tools/scripts/update-revisions.js --restore <commit-you-reviewed> registry/<project>/<descriptorname>.json
+```
+
+The numbers in the file names follow the age of the versions. Your file gets the number below the newest version, and the newest version moves up by one. If your version is older than other old versions, add `--number <n>` with the number of the oldest file that is newer than your version. Commit all the files that the script changes.
 
 ---
 

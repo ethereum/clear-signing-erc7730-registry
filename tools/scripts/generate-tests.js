@@ -2023,7 +2023,8 @@ function extractFunctionName(signature) {
 function getTestFilePath(descriptorPath) {
   const dir = path.dirname(descriptorPath);
   const testsDir = path.join(dir, "tests");
-  const baseName = path.basename(descriptorPath, ".json");
+  // A test file has no number and no hash in its name.
+  const baseName = path.basename(descriptorPath, ".json").replace(/\.[1-9][0-9]*\.0x[0-9a-f]{64}$/, "");
   return path.join(testsDir, `${baseName}.tests.json`);
 }
 

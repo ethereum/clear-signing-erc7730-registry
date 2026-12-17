@@ -1,0 +1,53 @@
+{
+  "$schema": "../../specs/erc7730-v2.0.0.schema.json",
+  "context": {
+    "$id": "P2pSsvProxyFactory",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x5ed861aec31cCB496689FD2E0A1a3F8e8D7B8824" },
+        { "chainId": 560048, "address": "0x2444fae9394deBF503775940AF2a3e9364A31e34" },
+        { "chainId": 560048, "address": "0x91234ffd7D65Aa5E4fDA60a2e7B9513175df3272" }
+      ]
+    }
+  },
+  "metadata": { "owner": "P2P Staking", "info": { "url": "https://www.p2p.org/" }, "contractName": "P2pSsvProxyFactory" },
+  "display": {
+    "formats": {
+      "addEth(bytes32 _eth2WithdrawalCredentials, uint96 _ethAmountPerValidatorInWei, (uint96 basisPoints, address recipient) _clientConfig, (uint96 basisPoints, address recipient) _referrerConfig, bytes _extraData)": {
+        "intent": "Stake ETH with SSV",
+        "fields": [
+          {
+            "label": "Withdrawal address",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] },
+            "path": "#._eth2WithdrawalCredentials.[-20:]",
+            "visible": "always"
+          },
+          { "label": "Credential type", "format": "raw", "path": "#._eth2WithdrawalCredentials.[:1]", "visible": "always" },
+          { "label": "ETH per validator", "format": "amount", "path": "#._ethAmountPerValidatorInWei", "visible": "always" },
+          { "label": "Amount to deposit", "format": "amount", "path": "@.value", "visible": "always" },
+          {
+            "path": "#._clientConfig.basisPoints",
+            "label": "Client share (bps)",
+            "format": "unit",
+            "params": { "base": "bps", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "#._clientConfig.recipient",
+            "label": "Client recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] },
+            "visible": "always"
+          },
+          { "label": "Withdraw credentials", "path": "#._eth2WithdrawalCredentials", "visible": "never" },
+          { "label": "Client Config", "path": "#._clientConfig", "visible": "never" },
+          { "label": "Referrer Config", "path": "#._referrerConfig", "visible": "never" },
+          { "label": "Referrer Config Basis Points", "path": "#._referrerConfig.basisPoints", "visible": "never" },
+          { "label": "Referrer Config Recipient", "path": "#._referrerConfig.recipient", "visible": "never" },
+          { "label": "Extra Data", "path": "#._extraData", "visible": "never" }
+        ]
+      }
+    }
+  }
+}

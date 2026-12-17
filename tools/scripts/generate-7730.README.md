@@ -123,7 +123,7 @@ node tools/scripts/generate-7730.js \
 | `--api-key <key>` | env var | API key (overrides env var for the selected backend) |
 | `--api-url <url>` | backend-specific | Custom API base URL (openai/anthropic backends only) |
 | `--rpc-url <url>` | public RPC | JSON-RPC endpoint for proxy detection |
-| `--schema-path <path>` | `../../specs/erc7730-v2.schema.json` | Relative schema path in output |
+| `--schema-path <path>` | `../../specs/erc7730-v2.0.0.schema.json` | Relative schema path in output |
 
 ## Backends
 

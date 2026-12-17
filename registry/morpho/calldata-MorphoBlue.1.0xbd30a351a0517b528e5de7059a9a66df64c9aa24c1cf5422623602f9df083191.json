@@ -1,0 +1,288 @@
+{
+  "$schema": "../../specs/erc7730-v2.0.0.schema.json",
+  "context": {
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" },
+        { "chainId": 56, "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" },
+        { "chainId": 137, "address": "0x1bF0c2541F820E775182832f06c0B7Fc27A25f67" },
+        { "chainId": 8453, "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" },
+        { "chainId": 84532, "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" },
+        { "chainId": 11155111, "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Morpho DAO", "info": { "url": "https://docs.morpho.org/governance/organization/multisigs-and-addresses" } },
+  "display": {
+    "formats": {
+      "borrow((address loanToken, address collateralToken, address oracle, address irm, uint256 lltv) marketParams, uint256 assets, uint256 shares, address onBehalf, address receiver)": {
+        "intent": "Borrow from Morpho Market",
+        "interpolatedIntent": "Borrow {#.assets} ({#.shares} shares) for {#.onBehalf} to {#.receiver}",
+        "fields": [
+          {
+            "path": "#.marketParams",
+            "fields": [
+              { "label": "Loan Token", "format": "addressName", "params": { "types": ["token"] }, "path": "loanToken" },
+              { "label": "Collateral Token", "format": "addressName", "params": { "types": ["token"] }, "path": "collateralToken" },
+              {
+                "label": "Oracle",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "oracle"
+              },
+              {
+                "label": "Irm",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "irm"
+              },
+              { "label": "Liquidation LTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv" }
+            ]
+          },
+          {
+            "label": "Assets (0 if shares)",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "#.marketParams.loanToken" },
+            "path": "#.assets",
+            "visible": "always"
+          },
+          { "label": "Shares (0 if assets)", "format": "raw", "path": "#.shares", "visible": "always" },
+          {
+            "label": "On Behalf",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+            "path": "#.onBehalf",
+            "visible": "always"
+          },
+          {
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] },
+            "path": "#.receiver",
+            "visible": "always"
+          }
+        ]
+      },
+      "repay((address loanToken, address collateralToken, address oracle, address irm, uint256 lltv) marketParams, uint256 assets, uint256 shares, address onBehalf, bytes data)": {
+        "intent": "Repay on Morpho Market",
+        "interpolatedIntent": "Repay {#.assets} ({#.shares} shares) for {#.onBehalf}",
+        "fields": [
+          {
+            "path": "#.marketParams",
+            "fields": [
+              { "label": "Loan Token", "format": "addressName", "params": { "types": ["token"] }, "path": "loanToken" },
+              { "label": "Collateral Token", "format": "addressName", "params": { "types": ["token"] }, "path": "collateralToken" },
+              {
+                "label": "Oracle",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "oracle"
+              },
+              {
+                "label": "Irm",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "irm"
+              },
+              { "label": "Liquidation LTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv" }
+            ]
+          },
+          {
+            "label": "Assets (0 if shares)",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "#.marketParams.loanToken" },
+            "path": "#.assets",
+            "visible": "always"
+          },
+          { "label": "Shares (0 if assets)", "format": "raw", "path": "#.shares", "visible": "always" },
+          {
+            "label": "On Behalf",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+            "path": "#.onBehalf",
+            "visible": "always"
+          },
+          { "label": "Data", "format": "raw", "path": "#.data", "visible": "always" }
+        ]
+      },
+      "supply((address loanToken, address collateralToken, address oracle, address irm, uint256 lltv) marketParams, uint256 assets, uint256 shares, address onBehalf, bytes data)": {
+        "intent": "Supply on Morpho Market",
+        "interpolatedIntent": "Supply {#.assets} ({#.shares} shares) for {#.onBehalf}",
+        "fields": [
+          {
+            "path": "#.marketParams",
+            "fields": [
+              { "label": "Loan Token", "format": "addressName", "params": { "types": ["token"] }, "path": "loanToken" },
+              { "label": "Collateral Token", "format": "addressName", "params": { "types": ["token"] }, "path": "collateralToken" },
+              {
+                "label": "Oracle",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "oracle"
+              },
+              {
+                "label": "Irm",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "irm"
+              },
+              { "label": "Liquidation LTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv" }
+            ]
+          },
+          {
+            "label": "Assets (0 if shares)",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "#.marketParams.loanToken" },
+            "path": "#.assets",
+            "visible": "always"
+          },
+          { "label": "Shares (0 if assets)", "format": "raw", "path": "#.shares", "visible": "always" },
+          {
+            "label": "On Behalf",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+            "path": "#.onBehalf",
+            "visible": "always"
+          },
+          { "label": "Data", "format": "raw", "path": "#.data", "visible": "always" }
+        ]
+      },
+      "supplyCollateral((address loanToken, address collateralToken, address oracle, address irm, uint256 lltv) marketParams, uint256 assets, address onBehalf, bytes data)": {
+        "intent": "Supply Collateral on Morpho Market",
+        "interpolatedIntent": "Supply {#.assets} as collateral for {#.onBehalf}",
+        "fields": [
+          {
+            "path": "#.marketParams",
+            "fields": [
+              { "label": "Loan Token", "format": "addressName", "params": { "types": ["token"] }, "path": "loanToken" },
+              { "label": "Collateral Token", "format": "addressName", "params": { "types": ["token"] }, "path": "collateralToken" },
+              {
+                "label": "Oracle",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "oracle"
+              },
+              {
+                "label": "Irm",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "irm"
+              },
+              { "label": "Liquidation LTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv" }
+            ]
+          },
+          {
+            "label": "Assets",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "#.marketParams.collateralToken" },
+            "path": "#.assets",
+            "visible": "always"
+          },
+          {
+            "label": "On Behalf",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+            "path": "#.onBehalf",
+            "visible": "always"
+          },
+          { "label": "Data", "format": "raw", "path": "#.data", "visible": "always" }
+        ]
+      },
+      "withdraw((address loanToken, address collateralToken, address oracle, address irm, uint256 lltv) marketParams, uint256 assets, uint256 shares, address onBehalf, address receiver)": {
+        "intent": "Withdraw from Morpho Market",
+        "interpolatedIntent": "Withdraw {#.assets} ({#.shares} shares) for {#.onBehalf} to {#.receiver}",
+        "fields": [
+          {
+            "path": "#.marketParams",
+            "fields": [
+              { "label": "Loan Token", "format": "addressName", "params": { "types": ["token"] }, "path": "loanToken" },
+              { "label": "Collateral Token", "format": "addressName", "params": { "types": ["token"] }, "path": "collateralToken" },
+              {
+                "label": "Oracle",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "oracle"
+              },
+              {
+                "label": "Irm",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "irm"
+              },
+              { "label": "Liquidation LTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv" }
+            ]
+          },
+          {
+            "label": "Assets (0 if shares)",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "#.marketParams.loanToken" },
+            "path": "#.assets",
+            "visible": "always"
+          },
+          { "label": "Shares (0 if assets)", "format": "raw", "path": "#.shares", "visible": "always" },
+          {
+            "label": "On Behalf",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+            "path": "#.onBehalf",
+            "visible": "always"
+          },
+          {
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] },
+            "path": "#.receiver",
+            "visible": "always"
+          }
+        ]
+      },
+      "withdrawCollateral((address loanToken, address collateralToken, address oracle, address irm, uint256 lltv) marketParams, uint256 assets, address onBehalf, address receiver)": {
+        "intent": "Withdraw Collateral from Morpho Market",
+        "interpolatedIntent": "Withdraw {#.assets} of collateral for {#.onBehalf} to {#.receiver}",
+        "fields": [
+          {
+            "path": "#.marketParams",
+            "fields": [
+              { "label": "Loan Token", "format": "addressName", "params": { "types": ["token"] }, "path": "loanToken" },
+              { "label": "Collateral Token", "format": "addressName", "params": { "types": ["token"] }, "path": "collateralToken" },
+              {
+                "label": "Oracle",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "oracle"
+              },
+              {
+                "label": "Irm",
+                "format": "addressName",
+                "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+                "path": "irm"
+              },
+              { "label": "Liquidation LTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv" }
+            ]
+          },
+          {
+            "label": "Assets",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "#.marketParams.collateralToken" },
+            "path": "#.assets",
+            "visible": "always"
+          },
+          {
+            "label": "On Behalf",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
+            "path": "#.onBehalf",
+            "visible": "always"
+          },
+          {
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] },
+            "path": "#.receiver",
+            "visible": "always"
+          }
+        ]
+      }
+    }
+  }
+}

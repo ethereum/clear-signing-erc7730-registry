@@ -39,7 +39,7 @@ The list comes from [`check-recommended-fields.js`](../scripts/check-recommended
 | Key | Type | Notes |
 | --- | --- | --- |
 | `type` | string | `no-interpolated-intent` or `deprecated-key`. A reader ignores a type it does not know |
-| `file` | string | Repository path of the file to edit, e.g. `registry/safe/common-Safe.json` |
+| `file` | string | Repository path of the file to edit, e.g. `registry/safe/common-Safe.1.json` |
 | `pointer` | string | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) JSON Pointer into `file`: the format for `no-interpolated-intent`, the key for `deprecated-key`. In a segment, `~1` is `/` and `~0` is `~` |
 | `message` | string | One sentence that explains the suggestion |
 | `format` | string | `no-interpolated-intent` only: the format key |
@@ -49,8 +49,8 @@ The list comes from [`check-recommended-fields.js`](../scripts/check-recommended
 
 | Key | Type | Notes |
 | --- | --- | --- |
-| `path` | string | Repository path, e.g. `registry/flare/calldata-AssetManager-FXRP-Flare.json` |
-| `entity`, `name` | string | The two parts of the path |
+| `path` | string | Repository path of the newest revision, `registry/<entity>/<name>.<number>.<descriptor hash>.json`. It is different after each change of the descriptor |
+| `entity`, `name` | string | The entity folder and the descriptor name, without the number and the hash. They identify the descriptor in all runs |
 | `kind` | `calldata` or `eip712` | From the file name prefix |
 | `change.descriptor` | string | `added`, `modified`, `deleted`, `unchanged` or `unknown`. `modified` also when the pull request changed only a file of the descriptor's `includes` chain |
 | `change.viaInclude` | `true`, optional | Present when the pull request changed a file of the descriptor's `includes` chain while the descriptor file itself is unchanged. The detect job decides this from the changed files of the pull request, so the state of the base branch has no effect |

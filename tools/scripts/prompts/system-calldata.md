@@ -25,7 +25,7 @@ The output must conform to the ERC-7730 v2 schema. Here is the required top-leve
 
 ### `$schema`
 
-Set to the relative path provided in the context (typically `../../specs/erc7730-v2.schema.json`).
+Set to the relative path provided in the context (typically `../../specs/erc7730-v2.0.0.schema.json`).
 
 ### `context` section
 
@@ -201,7 +201,7 @@ Here is a high-quality example of a calldata ERC-7730 v2 descriptor:
 
 ```json
 {
-  "$schema": "../../specs/erc7730-v2.schema.json",
+  "$schema": "../../specs/erc7730-v2.0.0.schema.json",
   "context": {
     "$id": "WrappedTokenGatewayV3",
     "contract": {

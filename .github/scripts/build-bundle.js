@@ -34,6 +34,7 @@ const { parseTransaction } = require('viem');
 // The same selector logic as the coverage check, so the check and the
 // report cannot disagree on which format a test hits.
 const { selectorOf, testSelector, reason } = require('./check-selector-coverage');
+const { parseDescriptorPath } = require('./descriptor-files');
 
 const SCHEMA_VERSION = 1;
 const STATUSES = new Set(['pass', 'fail', 'error', 'skipped']);
@@ -307,15 +308,19 @@ function changeOf(change) {
 /** One path segment: no separator, and not only dots. */
 const SEGMENT = /^(?!\.+$)[A-Za-z0-9._-]+$/;
 
-/** Whether a matrix entry names a registry descriptor, registry/<entity>/<name>.json. */
+/**
+ * Whether a matrix entry names a registry descriptor:
+ * registry/<entity>/<name>.<number>.<hash>.json.
+ */
 function isMatrixEntry(entry) {
+  const parsed = isObject(entry) && typeof entry.descriptor === 'string' && parseDescriptorPath(entry.descriptor);
   return (
-    isObject(entry) &&
+    Boolean(parsed) &&
     typeof entry.entity === 'string' &&
     SEGMENT.test(entry.entity) &&
     typeof entry.descriptor_name === 'string' &&
     SEGMENT.test(entry.descriptor_name) &&
-    entry.descriptor === `registry/${entry.entity}/${entry.descriptor_name}.json`
+    parsed.id === `${entry.entity}/${entry.descriptor_name}`
   );
 }
 
