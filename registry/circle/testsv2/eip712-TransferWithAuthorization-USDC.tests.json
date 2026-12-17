@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-TransferWithAuthorization-USDC.json",
+  "dataProvider": {
+    "tokens": {
+      "0x754704bc059f8c67012fed69bc8a327a5aafb603": { "symbol": "USDC", "decimals": 6, "name": "USDC" },
+      "0x078d782b760474a361dda0af3839290b0ef57ad6": { "symbol": "USDC", "decimals": 6, "name": "USDC" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Monad - x402 payment authorizing a 0.01 USDC transfer for five minutes",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "TransferWithAuthorization": [
+            { "name": "from", "type": "address" },
+            { "name": "to", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "validAfter", "type": "uint256" },
+            { "name": "validBefore", "type": "uint256" },
+            { "name": "nonce", "type": "bytes32" }
+          ]
+        },
+        "primaryType": "TransferWithAuthorization",
+        "domain": { "name": "USDC", "version": "2", "chainId": 143, "verifyingContract": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603" },
+        "message": {
+          "from": "0xC026DdEAEc77F44f75Cd13DdE945f676cBA68acD",
+          "to": "0xCE1FDc9A741cc8B39E19F51eC9192d795a822B7f",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1796311500",
+          "nonce": "0x1123ec7b7bee3a686c53c8f8f87b0d15bd51a7de6fbb78a052cf2ef612404930"
+        }
+      },
+      "expected": {
+        "intent": "Authorize USDC transfer",
+        "owner": "Circle Internet Financial",
+        "fields": [
+          { "label": "From", "value": "0xC026DdEAEc77F44f75Cd13DdE945f676cBA68acD" },
+          { "label": "To", "value": "0xCE1FDc9A741cc8B39E19F51eC9192d795a822B7f" },
+          { "label": "Amount", "value": "0.01 USDC" },
+          { "label": "Valid after", "value": "1970-01-01 00:00:00Z" },
+          { "label": "Valid before", "value": "2026-12-03 15:25:00Z" }
+        ]
+      }
+    },
+    {
+      "description": "Unichain - authorize a 1.5 USDC transfer valid for ten minutes",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "TransferWithAuthorization": [
+            { "name": "from", "type": "address" },
+            { "name": "to", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "validAfter", "type": "uint256" },
+            { "name": "validBefore", "type": "uint256" },
+            { "name": "nonce", "type": "bytes32" }
+          ]
+        },
+        "primaryType": "TransferWithAuthorization",
+        "domain": { "name": "USDC", "version": "2", "chainId": 130, "verifyingContract": "0x078D782b760474a361dDA0AF3839290b0EF57AD6" },
+        "message": {
+          "from": "0x6d939bF5EB8A29B4dAcB9cac86E5C570c6e063bb",
+          "to": "0x98C6f7b87Ff661FeeC1F2a209451aC60C5a0EAC6",
+          "value": "1500000",
+          "validAfter": "1796299200",
+          "validBefore": "1796299800",
+          "nonce": "0x5404cb6d98e27db9c757be610aa621a51cdc23a0e62903a15243c8706990279d"
+        }
+      },
+      "expected": {
+        "intent": "Authorize USDC transfer",
+        "owner": "Circle Internet Financial",
+        "fields": [
+          { "label": "From", "value": "0x6d939bF5EB8A29B4dAcB9cac86E5C570c6e063bb" },
+          { "label": "To", "value": "0x98C6f7b87Ff661FeeC1F2a209451aC60C5a0EAC6" },
+          { "label": "Amount", "value": "1.5 USDC" },
+          { "label": "Valid after", "value": "2026-12-03 12:00:00Z" },
+          { "label": "Valid before", "value": "2026-12-03 12:10:00Z" }
+        ]
+      }
+    }
+  ]
+}
