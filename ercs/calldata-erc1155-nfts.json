@@ -4,9 +4,9 @@
   "metadata": { "enums": { "rights": { "true": "Grant all", "false": "Deny all" } } },
   "display": {
     "definitions": {
-      "from": { "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-      "to": { "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-      "operator": { "label": "Operator", "format": "addressName", "params": { "types": ["contract"], "sources": ["local", "ens"] } },
+      "from": { "label": "From", "format": "addressName", "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] } },
+      "to": { "label": "To", "format": "addressName", "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] } },
+      "operator": { "label": "Operator", "format": "addressName", "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] } },
       "tokenId": { "label": "NFT", "format": "nftName", "params": { "collectionPath": "@.to" } }
     },
     "formats": {
@@ -15,7 +15,7 @@
         "intent": "Send NFT",
         "interpolatedIntent": "Send {_value} of {_id} to {_to}",
         "fields": [
-          { "path": "_from", "$ref": "$.display.definitions.from" },
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
           { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
           { "path": "_id", "$ref": "$.display.definitions.tokenId", "visible": "always" },
           { "path": "_value", "label": "Quantity", "format": "raw", "visible": "always" },
@@ -27,7 +27,7 @@
         "intent": "Batch send NFTs",
         "interpolatedIntent": "Batch send {_ids.[]} to {_to}",
         "fields": [
-          { "path": "_from", "$ref": "$.display.definitions.from" },
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
           { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
           { "path": "_ids.[]", "$ref": "$.display.definitions.tokenId", "visible": "always" },
           { "path": "_values.[]", "label": "Quantities", "format": "raw", "visible": "always" },
