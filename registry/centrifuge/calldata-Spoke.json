@@ -182,8 +182,8 @@
         ]
       },
       "revoke(uint64 poolId, bytes16 scId, uint128 shares)": {
-        "intent": "Revoke shares",
-        "interpolatedIntent": "Revoke {shares} shares of pool {poolId}",
+        "intent": "Burn your shares",
+        "interpolatedIntent": "Burn {shares} of your shares in pool {poolId}",
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
           { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
@@ -226,7 +226,7 @@
       },
       "crosschainTransferShares(uint16 centrifugeId, uint64 poolId, bytes16 scId, bytes32 receiver, uint128 amount, uint128 remoteExtraGasLimit)": {
         "intent": "Transfer shares cross-chain",
-        "interpolatedIntent": "Send {amount} shares to chain {centrifugeId}",
+        "interpolatedIntent": "Send {amount} shares to Centrifuge chain {centrifugeId}",
         "fields": [
           { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
@@ -238,7 +238,7 @@
       },
       "crosschainTransferShares(uint16 centrifugeId, uint64 poolId, bytes16 scId, bytes32 receiver, address sender_, address owner, uint128 amount, uint128 extraGasLimit, uint128 remoteExtraGasLimit, address refund)": {
         "intent": "Transfer shares cross-chain",
-        "interpolatedIntent": "Send {amount} shares of {owner} to chain {centrifugeId}",
+        "interpolatedIntent": "Send {amount} shares of {owner} to Centrifuge chain {centrifugeId}",
         "fields": [
           { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
@@ -272,7 +272,7 @@
       },
       "registerAsset(uint16 centrifugeId, address asset, uint256 tokenId, address refund)": {
         "intent": "Register asset",
-        "interpolatedIntent": "Register {asset} on chain {centrifugeId}",
+        "interpolatedIntent": "Register {asset} on Centrifuge chain {centrifugeId}",
         "fields": [
           { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
           {
@@ -346,7 +346,10 @@
       },
       "multicall(bytes[] data)": {
         "intent": "Batch calls",
-        "fields": [{ "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to" } }]
+        "fields": [
+          { "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to" } },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
       },
       "managerCall(uint64 poolId, bytes32 target, bytes payload, uint128 extraGasLimit, address refund)": {
         "intent": "Manager call",
@@ -439,13 +442,7 @@
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
           },
-          {
-            "path": "amount",
-            "label": "Amount",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"] },
-            "visible": "always"
-          }
+          { "path": "amount", "label": "Amount", "format": "raw", "visible": "always" }
         ]
       }
     }
