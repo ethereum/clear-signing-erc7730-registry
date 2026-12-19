@@ -72,6 +72,8 @@ const ERC20_FUNCTIONS = [
  * own formats (not the included ones) the descriptor must cover. ERC-4626
  * and ERC-7540 do not list the ERC-20 set: an ERC-7575 vault can have its
  * share token in another contract, and then ERC-20 is not on the vault.
+ * "erc7575": the file for such a vault. It has the same formats without the
+ * ERC-20 include, and reads the share token from a constant, not from "@.to".
  */
 const STANDARDS = [
   { id: 'ERC-20', file: 'calldata-erc20-tokens.json', functions: ERC20_FUNCTIONS },
@@ -83,7 +85,10 @@ const STANDARDS = [
     aliases: [
       'calldata-erc4626-vaults.json', 'calldata-erc7540Deposit-vaults.json',
       'calldata-erc7540Redeem-vaults.json', 'calldata-erc7540-vaults.json',
+      'calldata-erc7540Deposit-erc7575-vaults.json', 'calldata-erc7540Redeem-erc7575-vaults.json',
+      'calldata-erc7540-erc7575-vaults.json',
     ],
+    erc7575: 'calldata-erc4626-erc7575-vaults.json',
     functions: [
       'asset()', 'totalAssets()', 'convertToShares(uint256)', 'deposit(uint256,address)',
       'mint(uint256,address)', 'withdraw(uint256,address,address)', 'redeem(uint256,address,address)',
@@ -100,7 +105,8 @@ const STANDARDS = [
   {
     id: 'ERC-7540 deposit',
     file: 'calldata-erc7540Deposit-vaults.json',
-    aliases: ['calldata-erc7540-vaults.json'],
+    aliases: ['calldata-erc7540-vaults.json', 'calldata-erc7540-erc7575-vaults.json'],
+    erc7575: 'calldata-erc7540Deposit-erc7575-vaults.json',
     functions: ['requestDeposit(uint256,address,address)', 'pendingDepositRequest(uint256,address)', 'setOperator(address,bool)'],
     // ERC-7540 gives these ERC-4626 selectors another meaning: a claim.
     claims: ['deposit(uint256,address)', 'mint(uint256,address)'],
@@ -108,7 +114,8 @@ const STANDARDS = [
   {
     id: 'ERC-7540 redeem',
     file: 'calldata-erc7540Redeem-vaults.json',
-    aliases: ['calldata-erc7540-vaults.json'],
+    aliases: ['calldata-erc7540-vaults.json', 'calldata-erc7540-erc7575-vaults.json'],
+    erc7575: 'calldata-erc7540Redeem-erc7575-vaults.json',
     functions: ['requestRedeem(uint256,address,address)', 'pendingRedeemRequest(uint256,address)', 'setOperator(address,bool)'],
     claims: ['withdraw(uint256,address,address)', 'redeem(uint256,address,address)'],
   },
@@ -158,17 +165,23 @@ function loadTemplates() {
   const templates = {};
   for (const s of [...STANDARDS, ...PERMITS]) {
     const abs = ercs(s.file);
+    const erc7575 = s.erc7575 ? ercs(s.erc7575) : null;
     templates[s.id] = {
       file: rel(abs),
-      aliases: (s.aliases ?? []).map((a) => rel(ercs(a))),
+      erc7575: erc7575 && rel(erc7575),
+      aliases: [...(s.aliases ?? []), ...(s.erc7575 ? [s.erc7575] : [])].map((a) => rel(ercs(a))),
       own: selectorMap(formatsOf(readJson(abs))),
       ownKeys: Object.keys(formatsOf(readJson(abs))),
-      ownFormats: formatsOf(readJson(abs)),
+      // The formats of the file and of its ERC-7575 file.
+      ownFormats: [formatsOf(readJson(abs)), ...(erc7575 ? [formatsOf(readJson(erc7575))] : [])],
       resolved: formatsOf(resolveDescriptor(abs)),
     };
   }
   // The plain ERC-4626 formats, which ERC-7540 claims must not reuse.
-  templates.plain4626 = formatsOf(readJson(ercs('calldata-erc4626-erc20-vaults.json')));
+  templates.plain4626 = [
+    formatsOf(readJson(ercs('calldata-erc4626-erc20-vaults.json'))),
+    formatsOf(readJson(ercs('calldata-erc4626-erc7575-vaults.json'))),
+  ];
   return templates;
 }
 
@@ -308,14 +321,22 @@ function collect(target, out, pattern = /^calldata-.*\.json$/) {
   return out;
 }
 
-/** The ercs/ file to include for a vault, from the vault standards that were found. */
+/**
+ * The ercs/ file to include for a vault, from the standards that were found.
+ * A vault without ERC-20 has its share token in another contract (ERC-7575),
+ * and gets the file that does not include the ERC-20 formats.
+ */
 function vaultFile(found, templates) {
+  const external = !found.has('ERC-20');
+  const pick = (id) => (external ? templates[id].erc7575 : templates[id].file);
   const deposit = found.has('ERC-7540 deposit');
   const redeem = found.has('ERC-7540 redeem');
-  if (deposit && redeem) return rel(ercs('calldata-erc7540-vaults.json'));
-  if (deposit) return templates['ERC-7540 deposit'].file;
-  if (redeem) return templates['ERC-7540 redeem'].file;
-  if (found.has('ERC-4626')) return templates['ERC-4626'].file;
+  if (deposit && redeem) {
+    return rel(ercs(external ? 'calldata-erc7540-erc7575-vaults.json' : 'calldata-erc7540-vaults.json'));
+  }
+  if (deposit) return pick('ERC-7540 deposit');
+  if (redeem) return pick('ERC-7540 redeem');
+  if (found.has('ERC-4626')) return pick('ERC-4626');
   return null;
 }
 
@@ -471,8 +492,11 @@ async function checkDescriptor(abs, ctx) {
     for (const claim of s.claims ?? []) {
       const selector = selectorOf(claim);
       const key = selectors.get(selector);
-      const plainKey = [...Object.keys(ctx.templates.plain4626)].find((k) => selectorOf(k) === selector);
-      if (key && plainKey && isDeepStrictEqual(formats[key], ctx.templates.plain4626[plainKey])) {
+      const plain = ctx.templates.plain4626.some((plainFormats) => {
+        const plainKey = Object.keys(plainFormats).find((k) => selectorOf(k) === selector);
+        return plainKey && isDeepStrictEqual(formats[key], plainFormats[plainKey]);
+      });
+      if (key && plain) {
         errors.push(
           `The contract implements ${s.id} (${where.join(', ')}), and ${claim} claims a request there. The descriptor shows it with the ERC-4626 format, which does not say that. Include ${vaultFile(found, ctx.templates)}, or override the format. ${HELP}`,
         );
@@ -496,7 +520,8 @@ async function checkDescriptor(abs, ctx) {
       const selector = selectorOf(claim);
       const key = selectors.get(selector);
       const claimKey = template.ownKeys.find((k) => selectorOf(k) === selector);
-      if (key && claimKey && isDeepStrictEqual(formats[key], template.ownFormats[claimKey])) {
+      const isClaim = claimKey && template.ownFormats.some((own) => isDeepStrictEqual(formats[key], own[claimKey]));
+      if (key && isClaim) {
         errors.push(
           `The contract has no ${s.id} functions (${vaultWhere.join(', ')}), but the descriptor shows ${claim} as the claim of a request. Include ${vaultFile(found, ctx.templates)}. ${HELP}`,
         );
