@@ -48,7 +48,8 @@
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
           },
-          { "path": "currency", "label": "Pool currency", "format": "raw", "visible": "always" }
+          { "path": "currency", "label": "Pool currency", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "addShareClass(uint64 poolId, string name, string symbol, bytes32 salt)": {
@@ -68,7 +69,8 @@
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
           { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
           { "path": "name", "label": "Name", "format": "raw", "visible": "always" },
-          { "path": "symbol", "label": "Symbol", "format": "raw", "visible": "always" }
+          { "path": "symbol", "label": "Symbol", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setPoolMetadata(uint64 poolId, bytes metadata)": {
@@ -76,7 +78,8 @@
         "interpolatedIntent": "Set metadata of pool {poolId}",
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
-          { "path": "metadata", "label": "Metadata", "format": "raw", "visible": "always" }
+          { "path": "metadata", "label": "Metadata", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateCurrency(uint64 poolId, uint128 currency)": {
@@ -105,7 +108,8 @@
             "format": "enum",
             "visible": "always",
             "params": { "$ref": "$.metadata.enums.grantRevoke" }
-          }
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateManager(uint64 poolId, uint16 centrifugeId, uint8 kind, bytes32 who, bool canManage, address refund)": {
@@ -135,7 +139,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setPolicy(uint64 poolId, address policy_)": {
@@ -165,7 +170,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setRequestManager(uint64 poolId, uint16 centrifugeId, address hubManager, bytes32 spokeManager, address refund)": {
@@ -188,7 +194,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setSnapshotHook(uint64 poolId, address hook)": {
@@ -196,7 +203,8 @@
         "interpolatedIntent": "Set snapshot hook of pool {poolId} to {hook}",
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
-          { "path": "hook", "label": "Hook", "format": "addressName", "params": { "types": ["contract"] }, "visible": "always" }
+          { "path": "hook", "label": "Hook", "format": "addressName", "params": { "types": ["contract"] }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setBridgingHook(uint64 poolId, address hook)": {
@@ -234,7 +242,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "initiateAuthorization(uint64 poolId, bytes data)": {
@@ -242,7 +251,13 @@
         "interpolatedIntent": "Initiate an authorization for pool {poolId}",
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
-          { "path": "data", "label": "Authorized call", "format": "calldata", "visible": "always", "params": { "calleePath": "@.to" } }
+          {
+            "path": "data",
+            "label": "Authorized call",
+            "format": "calldata",
+            "visible": "always",
+            "params": { "calleePath": "@.to", "amount": 0 }
+          }
         ]
       },
       "cancelAuthorization(uint64 poolId, bytes data)": {
@@ -250,7 +265,13 @@
         "interpolatedIntent": "Cancel an authorization for pool {poolId}",
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
-          { "path": "data", "label": "Authorized call", "format": "calldata", "visible": "always", "params": { "calleePath": "@.to" } }
+          {
+            "path": "data",
+            "label": "Authorized call",
+            "format": "calldata",
+            "visible": "always",
+            "params": { "calleePath": "@.to", "amount": 0 }
+          }
         ]
       },
       "authorizeSpokeCall(uint64 poolId, uint16 centrifugeId, bytes data, address refund)": {
@@ -266,7 +287,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "unauthorizeSpokeCall(uint64 poolId, uint16 centrifugeId, bytes data, address refund)": {
@@ -282,7 +304,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "createAccount(uint64 poolId, uint256 account, bool isDebitNormal)": {
@@ -291,7 +314,8 @@
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
           { "path": "account", "label": "Account ID", "format": "raw", "visible": "always" },
-          { "path": "isDebitNormal", "label": "Debit normal", "format": "raw", "visible": "always" }
+          { "path": "isDebitNormal", "label": "Debit normal", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setAccountMetadata(uint64 poolId, uint256 account, bytes metadata)": {
@@ -300,7 +324,8 @@
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
           { "path": "account", "label": "Account ID", "format": "raw", "visible": "always" },
-          { "path": "metadata", "label": "Metadata", "format": "raw", "visible": "always" }
+          { "path": "metadata", "label": "Metadata", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateJournal(uint64 poolId, (uint128 value, uint256 accountId)[] debits, (uint128 value, uint256 accountId)[] credits)": {
@@ -321,7 +346,8 @@
               { "path": "value", "label": "Credit amount", "format": "raw", "visible": "always" },
               { "path": "accountId", "label": "Credit account", "format": "raw", "visible": "always" }
             ]
-          }
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "initializeHolding(uint64 poolId, bytes16 scId, uint128 assetId, address valuation, uint256[4] accounts)": {
@@ -338,7 +364,8 @@
             "params": { "types": ["contract"] },
             "visible": "always"
           },
-          { "path": "accounts.[]", "label": "Account ID", "format": "raw", "visible": "always" }
+          { "path": "accounts.[]", "label": "Account ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "setHoldingAccountId(uint64 poolId, bytes16 scId, uint128 assetId, uint8 kind, uint256 accountId)": {
@@ -355,7 +382,8 @@
             "params": { "$ref": "$.metadata.enums.accountKind" },
             "visible": "always"
           },
-          { "path": "accountId", "label": "Account ID", "format": "raw", "visible": "always" }
+          { "path": "accountId", "label": "Account ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateHoldingValuation(uint64 poolId, bytes16 scId, uint128 assetId, address valuation)": {
@@ -371,7 +399,8 @@
             "format": "addressName",
             "params": { "types": ["contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateHoldingValue(uint64 poolId, bytes16 scId, uint128 assetId)": {
@@ -380,7 +409,8 @@
         "fields": [
           { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
           { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
-          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" }
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateAccountingAmount(uint64 poolId, bytes16 scId, uint128 assetId, bool isPositive, uint128 diff)": {
@@ -397,7 +427,8 @@
             "visible": "always",
             "params": { "$ref": "$.metadata.enums.direction" }
           },
-          { "path": "diff", "label": "Amount change", "format": "raw", "visible": "always" }
+          { "path": "diff", "label": "Amount change", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateAccountingValue(uint64 poolId, bytes16 scId, uint128 assetId, bool isPositive, uint128 diff)": {
@@ -414,7 +445,8 @@
             "visible": "always",
             "params": { "$ref": "$.metadata.enums.direction" }
           },
-          { "path": "diff", "label": "Value change", "format": "raw", "visible": "always" }
+          { "path": "diff", "label": "Value change", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateSharePrice(uint64 poolId, bytes16 scId, uint128 pricePoolPerShare)": {
@@ -429,7 +461,8 @@
             "format": "unit",
             "visible": "always",
             "params": { "base": "", "decimals": 18 }
-          }
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateSharePrice(uint64 poolId, bytes16 scId, uint128 pricePoolPerShare, uint64 computedAt)": {
@@ -445,7 +478,8 @@
             "visible": "always",
             "params": { "base": "", "decimals": 18 }
           },
-          { "path": "computedAt", "label": "Computed at", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" }
+          { "path": "computedAt", "label": "Computed at", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "notifyPool(uint64 poolId, uint16 centrifugeId, address refund)": {
@@ -460,7 +494,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "notifyShareClass(uint64 poolId, bytes16 scId, uint16 centrifugeId, bytes32 registrar, bytes payload, uint128 extraGasLimit, address refund)": {
@@ -479,7 +514,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "notifyShareMetadata(uint64 poolId, bytes16 scId, uint16 centrifugeId, uint128 extraGasLimit, address refund)": {
@@ -496,7 +532,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "notifySharePrice(uint64 poolId, bytes16 scId, uint16 centrifugeId, address refund)": {
@@ -512,7 +549,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "notifyAssetPrice(uint64 poolId, bytes16 scId, uint128 assetId, address refund)": {
@@ -528,7 +566,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateVault(uint64 poolId, bytes16 scId, uint128 assetId, bytes32 vaultOrFactory, uint8 kind, bytes payload, uint128 extraGasLimit, address refund)": {
@@ -554,7 +593,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "updateRestriction(uint64 poolId, bytes16 scId, uint16 centrifugeId, bytes payload, uint128 extraGasLimit, address refund)": {
@@ -572,7 +612,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "requestCallback(uint64 poolId, bytes16 scId, uint128 assetId, bytes payload, uint128 extraGasLimit, bool unpaidMode, address refund)": {
@@ -591,13 +632,14 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "multicall(bytes[] data)": {
         "intent": "Batch calls",
         "fields": [
-          { "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to" } },
+          { "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to", "amount": 0 } },
           { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
@@ -623,7 +665,8 @@
             "format": "addressName",
             "params": { "types": ["eoa", "contract"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "rely(address user)": {
