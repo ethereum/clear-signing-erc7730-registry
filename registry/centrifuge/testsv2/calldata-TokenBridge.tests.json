@@ -1,0 +1,119 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-TokenBridge.json",
+  "dataProvider": {
+    "tokens": {
+      "0xdeADBEef000000000000000000000000000000A1": { "symbol": "USDC", "decimals": 6, "name": "USD Coin" },
+      "0xdeADbEEF000000000000000000000000000000c1": { "symbol": "SHARE", "decimals": 18, "name": "Centrifuge Share Class Token" }
+    },
+    "addressNames": {
+      "0x1111111111111111111111111111111111111111": "Alice",
+      "0x2222222222222222222222222222222222222222": "Bob",
+      "0x3333333333333333333333333333333333333333": "Oracle Valuation",
+      "0x4444444444444444444444444444444444444444": "Snapshot Hook",
+      "0x5555555555555555555555555555555555555555": "Std Hub Policy",
+      "0x6666666666666666666666666666666666666666": "LayerZero Adapter",
+      "0x7777777777777777777777777777777777777777": "Batch Request Manager",
+      "0x85056a78e79e5d17a9b25a09377eaa310f69b743": "Centrifuge Hub",
+      "0xfd45a51c54d9a5c96019a61664ad69480c52ee97": "Centrifuge Spoke",
+      "0xdeadbeef000000000000000000000000000000a1": "USD Coin",
+      "0xeb384bf896a8a45e6ea8993c050acc511edebebc": "Centrifuge Token Bridge",
+      "0xdeadbeef000000000000000000000000000000c1": "Centrifuge Share Class Token"
+    }
+  },
+  "tests": [
+    {
+      "description": "Bridge 2.5 shares to Base",
+      "rawTx": "0x02f8d501018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc87038d7ea4c68000b8a498242b3f000000000000000000000000deadbeef000000000000000000000000000000c100000000000000000000000000000000000000000000000022b1c8c1227a0000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000000000000000000000000021050000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Bridge tokens",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Token", "value": "Centrifuge Share Class Token" },
+          { "label": "Amount", "value": "2.5 SHARE" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222000000000000000000000000" },
+          { "label": "Destination chain", "value": "Base" },
+          { "label": "Direct refund to", "value": "Alice" },
+          { "label": "Gas payment", "value": "0.001 ETH" }
+        ],
+        "interpolatedIntent": "Bridge 2.5 SHARE to Base"
+      }
+    },
+    {
+      "description": "Grant ward access to Alice",
+      "rawTx": "0x02f84d01018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc80a465fae35e0000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Grant ward access",
+        "owner": "Centrifuge",
+        "fields": [{ "label": "Ward", "value": "Alice" }],
+        "interpolatedIntent": "Grant ward access to Alice"
+      }
+    },
+    {
+      "description": "Revoke ward access from Alice",
+      "rawTx": "0x02f84d01018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc80a49c52a7f10000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Revoke ward access",
+        "owner": "Centrifuge",
+        "fields": [{ "label": "Ward", "value": "Alice" }],
+        "interpolatedIntent": "Revoke ward access from Alice"
+      }
+    },
+    {
+      "description": "Set the gateway dependency",
+      "rawTx": "0x02f86e01018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc80b844d4e8be8367617465776179000000000000000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Set dependency",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Dependency", "value": "0x6761746577617900000000000000000000000000000000000000000000000000" },
+          { "label": "Address", "value": "Bob" }
+        ],
+        "interpolatedIntent": "Set dependency 0x6761746577617900000000000000000000000000000000000000000000000000 to Bob"
+      }
+    },
+    {
+      "description": "Recover 25 USDC to Bob",
+      "rawTx": "0x02f88e01018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc80b8645f3e849f000000000000000000000000deadbeef000000000000000000000000000000a1000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000017d7840c0",
+      "expected": {
+        "intent": "Recover tokens",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Token", "value": "USD Coin" },
+          { "label": "Send tokens to", "value": "Bob" },
+          { "label": "Amount", "value": "25 USDC" }
+        ],
+        "interpolatedIntent": "Recover 25 USDC to Bob"
+      }
+    },
+    {
+      "description": "Recover 25 USDC to Bob, with a token id",
+      "rawTx": "0x02f8ae01018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc80b884947b330a000000000000000000000000deadbeef000000000000000000000000000000a10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000017d7840c0",
+      "expected": {
+        "intent": "Recover tokens",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Token", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Send tokens to", "value": "Bob" },
+          { "label": "Amount", "value": "25000000" }
+        ],
+        "interpolatedIntent": "Recover 25000000 to Bob"
+      }
+    },
+    {
+      "description": "Map EVM chain 8453 to Centrifuge chain 2",
+      "rawTx": "0x02f88e01018459682f008506fc23ac00830493e094eb384bf896a8a45e6ea8993c050acc511edebebc80b8643078f35d63656e747269667567654964000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000021050000000000000000000000000000000000000000000000000000000000000002c0",
+      "expected": {
+        "intent": "Set chain mapping",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Parameter", "value": "0x63656e7472696675676549640000000000000000000000000000000000000000" },
+          { "label": "EVM chain", "value": "Base" },
+          { "label": "Centrifuge chain", "value": "2" }
+        ],
+        "interpolatedIntent": "Map EVM chain Base to Centrifuge chain 2"
+      }
+    }
+  ]
+}

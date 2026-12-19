@@ -1,0 +1,134 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Centrifuge Token Bridge",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 10, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 56, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 143, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 196, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 999, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 1672, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 4663, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 5042, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 8453, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 36900, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 42161, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 43114, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 59144, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" },
+        { "chainId": 98866, "address": "0xeB384BF896A8A45e6EA8993C050ACc511edEBeBC" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Centrifuge", "info": { "url": "https://centrifuge.io" }, "contractName": "Centrifuge Token Bridge" },
+  "display": {
+    "formats": {
+      "send(address token, uint256 amount, bytes32 receiver, uint256 destinationChainId, address refundAddress)": {
+        "intent": "Bridge tokens",
+        "interpolatedIntent": "Bridge {amount} to {destinationChainId}",
+        "fields": [
+          { "path": "token", "label": "Token", "format": "addressName", "params": { "types": ["token"] }, "visible": "always" },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "token" }, "visible": "always" },
+          { "path": "receiver", "label": "Recipient", "format": "raw", "visible": "always" },
+          { "path": "destinationChainId", "label": "Destination chain", "format": "chainId", "visible": "always" },
+          {
+            "path": "refundAddress",
+            "label": "Direct refund to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": "always" }
+        ]
+      },
+      "rely(address user)": {
+        "intent": "Grant ward access",
+        "interpolatedIntent": "Grant ward access to {user}",
+        "fields": [
+          { "path": "user", "label": "Ward", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" }
+        ]
+      },
+      "deny(address user)": {
+        "intent": "Revoke ward access",
+        "interpolatedIntent": "Revoke ward access from {user}",
+        "fields": [
+          { "path": "user", "label": "Ward", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" }
+        ]
+      },
+      "file(bytes32 what, address data)": {
+        "intent": "Set dependency",
+        "interpolatedIntent": "Set dependency {what} to {data}",
+        "fields": [
+          { "path": "what", "label": "Dependency", "format": "raw", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Address",
+            "format": "addressName",
+            "params": { "types": ["contract", "eoa"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "recoverTokens(address token, address receiver, uint256 amount)": {
+        "intent": "Recover tokens",
+        "interpolatedIntent": "Recover {amount} to {receiver}",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "receiver",
+            "label": "Send tokens to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "recoverTokens(address token, uint256 tokenId, address receiver, uint256 amount)": {
+        "intent": "Recover tokens",
+        "interpolatedIntent": "Recover {amount} to {receiver}",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          {
+            "path": "receiver",
+            "label": "Send tokens to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Amount", "format": "raw", "visible": "always" }
+        ]
+      },
+      "file(bytes32 what, uint256 evmChainId, uint16 centrifugeId)": {
+        "intent": "Set chain mapping",
+        "interpolatedIntent": "Map EVM chain {evmChainId} to Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "what", "label": "Parameter", "format": "raw", "visible": "always" },
+          { "path": "evmChainId", "label": "EVM chain", "format": "chainId", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" }
+        ]
+      }
+    }
+  }
+}

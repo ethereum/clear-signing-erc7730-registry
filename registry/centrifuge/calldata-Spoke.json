@@ -1,0 +1,467 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Centrifuge Spoke",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 10, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 56, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 143, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 196, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 999, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 1672, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 4663, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 5042, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 8453, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 36900, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 42161, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 43114, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 59144, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" },
+        { "chainId": 98866, "address": "0xFD45a51C54D9A5C96019a61664AD69480c52ee97" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Centrifuge", "info": { "url": "https://centrifuge.io" }, "contractName": "Centrifuge Spoke" },
+  "display": {
+    "formats": {
+      "deposit(uint64 poolId, bytes16 scId, address asset, uint256 tokenId, uint128 amount)": {
+        "intent": "Deposit into pool",
+        "interpolatedIntent": "Deposit {amount} into pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "noteDeposit(uint64 poolId, bytes16 scId, address asset, uint256 tokenId, uint128 amount)": {
+        "intent": "Note deposit",
+        "interpolatedIntent": "Note a deposit of {amount} into pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "withdraw(uint64 poolId, bytes16 scId, address asset, uint256 tokenId, address receiver, uint128 amount)": {
+        "intent": "Withdraw from pool",
+        "interpolatedIntent": "Withdraw {amount} to {receiver}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          {
+            "path": "receiver",
+            "label": "Send assets to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "reserve(uint64 poolId, bytes16 scId, address asset, uint256 tokenId, uint128 amount, address reserver, bytes32 reason)": {
+        "intent": "Reserve assets",
+        "interpolatedIntent": "Reserve {amount} for {reserver}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" }, "visible": "always" },
+          {
+            "path": "reserver",
+            "label": "Reserver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "reason", "label": "Reason", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "unreserve(uint64 poolId, bytes16 scId, address asset, uint256 tokenId, uint128 amount, address reserver, bytes32 reason)": {
+        "intent": "Unreserve assets",
+        "interpolatedIntent": "Unreserve {amount} for {reserver}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" }, "visible": "always" },
+          {
+            "path": "reserver",
+            "label": "Reserver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "reason", "label": "Reason", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "withdrawReserved(uint64 poolId, bytes16 scId, address asset, uint256 tokenId, address receiver, uint128 amount, address reserver, bytes32 reason)": {
+        "intent": "Withdraw reserved assets",
+        "interpolatedIntent": "Withdraw {amount} reserved by {reserver} to {receiver}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          {
+            "path": "receiver",
+            "label": "Send assets to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "asset" }, "visible": "always" },
+          {
+            "path": "reserver",
+            "label": "Reserver",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "reason", "label": "Reason", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "issue(uint64 poolId, bytes16 scId, address to, uint128 shares)": {
+        "intent": "Issue shares",
+        "interpolatedIntent": "Issue {shares} shares to {to}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "to",
+            "label": "Issue to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "shares", "label": "Shares", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "revoke(uint64 poolId, bytes16 scId, uint128 shares)": {
+        "intent": "Burn your shares",
+        "interpolatedIntent": "Burn {shares} of your shares in pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "shares", "label": "Shares", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "withdrawShares(uint64 poolId, bytes16 scId, address receiver, uint128 amount)": {
+        "intent": "Withdraw shares",
+        "interpolatedIntent": "Withdraw {amount} shares to {receiver}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "receiver",
+            "label": "Send shares to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Shares", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "transferSharesFrom(uint64 poolId, bytes16 scId, address sender_, address from, address to, uint256 amount)": {
+        "intent": "Transfer shares",
+        "interpolatedIntent": "Transfer {amount} shares from {from} to {to}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "sender_",
+            "label": "Sender",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "from", "label": "From", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" },
+          { "path": "to", "label": "To", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" },
+          { "path": "amount", "label": "Shares", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "crosschainTransferShares(uint16 centrifugeId, uint64 poolId, bytes16 scId, bytes32 receiver, uint128 amount, uint128 remoteExtraGasLimit)": {
+        "intent": "Transfer shares cross-chain",
+        "interpolatedIntent": "Send {amount} shares to Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "receiver", "label": "Recipient", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Shares", "format": "raw", "visible": "always" },
+          { "path": "remoteExtraGasLimit", "label": "Dest. extra gas", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "crosschainTransferShares(uint16 centrifugeId, uint64 poolId, bytes16 scId, bytes32 receiver, address sender_, address owner, uint128 amount, uint128 extraGasLimit, uint128 remoteExtraGasLimit, address refund)": {
+        "intent": "Transfer shares cross-chain",
+        "interpolatedIntent": "Send {amount} shares of {owner} to Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "receiver", "label": "Recipient", "format": "raw", "visible": "always" },
+          {
+            "path": "sender_",
+            "label": "Sender",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "owner",
+            "label": "Owner of the shares",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Shares", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          { "path": "remoteExtraGasLimit", "label": "Dest. extra gas", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "registerAsset(uint16 centrifugeId, address asset, uint256 tokenId, address refund)": {
+        "intent": "Register asset",
+        "interpolatedIntent": "Register {asset} on Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "asset",
+            "label": "Asset",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "request(uint64 poolId, bytes16 scId, uint128 assetId, bytes payload, uint128 extraGasLimit, bool unpaid, address refund)": {
+        "intent": "Send request to hub",
+        "interpolatedIntent": "Send a request for asset {assetId} to the hub",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          { "path": "unpaid", "label": "Unpaid mode", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "submitQueuedAssets(uint64 poolId, bytes16 scId, uint128 assetId, uint128 extraGasLimit, address refund)": {
+        "intent": "Submit queued assets",
+        "interpolatedIntent": "Submit queued assets for asset {assetId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "submitQueuedShares(uint64 poolId, bytes16 scId, uint128 extraGasLimit, address refund)": {
+        "intent": "Submit queued shares",
+        "interpolatedIntent": "Submit queued shares of pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch calls",
+        "fields": [
+          { "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to", "amount": 0 } },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "managerCall(uint64 poolId, bytes32 target, bytes payload, uint128 extraGasLimit, address refund)": {
+        "intent": "Manager call",
+        "interpolatedIntent": "Call {target} for pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "target", "label": "Target", "format": "raw", "visible": "always" },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "rely(address user)": {
+        "intent": "Grant ward access",
+        "interpolatedIntent": "Grant ward access to {user}",
+        "fields": [
+          { "path": "user", "label": "Ward", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" }
+        ]
+      },
+      "deny(address user)": {
+        "intent": "Revoke ward access",
+        "interpolatedIntent": "Revoke ward access from {user}",
+        "fields": [
+          { "path": "user", "label": "Ward", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" }
+        ]
+      },
+      "file(bytes32 what, address data)": {
+        "intent": "Set dependency",
+        "interpolatedIntent": "Set dependency {what} to {data}",
+        "fields": [
+          { "path": "what", "label": "Dependency", "format": "raw", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Address",
+            "format": "addressName",
+            "params": { "types": ["contract", "eoa"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "recoverTokens(address token, address receiver, uint256 amount)": {
+        "intent": "Recover tokens",
+        "interpolatedIntent": "Recover {amount} to {receiver}",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "receiver",
+            "label": "Send tokens to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "recoverTokens(address token, uint256 tokenId, address receiver, uint256 amount)": {
+        "intent": "Recover tokens",
+        "interpolatedIntent": "Recover {amount} to {receiver}",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          {
+            "path": "receiver",
+            "label": "Send tokens to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Amount", "format": "raw", "visible": "always" }
+        ]
+      }
+    }
+  }
+}
