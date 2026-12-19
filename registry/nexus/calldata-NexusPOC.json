@@ -12,7 +12,7 @@
     "owner": "NEXUS Protocol (avp9)",
     "info": { "url": "https://nexus-art.org", "deploymentDate": "2026-05-30T15:03:16Z" },
     "enums": {
-      "rights": { "True": "Grant all", "False": "Deny all" },
+      "rights": { "True": "Grant all", "False": "Revoke all" },
       "whitelist": { "True": "Grant", "False": "Revoke" }
     }
   },
@@ -43,7 +43,7 @@
         ]
       },
       "setAgentWhitelist(address agent,bool allowed)": {
-        "intent": "Whitelist bidding agent",
+        "intent": "Set bidding agent access",
         "interpolatedIntent": "{allowed} bidding access for agent {agent}",
         "fields": [
           { "path": "agent", "label": "Agent address", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
@@ -52,7 +52,7 @@
       },
       "mintWork(address creator,string uri,uint96 royaltyBps)": {
         "intent": "Mint artwork",
-        "interpolatedIntent": "Mint artwork {uri} for creator {creator} with {royaltyBps} royalty",
+        "interpolatedIntent": "Mint artwork {uri}, {royaltyBps} royalty to {creator}",
         "fields": [
           { "path": "creator", "label": "Creator (royalty)", "format": "addressName", "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] } },
           { "path": "uri", "label": "Metadata URI", "format": "raw" },
@@ -86,7 +86,7 @@
         "fields": []
       },
       "setApprovalForAll(address operator,bool approved)": {
-        "intent": "Approve ALL artworks",
+        "intent": "Set operator for ALL artworks",
         "interpolatedIntent": "{approved}: operator {operator} on ALL artworks of {@.to}",
         "fields": [
           { "path": "@.to", "label": "Collection", "format": "addressName", "params": { "types": ["collection"], "sources": ["local", "ens"] } },
