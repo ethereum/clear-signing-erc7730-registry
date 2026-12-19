@@ -432,6 +432,8 @@ async function checkEip712Descriptor(descriptor, deployments, ctx) {
   for (const [w, ids] of vaults) {
     if (ctx.calldata.has(w.toLowerCase())) continue;
     const one = new Map(ids.map((id) => [id, [w]]));
+    // vaultFile reads ERC-20 to tell a vault that is its own share token.
+    if ((found.get('ERC-20') ?? []).includes(w)) one.set('ERC-20', [w]);
     errors.push(
       `The verifying contract implements ${ids.join(' and ')} (${w}), but no calldata-*.json descriptor of the registry lists this deployment. Add a calldata-*.json file in your entity folder that includes ${vaultFile(one, ctx.templates)}. ${HELP}`,
     );
@@ -505,7 +507,7 @@ async function checkDescriptor(abs, ctx) {
     const includesTemplate = [template.file, ...template.aliases].some((f) => closure.has(f));
     if (!includesTemplate && missing.length === 0) {
       warnings.push(
-        `The descriptor writes the ${s.id} formats itself, but does not include ${template.file}. Include the file, unless the descriptor already includes another file or the formats change the display for a clear reason.`,
+        `The descriptor writes the ${s.id} formats itself, but does not include ${(s.id === 'ERC-20' || s.id === 'ERC-721' ? null : vaultFile(found, ctx.templates)) ?? template.file}. Include the file, unless the descriptor already includes another file or the formats change the display for a clear reason.`,
       );
     }
   }
