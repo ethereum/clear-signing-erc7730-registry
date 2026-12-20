@@ -1,0 +1,124 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Recovery Fund",
+    "contract": { "deployments": [{ "chainId": 1, "address": "0x5E1da6D39d2Aa65B4739EcE2CDE1Ae77d22ECA63" }] }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Recovery Fund" },
+  "display": {
+    "formats": {
+      "agreeToClaimConditions(address claimant, bytes signature)": {
+        "intent": "Submit claim agreement",
+        "interpolatedIntent": "Submit claim agreement",
+        "fields": [
+          {
+            "path": "claimant",
+            "label": "Claimant",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "signature", "label": "Signature", "format": "raw", "visible": "always" }
+        ]
+      },
+      "claim(address recipient, address token, uint256 amount)": {
+        "intent": "Claim recovery funds",
+        "interpolatedIntent": "Claim {amount}",
+        "fields": [
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "token",
+            "label": "Token (0x0 is ETH)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "endClaims()": { "intent": "Permanently end claims", "interpolatedIntent": "Permanently end claims", "fields": [] },
+      "refund(address token)": {
+        "intent": "Refund balance to fund owner",
+        "interpolatedIntent": "Refund balance to fund owner",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token (0x0 is ETH)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch recovery actions",
+        "interpolatedIntent": "Batch recovery actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer contract ownership",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Transfer ownership"
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce ownership",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Renounce ownership"
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request ownership handover",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Request ownership handover"
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership handover",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Cancel ownership handover"
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete ownership handover",
+        "fields": [
+          {
+            "path": "pendingOwner",
+            "label": "Pending owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Complete ownership handover"
+      }
+    }
+  }
+}
