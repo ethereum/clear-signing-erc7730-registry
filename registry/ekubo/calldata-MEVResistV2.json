@@ -1,0 +1,65 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo MEV Resist V2",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x553a2EFc570c9e104942cEC6aC1c18118e54C091" },
+        { "chainId": 11155111, "address": "0x553a2EFc570c9e104942cEC6aC1c18118e54C091" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo MEV Resist V2" },
+  "display": {
+    "formats": {
+      "accumulatePoolFees((address token0, address token1, bytes32 config) poolKey)": {
+        "intent": "Accumulate pool fees",
+        "interpolatedIntent": "Apply pending pool fees",
+        "fields": [
+          { "value": "V2 (deprecated)", "label": "Protocol version", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.config.[0:10]",
+            "label": "Extension prefix",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x553a2efc570c9e104942"] }
+          },
+          {
+            "path": "poolKey.config.[10:20]",
+            "label": "Extension suffix",
+            "format": "raw",
+            "visible": { "mustMatch": ["0xcec6ac1c18118e54c091"] }
+          },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config.[0:20]", "label": "Extension", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.config.[20:28]",
+            "label": "Pool fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[28:32]",
+            "label": "Tick spacing",
+            "format": "unit",
+            "params": { "base": " ticks", "decimals": 0 },
+            "visible": "always"
+          }
+        ]
+      }
+    }
+  }
+}
