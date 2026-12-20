@@ -1,0 +1,208 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-RecoveryFund.json",
+  "dataProvider": {
+    "tokens": {
+      "0x04c46e830bb56ce22735d5d8fc9cb90309317d0f": { "symbol": "EKUBO", "decimals": 18, "name": "Ekubo Protocol" },
+      "0x0000000000000000000000000000000000000000": { "symbol": "ETH", "name": "Ether", "decimals": 18 },
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { "symbol": "USDC", "name": "USD Coin", "decimals": 6 }
+    }
+  },
+  "tests": [
+    {
+      "description": "Submit an agreement on behalf of a claimant using placeholder bytes",
+      "rawTx": "0x02f8ed01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380b8c4fdd25411000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Submit claim agreement",
+        "interpolatedIntent": "Submit claim agreement",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Claimant", "value": "0x1111111111111111111111111111111111111111" },
+          {
+            "label": "Signature",
+            "value": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Claim USDC to a different recipient",
+      "rawTx": "0x02f88d01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380b864996cba680000000000000000000000002222222222222222222222222222222222222222000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000001312d0c0",
+      "expected": {
+        "intent": "Claim recovery funds",
+        "interpolatedIntent": "Claim 1.25 USDC",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "1.25 USDC" },
+          { "label": "Token (0x0 is ETH)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }
+        ]
+      }
+    },
+    {
+      "description": "Claim native ETH",
+      "rawTx": "0x02f88d01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380b864996cba680000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003782dace9d90000c0",
+      "expected": {
+        "intent": "Claim recovery funds",
+        "interpolatedIntent": "Claim 0.25 ETH",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "0.25 ETH" },
+          { "label": "Token (0x0 is ETH)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }
+        ]
+      }
+    },
+    {
+      "description": "Claim EKUBO",
+      "rawTx": "0x02f88d01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380b864996cba68000000000000000000000000222222222222222222222222222222222222222200000000000000000000000004c46e830bb56ce22735d5d8fc9cb90309317d0f00000000000000000000000000000000000000000000000029a2241af62c0000c0",
+      "expected": {
+        "intent": "Claim recovery funds",
+        "interpolatedIntent": "Claim 3 EKUBO",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "3 EKUBO" },
+          { "label": "Token (0x0 is ETH)", "value": "0x04C46E830Bb56ce22735d5d8Fc9CB90309317d0f" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }
+        ]
+      }
+    },
+    {
+      "description": "Register the claimant's agreement and withdraw two assets",
+      "rawTx": "0x02f9030e01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380b902e4ac9650d80000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c4fdd25411000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064996cba680000000000000000000000002222222222222222222222222222222222222222000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000001312d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064996cba680000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003782dace9d9000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch recovery actions",
+        "interpolatedIntent": "Batch recovery actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Submit claim agreement",
+              "interpolatedIntent": "Submit claim agreement",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Claimant", "value": "0x1111111111111111111111111111111111111111" },
+                {
+                  "label": "Signature",
+                  "value": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Claim recovery funds",
+              "interpolatedIntent": "Claim 1.25 USDC",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Amount", "value": "1.25 USDC" },
+                { "label": "Token (0x0 is ETH)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+                { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Claim recovery funds",
+              "interpolatedIntent": "Claim 0.25 ETH",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Amount", "value": "0.25 ETH" },
+                { "label": "Token (0x0 is ETH)", "value": "0x0000000000000000000000000000000000000000" },
+                { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Permanently close all claims",
+      "rawTx": "0x02ec01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca638084430a1246c0",
+      "expected": {
+        "intent": "Permanently end claims",
+        "interpolatedIntent": "Permanently end claims",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Return all remaining USDC to the fund owner",
+      "rawTx": "0x02f84c01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380a4fa89401a000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48c0",
+      "expected": {
+        "intent": "Refund balance to fund owner",
+        "interpolatedIntent": "Refund balance to fund owner",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Token (0x0 is ETH)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }]
+      }
+    },
+    {
+      "description": "Return all remaining ETH to the fund owner",
+      "rawTx": "0x02f84c01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380a4fa89401a0000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Refund balance to fund owner",
+        "interpolatedIntent": "Refund balance to fund owner",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Token (0x0 is ETH)", "value": "0x0000000000000000000000000000000000000000" }]
+      }
+    },
+    {
+      "description": "Transfer contract ownership",
+      "rawTx": "0x02f84c01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380a4f2fde38b0000000000000000000000003333333333333333333333333333333333333333c0",
+      "expected": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "New owner", "value": "0x3333333333333333333333333333333333333333" }]
+      }
+    },
+    {
+      "description": "Renounce ownership",
+      "rawTx": "0x02ec01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca638084715018a6c0",
+      "expected": { "intent": "Renounce ownership", "interpolatedIntent": "Renounce ownership", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Request ownership handover",
+      "rawTx": "0x02ec01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca63808425692962c0",
+      "expected": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Cancel ownership handover",
+      "rawTx": "0x02ec01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca63808454d1f13dc0",
+      "expected": {
+        "intent": "Cancel ownership handover",
+        "interpolatedIntent": "Cancel ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Complete ownership handover",
+      "rawTx": "0x02f84c01808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6380a4f04e283e0000000000000000000000003333333333333333333333333333333333333333c0",
+      "expected": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Pending owner", "value": "0x3333333333333333333333333333333333333333" }]
+      }
+    },
+    {
+      "description": "Show native value attached to an ownership request",
+      "rawTx": "0x02f301808405f5e1008459682f00830493e0945e1da6d39d2aa65b4739ece2cde1ae77d22eca6387038d7ea4c680008425692962c0",
+      "expected": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Transaction value", "value": "0.001 ETH" }]
+      }
+    }
+  ]
+}

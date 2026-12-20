@@ -1,0 +1,110 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc20-tokens.json",
+  "context": {
+    "$id": "Ekubo Stock Liquidity Token",
+    "contract": {
+      "deployments": [
+        { "chainId": 4663, "address": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+        { "chainId": 46630, "address": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Stock Liquidity Token" },
+  "display": {
+    "formats": {
+      "mint(address recipient, uint128 amount)": {
+        "intent": "Mint STONX",
+        "interpolatedIntent": "Mint {amount}",
+        "fields": [
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "@.to" }, "visible": "always" },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)": {
+        "intent": "Submit spending permit",
+        "interpolatedIntent": "Submit spending permit",
+        "fields": [
+          {
+            "path": "owner",
+            "label": "Owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "spender",
+            "label": "Spender",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "value",
+            "label": "Max spending amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "@.to",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": "always"
+          },
+          { "path": "deadline", "label": "Valid until", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "v", "label": "Signature v", "format": "raw", "visible": "optional" },
+          { "path": "r", "label": "Signature r", "format": "raw", "visible": "optional" },
+          { "path": "s", "label": "Signature s", "format": "raw", "visible": "optional" }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer contract ownership",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Transfer ownership"
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce ownership",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Renounce ownership"
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request ownership handover",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Request ownership handover"
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership handover",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Cancel ownership handover"
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete ownership handover",
+        "fields": [
+          {
+            "path": "pendingOwner",
+            "label": "Pending owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Complete ownership handover"
+      }
+    }
+  }
+}
