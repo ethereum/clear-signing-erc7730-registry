@@ -3,16 +3,91 @@
   "descriptor": "../calldata-Ve33Periphery.json",
   "tests": [
     {
-      "description": "Schedule STONX emissions for one day",
-      "rawTx": "0xf88b80843b9aca00830f4240941d834b70c33facebdb05af3c9c78da396f5d0e2680b8642f5e92e1000000000000000000000000000000000000000000000000000000006b49d200000000000000000000000000000000000000000000000000000000006b4b2380000000000000000000000000000000000000000000041ca7e961012f684bda128212378080",
+      "description": "Schedule STONX emissions between aligned timestamps",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850941d834b70c33facebdb05af3c9c78da396f5d0e2680b8642f5e92e1000000000000000000000000000000000000000000000000000000006b400000000000000000000000000000000000000000000000000000000000006b5000000000000000000000000000000000000000000000000056bc75e2d63100000000c0",
       "expected": {
         "intent": "Schedule Ve33 emissions",
         "interpolatedIntent": "Schedule STONX emissions",
         "owner": "Ekubo Protocol",
         "fields": [
-          { "label": "Start time", "value": "2027-01-15 08:00:00Z" },
-          { "label": "End time", "value": "2027-01-16 08:00:00Z" },
-          { "label": "Reward rate (Q32)", "value": "4971026962962962962962962" }
+          { "label": "Start (past = now)", "value": "2027-01-07 21:13:36Z" },
+          { "label": "End time", "value": "2027-01-20 00:29:52Z" },
+          { "label": "Rate per sec (Q32)", "value": "409600000000000000000000" }
+        ]
+      }
+    },
+    {
+      "description": "Refund the remaining native balance to the caller",
+      "rawTx": "0x02ed82123780830186a0843b9aca00830cf850941d834b70c33facebdb05af3c9c78da396f5d0e26808441865270c0",
+      "expected": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Start STONX emissions immediately with a zero start time",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850941d834b70c33facebdb05af3c9c78da396f5d0e2680b8642f5e92e10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b8000000000000000000000000000000000000000000000000000001000000000000000c0",
+      "expected": {
+        "intent": "Schedule Ve33 emissions",
+        "interpolatedIntent": "Schedule STONX emissions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Start (past = now)", "value": "1970-01-01 00:00:00Z" },
+          { "label": "End time", "value": "2027-02-25 10:18:40Z" },
+          { "label": "Rate per sec (Q32)", "value": "1152921504606846976" }
+        ]
+      }
+    },
+    {
+      "description": "Schedule STONX emissions for the next interval",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850941d834b70c33facebdb05af3c9c78da396f5d0e2680b8642f5e92e1000000000000000000000000000000000000000000000000000000006b800000000000000000000000000000000000000000000000000000000000006b9000000000000000000000000000000000000000000000000000002000000000000000c0",
+      "expected": {
+        "intent": "Schedule Ve33 emissions",
+        "interpolatedIntent": "Schedule STONX emissions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Start (past = now)", "value": "2027-02-25 10:18:40Z" },
+          { "label": "End time", "value": "2027-03-09 13:34:56Z" },
+          { "label": "Rate per sec (Q32)", "value": "2305843009213693952" }
+        ]
+      }
+    },
+    {
+      "description": "Schedule two STONX emission streams on Robinhood Chain Testnet",
+      "rawTx": "0x02f901ef82b62680830186a0843b9aca00830cf850941d834b70c33facebdb05af3c9c78da396f5d0e2680b901c4ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000642f5e92e10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b80000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000642f5e92e1000000000000000000000000000000000000000000000000000000006b800000000000000000000000000000000000000000000000000000000000006b900000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch Ve33 emission actions",
+        "interpolatedIntent": "Ve33 emission batch",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Schedule Ve33 emissions",
+              "interpolatedIntent": "Schedule STONX emissions",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Start (past = now)", "value": "1970-01-01 00:00:00Z" },
+                { "label": "End time", "value": "2027-02-25 10:18:40Z" },
+                { "label": "Rate per sec (Q32)", "value": "1152921504606846976" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Schedule Ve33 emissions",
+              "interpolatedIntent": "Schedule STONX emissions",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Start (past = now)", "value": "2027-02-25 10:18:40Z" },
+                { "label": "End time", "value": "2027-03-09 13:34:56Z" },
+                { "label": "Rate per sec (Q32)", "value": "2305843009213693952" }
+              ]
+            }
+          }
         ]
       }
     }
