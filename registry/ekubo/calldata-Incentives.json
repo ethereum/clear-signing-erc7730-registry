@@ -1,0 +1,143 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Incentives",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xBe4C4C4e35DED081831A1f04e24E84dEFbA75fEC" },
+        { "chainId": 1, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 10, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 56, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 100, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 130, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 137, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 143, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 480, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 1301, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 4326, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 4663, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 4801, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 6343, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 8453, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 11124, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 42161, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 46630, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 57073, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 80002, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 84532, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 99901, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 421614, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 560048, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 763373, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 11155111, "address": "0xBe4C4C4e35DED081831A1f04e24E84dEFbA75fEC" },
+        { "chainId": 11155111, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" },
+        { "chainId": 11155420, "address": "0xC52D2656cb8C634263E6A15469588beB9C3Bb738" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Incentives" },
+  "display": {
+    "formats": {
+      "claim((address owner, address token, bytes32 root) key, (uint256 index, address account, uint128 amount) c, bytes32[] proof)": {
+        "intent": "Claim incentive",
+        "interpolatedIntent": "Claim {c.amount}",
+        "fields": [
+          {
+            "path": "c.amount",
+            "label": "Claim amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "key.token" },
+            "visible": "always"
+          },
+          {
+            "path": "c.account",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "key.owner",
+            "label": "Drop owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "key.token",
+            "label": "Reward token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "key.root", "label": "Merkle root", "format": "raw", "visible": "always" },
+          { "path": "c.index", "label": "Claim index", "format": "raw", "visible": "always" },
+          { "path": "proof.[]", "label": "Proof element", "format": "raw", "visible": "optional" }
+        ]
+      },
+      "fund((address owner, address token, bytes32 root) key, uint128 minimum)": {
+        "intent": "Top up incentive drop",
+        "interpolatedIntent": "Fund up to {minimum}",
+        "fields": [
+          {
+            "path": "minimum",
+            "label": "Funding target",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "key.token" },
+            "visible": "always"
+          },
+          {
+            "path": "key.owner",
+            "label": "Drop owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "key.token",
+            "label": "Reward token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "key.root", "label": "Merkle root", "format": "raw", "visible": "always" }
+        ]
+      },
+      "refund((address owner, address token, bytes32 root) key)": {
+        "intent": "Refund unclaimed incentives",
+        "interpolatedIntent": "Refund drop owner",
+        "fields": [
+          {
+            "path": "key.owner",
+            "label": "Drop owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "key.token",
+            "label": "Reward token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "key.root", "label": "Merkle root", "format": "raw", "visible": "always" }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch incentive actions",
+        "interpolatedIntent": "Batch incentive actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      }
+    }
+  }
+}
