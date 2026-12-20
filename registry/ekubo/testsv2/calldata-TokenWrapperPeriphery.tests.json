@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-TokenWrapperPeriphery.json",
+  "tests": [
+    {
+      "description": "Wrap underlying tokens for the caller",
+      "rawTx": "0x02f86d01808405f5e1008459682f008307a120942992e49d73cc97fbc69c5498f332984c9a89f5d680b8440df79c12000000000000000000000000444444444444444444444444444444444444444400000000000000000000000000000000000000000000000000000000001312d0c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Wrap underlying tokens",
+        "interpolatedIntent": "Wrap underlying tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Wrapper contract", "value": "0x4444444444444444444444444444444444444444" },
+          { "label": "Underlying amount", "value": "1250000 base units" },
+          { "label": "Payer", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Underlying token", "value": "Selected by wrapper" },
+          { "label": "Unlock time", "value": "Set by wrapper" },
+          { "label": "Redemption", "value": "Funds may be time-locked" }
+        ]
+      }
+    },
+    {
+      "description": "Wrap underlying tokens for an explicit recipient at the uint128 limit",
+      "rawTx": "0x02f88d01808405f5e1008459682f008307a120942992e49d73cc97fbc69c5498f332984c9a89f5d680b864bb6d7e960000000000000000000000004444444444444444444444444444444444444444000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000ffffffffffffffffffffffffffffffffc0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Wrap underlying tokens",
+        "interpolatedIntent": "Wrap underlying tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Wrapper contract", "value": "0x4444444444444444444444444444444444444444" },
+          { "label": "Underlying amount", "value": "340282366920938463463374607431768211455 base units" },
+          { "label": "Payer", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Underlying token", "value": "Selected by wrapper" },
+          { "label": "Unlock time", "value": "Set by wrapper" },
+          { "label": "Redemption", "value": "Funds may be time-locked" }
+        ]
+      }
+    },
+    {
+      "description": "Unwrap tokens for the caller",
+      "rawTx": "0x02f86d01808405f5e1008459682f008307a120942992e49d73cc97fbc69c5498f332984c9a89f5d680b84424721e57000000000000000000000000444444444444444444444444444444444444444400000000000000000000000000000000000000000000000000000000001312d0c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Redeem wrapped tokens",
+        "interpolatedIntent": "Redeem wrapped tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Wrapper contract", "value": "0x4444444444444444444444444444444444444444" },
+          { "label": "Wrapped amount", "value": "1250000 base units" },
+          { "label": "Payer", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Underlying token", "value": "Selected by wrapper" },
+          { "label": "Unlock time", "value": "Set by wrapper" },
+          { "label": "Redemption", "value": "Unlock required" }
+        ]
+      }
+    },
+    {
+      "description": "Unwrap tokens for an explicit recipient at the uint128 limit",
+      "rawTx": "0x02f88d01808405f5e1008459682f008307a120942992e49d73cc97fbc69c5498f332984c9a89f5d680b864b4ef585e0000000000000000000000004444444444444444444444444444444444444444000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000ffffffffffffffffffffffffffffffffc0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Redeem wrapped tokens",
+        "interpolatedIntent": "Redeem wrapped tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Wrapper contract", "value": "0x4444444444444444444444444444444444444444" },
+          { "label": "Wrapped amount", "value": "340282366920938463463374607431768211455 base units" },
+          { "label": "Payer", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Underlying token", "value": "Selected by wrapper" },
+          { "label": "Unlock time", "value": "Set by wrapper" },
+          { "label": "Redemption", "value": "Unlock required" }
+        ]
+      }
+    }
+  ]
+}
