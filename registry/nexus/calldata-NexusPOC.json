@@ -1,5 +1,6 @@
 {
   "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc721-nfts.json",
   "context": {
     "$id": "NEXUS Protocol POC",
     "contract": {
@@ -85,49 +86,30 @@
         "interpolatedIntent": "Renounce ownership of this contract FOREVER",
         "fields": []
       },
-      "setApprovalForAll(address operator,bool approved)": {
-        "intent": "Set operator for ALL artworks",
-        "interpolatedIntent": "{approved}: operator {operator} on ALL artworks of {@.to}",
-        "fields": [
-          { "path": "@.to", "label": "Collection", "format": "addressName", "params": { "types": ["collection"], "sources": ["local", "ens"] } },
-          { "path": "operator", "label": "Operator address", "format": "addressName", "params": { "types": ["contract"], "sources": ["local", "ens"] } },
-          { "path": "approved", "label": "Access rights", "format": "enum", "params": { "$ref": "$.metadata.enums.rights" } }
-        ]
+      "setApprovalForAll(address _operator, bool _approved)": {
+        "intent": "Manage operator rights for",
+        "interpolatedIntent": "{_approved}: operator {_operator} on ALL artworks of {@.to}"
       },
-      "approve(address to,uint256 tokenId)": {
-        "intent": "Approve one artwork",
-        "interpolatedIntent": "Approve {to} to transfer artwork {tokenId}",
-        "fields": [
-          { "path": "to", "label": "Operator address", "format": "addressName", "params": { "types": ["contract"], "sources": ["local", "ens"] } },
-          { "path": "tokenId", "label": "Artwork (tokenId)", "format": "raw" }
-        ]
+      "approve(address _approved, uint256 _tokenId)": {
+        "intent": "Approve operator for NFT",
+        "interpolatedIntent": "Approve {_approved} to transfer artwork {_tokenId}"
       },
-      "transferFrom(address from,address to,uint256 tokenId)": {
-        "intent": "Transfer artwork",
-        "interpolatedIntent": "Transfer artwork {tokenId} from {from} to {to}",
-        "fields": [
-          { "path": "from", "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-          { "path": "to", "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-          { "path": "tokenId", "label": "Artwork (tokenId)", "format": "raw" }
-        ]
+      "transferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "interpolatedIntent": "Transfer artwork {_tokenId} from {_from} to {_to}"
       },
-      "safeTransferFrom(address from,address to,uint256 tokenId)": {
-        "intent": "Transfer artwork",
-        "interpolatedIntent": "Transfer artwork {tokenId} from {from} to {to}",
-        "fields": [
-          { "path": "from", "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-          { "path": "to", "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-          { "path": "tokenId", "label": "Artwork (tokenId)", "format": "raw" }
-        ]
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "interpolatedIntent": "Transfer artwork {_tokenId} from {_from} to {_to}"
       },
-      "safeTransferFrom(address from,address to,uint256 tokenId,bytes data)": {
-        "intent": "Transfer artwork",
-        "interpolatedIntent": "Transfer artwork {tokenId} from {from} to {to}",
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId, bytes data)": {
+        "intent": "Send NFT",
+        "interpolatedIntent": "Transfer artwork {_tokenId} from {_from} to {_to}",
         "fields": [
-          { "path": "from", "label": "From", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-          { "path": "to", "label": "To", "format": "addressName", "params": { "types": ["eoa"], "sources": ["local", "ens"] } },
-          { "path": "tokenId", "label": "Artwork (tokenId)", "format": "raw" },
-          { "path": "data", "label": "Extra data", "format": "raw" }
+          { "path": "_from", "$ref": "$.display.definitions.from" },
+          { "path": "_to", "$ref": "$.display.definitions.to" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId" },
+          { "path": "data", "label": "Data", "format": "raw" }
         ]
       }
     }
