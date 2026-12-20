@@ -11,19 +11,443 @@
   },
   "tests": [
     {
-      "rawTx": "0x02f901100102843b9aca00843b9aca00830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8a4755db1cf000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000000002710c080a0e4835161874768a1f3ed18ed9c835578c4a6225a20c70378cde0a10edb933c26a05e605b3ea9ae4b5d26005c7f69484f6df81177394b09de6d9e2fee1bbb94d96b",
-      "txHash": "0x275370011235e46e24021de86a23f35e6a59f72549496f47af8a70471f2fb649",
       "description": "Create a USDC to WETH DCA order",
+      "rawTx": "0x02f901100102843b9aca00843b9aca00830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8a4755db1cf000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000000002710c080a0e4835161874768a1f3ed18ed9c835578c4a6225a20c70378cde0a10edb933c26a05e605b3ea9ae4b5d26005c7f69484f6df81177394b09de6d9e2fee1bbb94d96b",
       "expected": {
         "intent": "Create DCA order",
-        "interpolatedIntent": "Sell 1000000",
+        "interpolatedIntent": "Create DCA order",
         "owner": "Ekubo Protocol",
         "fields": [
-          { "label": "Order token 0", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
-          { "label": "Order token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
-          { "label": "Sell amount", "value": "1000000" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Sell base units", "value": "1000000" },
           { "label": "Maximum sale rate", "value": "10000" },
-          { "label": "Order config", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" }
+          { "label": "Start (Unix time)", "value": "0 s" },
+          { "label": "End (Unix time)", "value": "0 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x0000000000000000" }
+        ]
+      },
+      "txHash": "0x275370011235e46e24021de86a23f35e6a59f72549496f47af8a70471f2fb649"
+    },
+    {
+      "description": "Sell USDC for WETH on Optimism using the recompiled manager",
+      "rawTx": "0x02f8cc0a80830186a0841dcd6500830b71b0949bb520b6192f71ec3d015c8a74f914f9c94bf79480b8a4755db1cf0000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff85000000000000000000000000420000000000000000000000000000000000000600068db8bac710cb0000000000000000000000006b49d200000000006b4b238000000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000011f71fb0450c0",
+      "expected": {
+        "intent": "Create DCA order",
+        "interpolatedIntent": "Create DCA order",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85" },
+          { "label": "Token 1", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Sell base units", "value": "1000000" },
+          { "label": "Maximum sale rate", "value": "1234567890000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Sell USDC with a rate limit on Base",
+      "rawTx": "0x02f8ce82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8a4755db1cf0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b238000000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000011f71fb0450c0",
+      "expected": {
+        "intent": "Create DCA order",
+        "interpolatedIntent": "Create DCA order",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Sell base units", "value": "1000000" },
+          { "label": "Maximum sale rate", "value": "1234567890000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Increase a USDC order",
+      "rawTx": "0x02f8ee82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8c4868ca2b1000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b2380000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000011f71fb0450c0",
+      "expected": {
+        "intent": "Increase DCA order",
+        "interpolatedIntent": "Increase DCA order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Added base units", "value": "500000" },
+          { "label": "Maximum sale rate", "value": "1234567890000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Reduce the sale rate and refund the caller",
+      "rawTx": "0x02f8ce82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8a43a8638a5000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b23800000000000000000000000000000000000000000000000000000000000002710c0",
+      "expected": {
+        "intent": "Reduce DCA order",
+        "interpolatedIntent": "Reduce order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Sale rate decrease", "value": "10000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Collect proceeds for the caller",
+      "rawTx": "0x02f8ae82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b884e8238beb000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b2380c0",
+      "expected": {
+        "intent": "Collect DCA proceeds",
+        "interpolatedIntent": "Collect order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Reduce the sale rate and send the refund to a recipient",
+      "rawTx": "0x02f8ee82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8c4217103b8000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b238000000000000000000000000000000000000000000000000000000000000027100000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Reduce DCA order",
+        "interpolatedIntent": "Reduce order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Refund recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Sale rate decrease", "value": "10000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Collect proceeds for a specific recipient",
+      "rawTx": "0x02f8ce82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8a453b1b0e3000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b23800000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Collect DCA proceeds",
+        "interpolatedIntent": "Collect order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Execute pending virtual orders and refresh order details",
+      "rawTx": "0x02f8ae82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b88416d9ee31000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0100000000000000000000006b49d200000000006b4b2380c0",
+      "expected": {
+        "intent": "Refresh DCA order state",
+        "interpolatedIntent": "Refresh DCA order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" }
+        ]
+      }
+    },
+    {
+      "description": "Burn the NFT without withdrawing proceeds",
+      "rawTx": "0x02f84d82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480a442966c68000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT 42 without payout",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Order ID", "value": "42" }]
+      }
+    },
+    {
+      "description": "Return the remaining native balance to the caller",
+      "rawTx": "0x02ed82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b4808441865270c0",
+      "from": "0x2222222222222222222222222222222222222222",
+      "expected": {
+        "intent": "Refund unused native token",
+        "interpolatedIntent": "Refund unused native token",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }]
+      }
+    },
+    {
+      "description": "Approve an operator for one order",
+      "rawTx": "0x02f86e82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b844095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Approve order NFT",
+        "interpolatedIntent": "Approve order NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Approved account", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Order ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Grant access to all order NFTs",
+      "rawTx": "0x02f86e82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b844a22cb46500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Manage order NFT access",
+        "interpolatedIntent": "Set access to all orders",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Operator access", "value": "Grant all" }
+        ]
+      }
+    },
+    {
+      "description": "Revoke access to all order NFTs",
+      "rawTx": "0x02f86e82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b844a22cb46500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Manage order NFT access",
+        "interpolatedIntent": "Set access to all orders",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Operator access", "value": "Revoke all" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer an order NFT",
+      "rawTx": "0x02f88e82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b86423b872dd00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Transfer order NFT",
+        "interpolatedIntent": "Transfer order NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Order ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an order NFT",
+      "rawTx": "0x02f88e82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b86442842e0e00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Transfer order NFT",
+        "interpolatedIntent": "Transfer order NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Order ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an order NFT with data",
+      "rawTx": "0x02f8ee82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b8c4b88d4fde00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Transfer order NFT",
+        "interpolatedIntent": "Transfer order NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Order ID", "value": "42" },
+          { "label": "Transfer data", "value": "0x1234" }
+        ]
+      }
+    },
+    {
+      "description": "Mint an order NFT",
+      "rawTx": "0x02ed82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480841249c58bc0",
+      "expected": { "intent": "Mint order NFT", "interpolatedIntent": "Mint order NFT", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Mint an order NFT with a chosen salt",
+      "rawTx": "0x02f84d82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480a4adf2cead000000000000000000000000000000000000000000000000000000000000007bc0",
+      "expected": {
+        "intent": "Mint salted order NFT",
+        "interpolatedIntent": "Mint salted order NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Salt", "value": "0x000000000000000000000000000000000000000000000000000000000000007b" }]
+      }
+    },
+    {
+      "description": "Update order NFT metadata",
+      "rawTx": "0x02f9014f82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480b901240890d80c000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000c456b75626f204f726465727300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006656b754443410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b68747470733a2f2f6578616d706c652e6f72672f6f72646572732f0000000000c0",
+      "expected": {
+        "intent": "Update NFT metadata",
+        "interpolatedIntent": "Update NFT metadata",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Name", "value": "Ekubo Orders" },
+          { "label": "Symbol", "value": "ekuDCA" },
+          { "label": "Base URL", "value": "https://example.org/orders/" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer contract ownership",
+      "rawTx": "0x02f84d82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480a4f2fde38b0000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "New owner", "value": "0x1111111111111111111111111111111111111111" }]
+      }
+    },
+    {
+      "description": "Renounce contract ownership",
+      "rawTx": "0x02ed82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b48084715018a6c0",
+      "expected": { "intent": "Renounce ownership", "interpolatedIntent": "Renounce ownership", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Request ownership handover",
+      "rawTx": "0x02ed82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b4808425692962c0",
+      "expected": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Cancel a pending ownership request",
+      "rawTx": "0x02ed82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b4808454d1f13dc0",
+      "expected": {
+        "intent": "Cancel ownership handover",
+        "interpolatedIntent": "Cancel ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Complete ownership handover",
+      "rawTx": "0x02f84d82210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b480a4f04e283e0000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Pending owner", "value": "0x1111111111111111111111111111111111111111" }]
+      }
+    },
+    {
+      "description": "Offer native ETH for USDC",
+      "rawTx": "0x02f8d382210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b485e8d4a51000b8a4755db1cf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0000000000000000000000006b49d200000000006b4b2380000000000000000000000000000000000000000000000000000000e8d4a510000000000000000000000000000000000000000000000000000214e8348c4f0000c0",
+      "expected": {
+        "intent": "Create DCA order",
+        "interpolatedIntent": "Create DCA order",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Sell base units", "value": "1000000000000" },
+          { "label": "Maximum sale rate", "value": "150000000000000000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" },
+          { "label": "Transaction value", "value": "0.000001 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Add native ETH to an existing order",
+      "rawTx": "0x02f8f482210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b48601d1a94a2000b8c4868ca2b1000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0000000000000000000000006b49d200000000006b4b2380000000000000000000000000000000000000000000000000000001d1a94a20000000000000000000000000000000000000000000000000000214e8348c4f0000c0",
+      "expected": {
+        "intent": "Increase DCA order",
+        "interpolatedIntent": "Increase DCA order 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order ID", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Added base units", "value": "2000000000000" },
+          { "label": "Maximum sale rate", "value": "150000000000000000" },
+          { "label": "Start (Unix time)", "value": "1800000000 s" },
+          { "label": "End (Unix time)", "value": "1800086400 s" },
+          { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" },
+          { "label": "Transaction value", "value": "0.000002 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Fund two ETH orders in one multicall",
+      "rawTx": "0x02f9029582210580830186a0841dcd6500830b71b0943325428adb409c239e88ca472f50b0efe00e98b48602ba7def3000b90264ac9650d8000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000a4755db1cf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0000000000000000000000006b49d200000000006b4b2380000000000000000000000000000000000000000000000000000000e8d4a510000000000000000000000000000000000000000000000000000214e8348c4f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c4868ca2b1000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300068db8bac710cb0000000000000000000000006b49d200000000006b4b2380000000000000000000000000000000000000000000000000000001d1a94a20000000000000000000000000000000000000000000000000000214e8348c4f000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch order actions",
+        "interpolatedIntent": "Batch order actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Create DCA order",
+              "interpolatedIntent": "Create DCA order",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+                { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+                { "label": "Direction", "value": "Token 0 to token 1" },
+                { "label": "Sell base units", "value": "1000000000000" },
+                { "label": "Maximum sale rate", "value": "150000000000000000" },
+                { "label": "Start (Unix time)", "value": "1800000000 s" },
+                { "label": "End (Unix time)", "value": "1800086400 s" },
+                { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" },
+                { "label": "Transaction value", "value": "0.000003 ETH" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Increase DCA order",
+              "interpolatedIntent": "Increase DCA order 42",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Order ID", "value": "42" },
+                { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+                { "label": "Token 1", "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+                { "label": "Direction", "value": "Token 0 to token 1" },
+                { "label": "Added base units", "value": "2000000000000" },
+                { "label": "Maximum sale rate", "value": "150000000000000000" },
+                { "label": "Start (Unix time)", "value": "1800000000 s" },
+                { "label": "End (Unix time)", "value": "1800086400 s" },
+                { "label": "Fee (Q0.64 hex)", "value": "0x00068db8bac710cb" },
+                { "label": "Transaction value", "value": "0.000003 ETH" }
+              ]
+            }
+          },
+          { "label": "Transaction value", "value": "0.000003 ETH" }
         ]
       }
     }
