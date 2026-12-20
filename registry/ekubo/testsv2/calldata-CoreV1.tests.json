@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-CoreV1.json",
+  "dataProvider": { "tokens": { "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { "symbol": "USDC", "decimals": 6, "name": "USD Coin" } } },
+  "tests": [
+    {
+      "description": "Withdraw ERC-20 protocol fees to a recipient",
+      "rawTx": "0x02f88d01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa880b8643d512514000000000000000000000000abababababababababababababababababababab000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000075bb291c0",
+      "expected": {
+        "intent": "Withdraw V1 protocol fees",
+        "interpolatedIntent": "Withdraw V1 fees of 123.450001 USDC",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Authority", "value": "Core owner only" },
+          { "label": "Token", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Amount", "value": "123.450001 USDC" },
+          { "label": "Recipient", "value": "0xABaBaBaBABabABabAbAbABAbABabababaBaBABaB" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw native ETH protocol fees to a recipient",
+      "rawTx": "0x02f88d01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa880b8643d512514000000000000000000000000abababababababababababababababababababab0000000000000000000000000000000000000000000000000000eeeeee00000000000000000000000000000000000000000000000000000000038e67796b9000c0",
+      "expected": {
+        "intent": "Withdraw V1 protocol fees",
+        "interpolatedIntent": "Withdraw V1 fees of 0.001001 ETH",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Authority", "value": "Core owner only" },
+          { "label": "Token", "value": "0x0000000000000000000000000000eeEEee000000" },
+          { "label": "Amount", "value": "0.001001 ETH" },
+          { "label": "Recipient", "value": "0xABaBaBaBABabABabAbAbABAbABabababaBaBABaB" }
+        ]
+      }
+    },
+    {
+      "description": "Request a 48-hour handover to the caller",
+      "rawTx": "0x02ec01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa8808425692962c0",
+      "expected": {
+        "intent": "Request V1 ownership",
+        "interpolatedIntent": "Request V1 ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Request", "value": "Caller may receive ownership if approved within 48 hours" }
+        ]
+      }
+    },
+    {
+      "description": "Cancel the caller's own handover request",
+      "rawTx": "0x02ec01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa8808454d1f13dc0",
+      "expected": {
+        "intent": "Cancel V1 ownership request",
+        "interpolatedIntent": "Cancel V1 ownership request",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Request", "value": "Cancel the caller's handover request" }
+        ]
+      }
+    },
+    {
+      "description": "Accept the pending owner's handover request",
+      "rawTx": "0x02f84c01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa880a4f04e283e000000000000000000000000ababababababababababababababababababababc0",
+      "expected": {
+        "intent": "Complete V1 handover",
+        "interpolatedIntent": "Complete V1 handover",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Authority", "value": "Core owner only" },
+          { "label": "New owner", "value": "0xABaBaBaBABabABabAbAbABAbABabababaBaBABaB" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer ownership directly without a handover request",
+      "rawTx": "0x02f84c01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa880a4f2fde38b000000000000000000000000bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcc0",
+      "expected": {
+        "intent": "Transfer V1 ownership",
+        "interpolatedIntent": "Transfer V1 ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Authority", "value": "Core owner only" },
+          { "label": "New owner", "value": "0xBcbcbCbcbCBcBCbcBcBCBCbcbCbcbcBCbCBcbCbC" }
+        ]
+      }
+    },
+    {
+      "description": "Show attached ETH separately from the ownership transfer",
+      "rawTx": "0x02f85301808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa88708e1bc9bf04000a4f2fde38b000000000000000000000000bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcc0",
+      "expected": {
+        "intent": "Transfer V1 ownership",
+        "interpolatedIntent": "Transfer V1 ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Authority", "value": "Core owner only" },
+          { "label": "New owner", "value": "0xBcbcbCbcbCBcBCbcBcBCBCbcbCbcbcBCbCBcbCbC" },
+          { "label": "Attached value", "value": "0.0025 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Show the irreversible loss of owner privileges",
+      "rawTx": "0x02ec01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa88084715018a6c0",
+      "expected": {
+        "intent": "Renounce V1 ownership",
+        "interpolatedIntent": "Renounce V1 ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Authority", "value": "Core owner only" },
+          { "label": "Consequence", "value": "Permanently disable owner actions and protocol fee withdrawals" }
+        ]
+      }
+    },
+    {
+      "description": "Register the calling address with a mix of pre- and post-operation hooks",
+      "rawTx": "0x02f9012e01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa880b90104de6f935f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Register V1 extension",
+        "interpolatedIntent": "Register V1 extension",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Registration", "value": "Permanently register the caller's address" },
+          { "label": "Before pool init", "value": "true" },
+          { "label": "After pool init", "value": "false" },
+          { "label": "Before swap", "value": "true" },
+          { "label": "After swap", "value": "false" },
+          { "label": "Before position edit", "value": "false" },
+          { "label": "After position edit", "value": "true" },
+          { "label": "Before fee claim", "value": "true" },
+          { "label": "After fee claim", "value": "false" }
+        ]
+      }
+    },
+    {
+      "description": "Show the complementary hook selection for the calling address",
+      "rawTx": "0x02f9012e01808405f5e1008459682f008307a1209439d8ab62fcaa5b466eb8397187732b6ba455aaa880b90104de6f935f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Register V1 extension",
+        "interpolatedIntent": "Register V1 extension",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired" },
+          { "label": "Registration", "value": "Permanently register the caller's address" },
+          { "label": "Before pool init", "value": "false" },
+          { "label": "After pool init", "value": "true" },
+          { "label": "Before swap", "value": "false" },
+          { "label": "After swap", "value": "true" },
+          { "label": "Before position edit", "value": "true" },
+          { "label": "After position edit", "value": "false" },
+          { "label": "Before fee claim", "value": "false" },
+          { "label": "After fee claim", "value": "true" }
+        ]
+      }
+    }
+  ]
+}
