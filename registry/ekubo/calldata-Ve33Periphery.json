@@ -15,33 +15,42 @@
     "constants": { "rewardToken": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" }
   },
   "display": {
+    "definitions": { "nativeValue": { "label": "Transaction value", "format": "amount" } },
     "formats": {
       "scheduleEmissions(uint64 startTime, uint64 endTime, uint160 rewardRate)": {
         "intent": "Schedule Ve33 emissions",
         "interpolatedIntent": "Schedule STONX emissions",
         "fields": [
-          { "path": "startTime", "label": "Start time", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "startTime",
+            "label": "Start (past = now)",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
           { "path": "endTime", "label": "End time", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
-          { "path": "rewardRate", "label": "Reward rate (Q32)", "format": "raw", "visible": "always" }
+          { "path": "rewardRate", "label": "Rate per sec (Q32)", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "multicall(bytes[] data)": {
         "intent": "Batch Ve33 emission actions",
         "interpolatedIntent": "Ve33 emission batch",
-        "fields": [{ "path": "data.[]", "label": "Action", "format": "calldata", "params": { "calleePath": "@.to" }, "visible": "always" }]
-      },
-      "refundNativeToken()": {
-        "intent": "Refund unused native token",
-        "interpolatedIntent": "Refund native token",
         "fields": [
           {
-            "path": "@.from",
-            "label": "Recipient",
-            "format": "addressName",
-            "params": { "types": ["wallet", "eoa"] },
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
+      },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
       }
     }
   }

@@ -12,9 +12,11 @@
     "owner": "Ekubo Protocol",
     "contractName": "Ekubo Vote-Escrow Token",
     "info": { "url": "https://ekubo.org" },
-    "constants": { "stakeToken": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" }
+    "constants": { "stakeToken": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+    "enums": { "rights": { "true": "Grant all", "false": "Revoke all" } }
   },
   "display": {
+    "definitions": { "nativeValue": { "label": "Transaction value", "format": "amount" } },
     "formats": {
       "stake(uint128 amount, uint64 end)": {
         "intent": "Create vote-escrow stake",
@@ -27,7 +29,8 @@
             "params": { "token": "$.metadata.constants.stakeToken" },
             "visible": "always"
           },
-          { "path": "end", "label": "Stake end", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" }
+          { "path": "end", "label": "Stake end", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "stake(uint128 amount, uint64 end, bytes32 salt)": {
@@ -42,7 +45,8 @@
             "visible": "always"
           },
           { "path": "end", "label": "Stake end", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
-          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" }
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "stakeForDuration(uint128 amount, uint32 duration)": {
@@ -56,7 +60,8 @@
             "params": { "token": "$.metadata.constants.stakeToken" },
             "visible": "always"
           },
-          { "path": "duration", "label": "Stake duration", "format": "duration", "visible": "always" }
+          { "path": "duration", "label": "Stake duration", "format": "duration", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "stakeForDuration(uint128 amount, uint32 duration, bytes32 salt)": {
@@ -71,26 +76,15 @@
             "visible": "always"
           },
           { "path": "duration", "label": "Stake duration", "format": "duration", "visible": "always" },
-          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" }
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "stakeMaxDuration(uint128 amount)": {
-        "intent": "Create maximum stake",
-        "interpolatedIntent": "Stake {amount}",
+        "intent": "Lock stake for 1460 days",
+        "interpolatedIntent": "Lock {amount} for 1460 days",
         "fields": [
-          {
-            "path": "amount",
-            "label": "Amount",
-            "format": "tokenAmount",
-            "params": { "token": "$.metadata.constants.stakeToken" },
-            "visible": "always"
-          }
-        ]
-      },
-      "stakeMaxDuration(uint128 amount, bytes32 salt)": {
-        "intent": "Create maximum stake",
-        "interpolatedIntent": "Stake {amount}",
-        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution", "format": "raw", "visible": "always" },
           {
             "path": "amount",
             "label": "Amount",
@@ -98,7 +92,23 @@
             "params": { "token": "$.metadata.constants.stakeToken" },
             "visible": "always"
           },
-          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" }
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "stakeMaxDuration(uint128 amount, bytes32 salt)": {
+        "intent": "Lock stake for 1460 days",
+        "interpolatedIntent": "Lock {amount} for 1460 days",
+        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution", "format": "raw", "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.stakeToken" },
+            "visible": "always"
+          },
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "stakeAndVote(uint128 amount, uint64 end, bytes32 salt, (address token0, address token1, bytes32 config) poolKey, uint64 swapFee)": {
@@ -127,15 +137,22 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
           { "path": "swapFee", "label": "Swap fee (Q64)", "format": "raw", "visible": "always" },
-          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" }
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "optional" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "increaseStakeAmount(uint256 veId, uint128 amount)": {
         "intent": "Increase vote-escrow stake",
         "interpolatedIntent": "Add {amount} to stake",
         "fields": [
+          {
+            "label": "Voter fees",
+            "value": "Unclaimed fees are lost if voting weight drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
           {
             "path": "amount",
@@ -143,29 +160,54 @@
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.stakeToken" },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "extendStake(uint256 veId, uint64 end)": {
         "intent": "Extend vote-escrow stake",
         "interpolatedIntent": "Extend stake {veId}",
         "fields": [
+          {
+            "label": "Voter fees",
+            "value": "Extending clears the vote and forfeits unclaimed fees",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
-          { "path": "end", "label": "New stake end", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" }
+          { "path": "end", "label": "New stake end", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "extendStakeForDuration(uint256 veId, uint32 duration)": {
         "intent": "Extend vote-escrow stake",
         "interpolatedIntent": "Extend stake {veId}",
         "fields": [
+          {
+            "label": "Voter fees",
+            "value": "Extending clears the vote and forfeits unclaimed fees",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
-          { "path": "duration", "label": "New stake duration", "format": "duration", "visible": "always" }
+          { "path": "duration", "label": "New stake duration", "format": "duration", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "extendStakeMaxDuration(uint256 veId)": {
-        "intent": "Extend vote-escrow stake",
-        "interpolatedIntent": "Extend stake {veId}",
-        "fields": [{ "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" }]
+        "intent": "Extend lock to 1460 days",
+        "interpolatedIntent": "Lock #{veId} for 1460 days",
+        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution", "format": "raw", "visible": "always" },
+          {
+            "label": "Voter fees",
+            "value": "Extending clears the vote and forfeits unclaimed fees",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
       },
       "claimPoolFeesAndExtendStake(uint256 veId, uint64 end, (address token0, address token1, bytes32 config) poolKey, address recipient)": {
         "intent": "Claim fees and extend",
@@ -194,7 +236,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndExtendStakeForDuration(uint256 veId, uint32 duration, (address token0, address token1, bytes32 config) poolKey, address recipient)": {
@@ -224,13 +267,15 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndExtendStakeMaxDuration(uint256 veId, (address token0, address token1, bytes32 config) poolKey, address recipient)": {
-        "intent": "Claim fees and extend",
-        "interpolatedIntent": "Claim fees + extend {veId}",
+        "intent": "Claim fees and lock 1460 days",
+        "interpolatedIntent": "Claim and lock for 1460 days",
         "fields": [
+          { "label": "Lock term", "value": "1460 days from execution", "format": "raw", "visible": "always" },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
           {
             "path": "recipient",
@@ -253,7 +298,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndExtendStakeToSelf(uint256 veId, uint64 end, (address token0, address token1, bytes32 config) poolKey)": {
@@ -276,7 +322,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndExtendStakeToSelfForDuration(uint256 veId, uint32 duration, (address token0, address token1, bytes32 config) poolKey)": {
@@ -299,13 +346,15 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndExtendStakeToSelfMaxDuration(uint256 veId, (address token0, address token1, bytes32 config) poolKey)": {
-        "intent": "Claim fees and extend",
-        "interpolatedIntent": "Claim fees + extend {veId}",
+        "intent": "Claim fees and lock 1460 days",
+        "interpolatedIntent": "Claim and lock for 1460 days",
         "fields": [
+          { "label": "Lock term", "value": "1460 days from execution", "format": "raw", "visible": "always" },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
           {
             "path": "poolKey.token0",
@@ -321,13 +370,20 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "splitStake(uint256 veId, uint128 amount)": {
         "intent": "Split vote-escrow stake",
         "interpolatedIntent": "Split {amount}",
         "fields": [
+          {
+            "label": "Voter fees",
+            "value": "Unclaimed fees are lost if the source vote drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "veId", "label": "Source stake ID", "format": "raw", "visible": "always" },
           {
             "path": "amount",
@@ -335,13 +391,20 @@
             "format": "tokenAmount",
             "params": { "token": "$.metadata.constants.stakeToken" },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "splitStake(uint256 veId, uint128 amount, bytes32 salt)": {
         "intent": "Split vote-escrow stake",
         "interpolatedIntent": "Split {amount}",
         "fields": [
+          {
+            "label": "Voter fees",
+            "value": "Unclaimed fees are lost if the source vote drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "veId", "label": "Source stake ID", "format": "raw", "visible": "always" },
           {
             "path": "amount",
@@ -350,21 +413,43 @@
             "params": { "token": "$.metadata.constants.stakeToken" },
             "visible": "always"
           },
-          { "path": "salt", "label": "New stake salt", "format": "raw", "visible": "optional" }
+          { "path": "salt", "label": "New stake salt", "format": "raw", "visible": "optional" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "mergeStakes(uint256 fromVeId, uint256 toVeId)": {
         "intent": "Merge vote-escrow stakes",
         "interpolatedIntent": "Merge stake {fromVeId}",
         "fields": [
+          { "label": "Source NFT", "value": "Burned when its stake moves to the destination", "format": "raw", "visible": "always" },
+          {
+            "label": "Voter fees",
+            "value": "Merging forfeits unclaimed fees on the source stake",
+            "format": "raw",
+            "visible": "always"
+          },
+          {
+            "label": "Destination fees",
+            "value": "Unclaimed fees are lost if the destination vote drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "fromVeId", "label": "Source stake ID", "format": "raw", "visible": "always" },
-          { "path": "toVeId", "label": "Destination stake ID", "format": "raw", "visible": "always" }
+          { "path": "toVeId", "label": "Destination stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndMergeStakes(uint256 fromVeId, uint256 toVeId, (address token0, address token1, bytes32 config) poolKey, address recipient)": {
         "intent": "Claim fees and merge",
         "interpolatedIntent": "Claim fees + merge {fromVeId}",
         "fields": [
+          { "label": "Source NFT", "value": "Burned when its stake moves to the destination", "format": "raw", "visible": "always" },
+          {
+            "label": "Destination fees",
+            "value": "Unclaimed fees are lost if the destination vote drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "fromVeId", "label": "Source stake ID", "format": "raw", "visible": "always" },
           { "path": "toVeId", "label": "Destination stake ID", "format": "raw", "visible": "always" },
           {
@@ -388,13 +473,21 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesAndMergeStakesToSelf(uint256 fromVeId, uint256 toVeId, (address token0, address token1, bytes32 config) poolKey)": {
         "intent": "Claim fees and merge",
         "interpolatedIntent": "Claim fees + merge {fromVeId}",
         "fields": [
+          { "label": "Source NFT", "value": "Burned when its stake moves to the destination", "format": "raw", "visible": "always" },
+          {
+            "label": "Destination fees",
+            "value": "Unclaimed fees are lost if the destination vote drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
           { "path": "fromVeId", "label": "Source stake ID", "format": "raw", "visible": "always" },
           { "path": "toVeId", "label": "Destination stake ID", "format": "raw", "visible": "always" },
           {
@@ -411,13 +504,15 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "withdrawStake(uint256 veId, address recipient)": {
         "intent": "Withdraw expired stake",
         "interpolatedIntent": "Withdraw stake {veId}",
         "fields": [
+          { "label": "Voter fees", "value": "Withdrawing forfeits unclaimed voter fees", "format": "raw", "visible": "always" },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
           {
             "path": "recipient",
@@ -425,23 +520,38 @@
             "format": "addressName",
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "withdrawStakeToSelf(uint256 veId)": {
         "intent": "Withdraw expired stake",
         "interpolatedIntent": "Withdraw stake {veId}",
-        "fields": [{ "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" }]
+        "fields": [
+          { "label": "Voter fees", "value": "Withdrawing forfeits unclaimed voter fees", "format": "raw", "visible": "always" },
+          { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
       },
       "burn(uint256 veId)": {
-        "intent": "Burn empty vote-escrow NFT",
-        "interpolatedIntent": "Burn vote-escrow NFT {veId}",
-        "fields": [{ "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" }]
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT {veId} without payout",
+        "fields": [
+          {
+            "label": "Access to stake",
+            "value": "Burning can strand the stake and unpaid fees",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
       },
       "vote(uint256 veId, (address token0, address token1, bytes32 config) poolKey, uint64 swapFee)": {
         "intent": "Vote for pool fee",
         "interpolatedIntent": "Vote stake {veId}",
         "fields": [
+          { "label": "Voter fees", "value": "Replacing a vote forfeits its unclaimed fees", "format": "raw", "visible": "always" },
           { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
           {
             "path": "poolKey.token0",
@@ -457,14 +567,19 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" },
-          { "path": "swapFee", "label": "Swap fee (Q64)", "format": "raw", "visible": "always" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "swapFee", "label": "Swap fee (Q64)", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "clearVote(uint256 veId)": {
         "intent": "Clear pool vote",
         "interpolatedIntent": "Clear vote for stake {veId}",
-        "fields": [{ "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" }]
+        "fields": [
+          { "label": "Voter fees", "value": "Clearing the vote forfeits any unclaimed fees", "format": "raw", "visible": "always" },
+          { "path": "veId", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
       },
       "claimPoolFees(uint256 veId, (address token0, address token1, bytes32 config) poolKey, address recipient)": {
         "intent": "Claim voter fees",
@@ -492,7 +607,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimPoolFeesToSelf(uint256 veId, (address token0, address token1, bytes32 config) poolKey)": {
@@ -514,7 +630,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "maybeInitializePool((address token0, address token1, bytes32 config) poolKey, int32 tick)": {
@@ -535,31 +652,33 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" },
-          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "multicall(bytes[] data)": {
         "intent": "Batch vote-escrow actions",
         "interpolatedIntent": "Vote-escrow batch",
-        "fields": [{ "path": "data.[]", "label": "Action", "format": "calldata", "params": { "calleePath": "@.to" }, "visible": "always" }]
-      },
-      "refundNativeToken()": {
-        "intent": "Refund unused native token",
-        "interpolatedIntent": "Refund native token",
         "fields": [
           {
-            "path": "@.from",
-            "label": "Recipient",
-            "format": "addressName",
-            "params": { "types": ["wallet", "eoa"] },
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
       "approve(address account, uint256 id)": {
-        "intent": "Approve Stake NFT",
-        "interpolatedIntent": "Approve NFT {id}",
+        "intent": "Set NFT approval",
+        "interpolatedIntent": "Set approval for NFT {id}",
         "fields": [
           {
             "path": "account",
@@ -568,12 +687,13 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" }
+          { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "setApprovalForAll(address operator, bool isApproved)": {
-        "intent": "Set Stake operator",
-        "interpolatedIntent": "Set NFT operator",
+        "intent": "Manage NFT operator access",
+        "interpolatedIntent": "Set access to all stakes",
         "fields": [
           {
             "path": "operator",
@@ -582,7 +702,13 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "isApproved", "label": "Approved", "format": "raw", "visible": "always" }
+          {
+            "path": "isApproved",
+            "label": "Operator access",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.rights" },
+            "visible": "always"
+          }
         ]
       },
       "transferFrom(address from, address to, uint256 id)": {
@@ -603,7 +729,8 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" }
+          { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "safeTransferFrom(address from, address to, uint256 id)": {
@@ -624,7 +751,8 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" }
+          { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "safeTransferFrom(address from, address to, uint256 id, bytes data)": {
@@ -646,7 +774,8 @@
             "visible": "always"
           },
           { "path": "id", "label": "Stake ID", "format": "raw", "visible": "always" },
-          { "path": "data", "label": "Transfer data", "format": "raw", "visible": "optional" }
+          { "path": "data", "label": "Transfer data", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       }
     }

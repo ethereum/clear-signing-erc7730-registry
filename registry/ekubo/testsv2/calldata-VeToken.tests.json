@@ -19,6 +19,578 @@
         "owner": "Ekubo Protocol",
         "fields": [{ "label": "Amount", "value": "100 STONX" }, { "label": "Stake duration", "value": "8760:00:00" }]
       }
+    },
+    {
+      "description": "Refund the remaining native balance to the caller",
+      "rawTx": "0x02ed82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b12643497808441865270c0",
+      "expected": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Stake STONX until a specific time",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8448d559122000000000000000000000000000000000000000000000002086ac35105260000000000000000000000000000000000000000000000000000000000006d173f00c0",
+      "expected": {
+        "intent": "Create vote-escrow stake",
+        "interpolatedIntent": "Stake 37.5 STONX",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Amount", "value": "37.5 STONX" }, { "label": "Stake end", "value": "2027-12-31 08:00:00Z" }]
+      }
+    },
+    {
+      "description": "Stake STONX until a specific time with a salt",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b86452db6a48000000000000000000000000000000000000000000000002086ac35105260000000000000000000000000000000000000000000000000000000000006d173f000000000000000000000000000000000000000000000000000000000000000007c0",
+      "expected": {
+        "intent": "Create vote-escrow stake",
+        "interpolatedIntent": "Stake 37.5 STONX",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "37.5 STONX" },
+          { "label": "Stake end", "value": "2027-12-31 08:00:00Z" },
+          { "label": "Salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" }
+        ]
+      }
+    },
+    {
+      "description": "Extend a stake until a specific time",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b84419757170000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000006d173f00c0",
+      "expected": {
+        "intent": "Extend vote-escrow stake",
+        "interpolatedIntent": "Extend stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Extending clears the vote and forfeits unclaimed fees" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "New stake end", "value": "2027-12-31 08:00:00Z" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to a recipient and extend until a specific time",
+      "rawTx": "0x02f8ee82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8c4b9cbdf10000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000006d173f00000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Claim fees and extend",
+        "interpolatedIntent": "Claim fees + extend 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Stake ID", "value": "42" },
+          { "label": "New stake end", "value": "2027-12-31 08:00:00Z" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to the caller and extend until a specific time",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8a4f595bf2e000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000006d173f00000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040c0",
+      "expected": {
+        "intent": "Claim fees and extend",
+        "interpolatedIntent": "Claim fees + extend 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Stake ID", "value": "42" },
+          { "label": "New stake end", "value": "2027-12-31 08:00:00Z" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Stake STONX for 90 days with a salt",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b86478201ded000000000000000000000000000000000000000000000002086ac35105260000000000000000000000000000000000000000000000000000000000000076a7000000000000000000000000000000000000000000000000000000000000000007c0",
+      "expected": {
+        "intent": "Create vote-escrow stake",
+        "interpolatedIntent": "Stake 37.5 STONX",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "37.5 STONX" },
+          { "label": "Stake duration", "value": "2160:00:00" },
+          { "label": "Salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" }
+        ]
+      }
+    },
+    {
+      "description": "Extend a stake for 90 days",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844f3812551000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000076a700c0",
+      "expected": {
+        "intent": "Extend vote-escrow stake",
+        "interpolatedIntent": "Extend stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Extending clears the vote and forfeits unclaimed fees" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "New stake duration", "value": "2160:00:00" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to a recipient and extend for 90 days",
+      "rawTx": "0x02f8ee82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8c4806179af000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000076a700000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Claim fees and extend",
+        "interpolatedIntent": "Claim fees + extend 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Stake ID", "value": "42" },
+          { "label": "New stake duration", "value": "2160:00:00" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to the caller and extend for 90 days",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8a48469b034000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000076a700000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040c0",
+      "expected": {
+        "intent": "Claim fees and extend",
+        "interpolatedIntent": "Claim fees + extend 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Stake ID", "value": "42" },
+          { "label": "New stake duration", "value": "2160:00:00" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Stake STONX for the maximum duration",
+      "rawTx": "0x02f84d82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780a4753d47a8000000000000000000000000000000000000000000000002086ac35105260000c0",
+      "expected": {
+        "intent": "Lock stake for 1460 days",
+        "interpolatedIntent": "Lock 37.5 STONX for 1460 days",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Lock term", "value": "1460 days from execution" }, { "label": "Amount", "value": "37.5 STONX" }]
+      }
+    },
+    {
+      "description": "Stake STONX for the maximum duration with a salt",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844dfd5e168000000000000000000000000000000000000000000000002086ac351052600000000000000000000000000000000000000000000000000000000000000000007c0",
+      "expected": {
+        "intent": "Lock stake for 1460 days",
+        "interpolatedIntent": "Lock 37.5 STONX for 1460 days",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution" },
+          { "label": "Amount", "value": "37.5 STONX" },
+          { "label": "Salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" }
+        ]
+      }
+    },
+    {
+      "description": "Extend a stake for the maximum duration",
+      "rawTx": "0x02f84d82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780a4f6278121000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Extend lock to 1460 days",
+        "interpolatedIntent": "Lock #42 for 1460 days",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution" },
+          { "label": "Voter fees", "value": "Extending clears the vote and forfeits unclaimed fees" },
+          { "label": "Stake ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to a recipient and extend for the maximum duration",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8a4954a60b7000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Claim fees and lock 1460 days",
+        "interpolatedIntent": "Claim and lock for 1460 days",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to the caller and extend for the maximum duration",
+      "rawTx": "0x02f8ae82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b88447c1772a000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040c0",
+      "expected": {
+        "intent": "Claim fees and lock 1460 days",
+        "interpolatedIntent": "Claim and lock for 1460 days",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Lock term", "value": "1460 days from execution" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Stake STONX and vote on the Ve33 pool fee",
+      "rawTx": "0x02f9010e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8e4315f37b9000000000000000000000000000000000000000000000002086ac35105260000000000000000000000000000000000000000000000000000000000006d173f000000000000000000000000000000000000000000000000000000000000000007000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000000000000000000000000000000040000000000000c0",
+      "expected": {
+        "intent": "Stake and vote",
+        "interpolatedIntent": "Stake 37.5 STONX and vote",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "37.5 STONX" },
+          { "label": "Stake end", "value": "2027-12-31 08:00:00Z" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" },
+          { "label": "Swap fee (Q64)", "value": "18014398509481984" },
+          { "label": "Salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" }
+        ]
+      }
+    },
+    {
+      "description": "Increase the STONX stake",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844a0409a80000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000002086ac35105260000c0",
+      "expected": {
+        "intent": "Increase vote-escrow stake",
+        "interpolatedIntent": "Add 37.5 STONX to stake",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Unclaimed fees are lost if voting weight drops to zero" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Amount", "value": "37.5 STONX" }
+        ]
+      }
+    },
+    {
+      "description": "Split part of a STONX stake",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844205f221e000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000002086ac35105260000c0",
+      "expected": {
+        "intent": "Split vote-escrow stake",
+        "interpolatedIntent": "Split 37.5 STONX",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Unclaimed fees are lost if the source vote drops to zero" },
+          { "label": "Source stake ID", "value": "42" },
+          { "label": "Amount to split", "value": "37.5 STONX" }
+        ]
+      }
+    },
+    {
+      "description": "Split part of a STONX stake into a salted NFT",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b864743ae50b000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000002086ac351052600000000000000000000000000000000000000000000000000000000000000000007c0",
+      "expected": {
+        "intent": "Split vote-escrow stake",
+        "interpolatedIntent": "Split 37.5 STONX",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Unclaimed fees are lost if the source vote drops to zero" },
+          { "label": "Source stake ID", "value": "42" },
+          { "label": "Amount to split", "value": "37.5 STONX" },
+          { "label": "New stake salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" }
+        ]
+      }
+    },
+    {
+      "description": "Merge two stakes into the destination stake",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8442ee293dc000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000002bc0",
+      "expected": {
+        "intent": "Merge vote-escrow stakes",
+        "interpolatedIntent": "Merge stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Source NFT", "value": "Burned when its stake moves to the destination" },
+          { "label": "Voter fees", "value": "Merging forfeits unclaimed fees on the source stake" },
+          { "label": "Destination fees", "value": "Unclaimed fees are lost if the destination vote drops to zero" },
+          { "label": "Source stake ID", "value": "42" },
+          { "label": "Destination stake ID", "value": "43" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to another address and merge stakes",
+      "rawTx": "0x02f8ee82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8c4624396d9000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000002b000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Claim fees and merge",
+        "interpolatedIntent": "Claim fees + merge 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Source NFT", "value": "Burned when its stake moves to the destination" },
+          { "label": "Destination fees", "value": "Unclaimed fees are lost if the destination vote drops to zero" },
+          { "label": "Source stake ID", "value": "42" },
+          { "label": "Destination stake ID", "value": "43" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw expired STONX stake to another address",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844676a6300000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Withdraw expired stake",
+        "interpolatedIntent": "Withdraw stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Withdrawing forfeits unclaimed voter fees" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" }
+        ]
+      }
+    },
+    {
+      "description": "Claim voter fees to another address",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8a45d62dfdc000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Claim voter fees",
+        "interpolatedIntent": "Claim fees for 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Claim pool fees to the caller and merge stakes",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8a455b37cfb000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000002b000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040c0",
+      "expected": {
+        "intent": "Claim fees and merge",
+        "interpolatedIntent": "Claim fees + merge 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Source NFT", "value": "Burned when its stake moves to the destination" },
+          { "label": "Destination fees", "value": "Unclaimed fees are lost if the destination vote drops to zero" },
+          { "label": "Source stake ID", "value": "42" },
+          { "label": "Destination stake ID", "value": "43" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Withdraw expired STONX stake to the caller",
+      "rawTx": "0x02f84d82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780a404e54c93000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Withdraw expired stake",
+        "interpolatedIntent": "Withdraw stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Voter fees", "value": "Withdrawing forfeits unclaimed voter fees" }, { "label": "Stake ID", "value": "42" }]
+      }
+    },
+    {
+      "description": "Claim voter fees to the caller",
+      "rawTx": "0x02f8ae82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b884a92339af000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040c0",
+      "expected": {
+        "intent": "Claim voter fees",
+        "interpolatedIntent": "Claim fees for 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" }
+        ]
+      }
+    },
+    {
+      "description": "Vote on the STONX-USDG pool fee",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8a43355d914000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000000000000000000000000000000040000000000000c0",
+      "expected": {
+        "intent": "Vote for pool fee",
+        "interpolatedIntent": "Vote stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Voter fees", "value": "Replacing a vote forfeits its unclaimed fees" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" },
+          { "label": "Swap fee (Q64)", "value": "18014398509481984" }
+        ]
+      }
+    },
+    {
+      "description": "Clear an existing vote",
+      "rawTx": "0x02f84d82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780a47053c7ab000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Clear pool vote",
+        "interpolatedIntent": "Clear vote for stake 42",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Voter fees", "value": "Clearing the vote forfeits any unclaimed fees" }, { "label": "Stake ID", "value": "42" }]
+      }
+    },
+    {
+      "description": "Initialize the STONX-USDG voting pool if needed",
+      "rawTx": "0x02f8ae82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b884f3e32468000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040fffffffffffffffffffffffffffffffffffffffffffffffffffffffffe5a5e80c0",
+      "expected": {
+        "intent": "Initialize Ve33 pool if needed",
+        "interpolatedIntent": "Initialize Ve33 pool",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" },
+          { "label": "Initial tick", "value": "-27632000" }
+        ]
+      }
+    },
+    {
+      "description": "Increase a stake and vote on Robinhood Chain Testnet",
+      "rawTx": "0x02f9020f82b62680830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b901e4ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000044a0409a80000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000002086ac351052600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a43355d914000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch vote-escrow actions",
+        "interpolatedIntent": "Vote-escrow batch",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Increase vote-escrow stake",
+              "interpolatedIntent": "Add 37.5 STONX to stake",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Voter fees", "value": "Unclaimed fees are lost if voting weight drops to zero" },
+                { "label": "Stake ID", "value": "42" },
+                { "label": "Amount", "value": "37.5 STONX" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Vote for pool fee",
+              "interpolatedIntent": "Vote stake 42",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Voter fees", "value": "Replacing a vote forfeits its unclaimed fees" },
+                { "label": "Stake ID", "value": "42" },
+                { "label": "Pool token 0", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+                { "label": "Pool token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+                { "label": "Pool config", "value": "0xd18685a514e59b06d59824e16db07e73345d9953000000000000000080000040" },
+                { "label": "Swap fee (Q64)", "value": "18014398509481984" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Burn the NFT without withdrawing funds",
+      "rawTx": "0x02f84d82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780a442966c68000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT 42 without payout",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Access to stake", "value": "Burning can strand the stake and unpaid fees" },
+          { "label": "Stake ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Approve an account to transfer one NFT",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844095ea7b30000000000000000000000003333333333333333333333333333333333333333000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Set NFT approval",
+        "interpolatedIntent": "Set approval for NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Approved account", "value": "0x3333333333333333333333333333333333333333" },
+          { "label": "Stake ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Clear approval for one NFT",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844095ea7b30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Set NFT approval",
+        "interpolatedIntent": "Set approval for NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Approved account", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Stake ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Grant operator access to all NFTs",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844a22cb46500000000000000000000000033333333333333333333333333333333333333330000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Manage NFT operator access",
+        "interpolatedIntent": "Set access to all stakes",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Operator", "value": "0x3333333333333333333333333333333333333333" },
+          { "label": "Operator access", "value": "Grant all" }
+        ]
+      }
+    },
+    {
+      "description": "Revoke operator access to all NFTs",
+      "rawTx": "0x02f86e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b844a22cb46500000000000000000000000033333333333333333333333333333333333333330000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Manage NFT operator access",
+        "interpolatedIntent": "Set access to all stakes",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Operator", "value": "0x3333333333333333333333333333333333333333" },
+          { "label": "Operator access", "value": "Revoke all" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer an NFT",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b86423b872dd00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Transfer Stake NFT",
+        "interpolatedIntent": "Transfer NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Stake ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an NFT",
+      "rawTx": "0x02f88e82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b86442842e0e00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Transfer Stake NFT",
+        "interpolatedIntent": "Transfer NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Stake ID", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an NFT with receiver data",
+      "rawTx": "0x02f8ee82123780830186a0843b9aca00830cf850949d7008e169d040b6c0140eb92e7ca82b1264349780b8c4b88d4fde00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000041234abcd00000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Transfer Stake NFT",
+        "interpolatedIntent": "Transfer NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Stake ID", "value": "42" },
+          { "label": "Transfer data", "value": "0x1234abcd" }
+        ]
+      }
     }
   ]
 }
