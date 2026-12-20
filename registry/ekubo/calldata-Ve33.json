@@ -1,0 +1,195 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Ve33",
+    "contract": {
+      "deployments": [
+        { "chainId": 4663, "address": "0xD18685a514E59b06d59824e16Db07e73345d9953" },
+        { "chainId": 46630, "address": "0xD18685a514E59b06d59824e16Db07e73345d9953" }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Ekubo Protocol",
+    "contractName": "Ekubo Ve33",
+    "enums": {
+      "poolType": {
+        "0": "Stable 0, int24 x16",
+        "1": "Stable 1, int24 x16",
+        "2": "Stable 2, int24 x16",
+        "3": "Stable 3, int24 x16",
+        "4": "Stable 4, int24 x16",
+        "5": "Stable 5, int24 x16",
+        "6": "Stable 6, int24 x16",
+        "7": "Stable 7, int24 x16",
+        "8": "Stable 8, int24 x16",
+        "9": "Stable 9, int24 x16",
+        "10": "Stable 10, int24 x16",
+        "11": "Stable 11, int24 x16",
+        "12": "Stable 12, int24 x16",
+        "13": "Stable 13, int24 x16",
+        "14": "Stable 14, int24 x16",
+        "15": "Stable 15, int24 x16",
+        "16": "Stable 16, int24 x16",
+        "17": "Stable 17, int24 x16",
+        "18": "Stable 18, int24 x16",
+        "19": "Stable 19, int24 x16",
+        "20": "Stable 20, int24 x16",
+        "21": "Stable 21, int24 x16",
+        "22": "Stable 22, int24 x16",
+        "23": "Stable 23, int24 x16",
+        "24": "Stable 24, int24 x16",
+        "25": "Stable 25, int24 x16",
+        "26": "Stable 26, int24 x16",
+        "128": "Concentrated, uint24"
+      }
+    }
+  },
+  "display": {
+    "formats": {
+      "maybeAccumulateRewards((address token0, address token1, bytes32 config) poolKey)": {
+        "intent": "Update Ve33 pool rewards",
+        "interpolatedIntent": "Update Ve33 pool rewards",
+        "fields": [
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[0:20]",
+            "label": "Extension",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[20:28]",
+            "label": "Core fee (Q64)",
+            "format": "unit",
+            "params": { "base": "", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[28:29]",
+            "label": "Type / amplification",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.poolType" },
+            "visible": "always"
+          },
+          { "path": "poolKey.config.[29:32]", "label": "Spacing/center (hex)", "format": "raw", "visible": "always" }
+        ]
+      },
+      "accrueEmissions()": { "intent": "Accrue global Ve33 emissions", "interpolatedIntent": "Accrue global Ve33 emissions", "fields": [] },
+      "clearVote(bytes32 stakeId)": {
+        "intent": "Clear Ve33 pool vote",
+        "interpolatedIntent": "Clear Ve33 pool vote",
+        "fields": [
+          { "label": "Scope", "value": "The caller's own Ve33 stake", "format": "raw", "visible": "always" },
+          { "label": "Voter fees", "value": "Clearing the vote forfeits any unclaimed fees", "format": "raw", "visible": "always" },
+          { "path": "stakeId.[0:24]", "label": "Stake salt", "format": "raw", "visible": "always" },
+          {
+            "path": "stakeId.[24:32]",
+            "label": "Stake end (Unix s)",
+            "format": "unit",
+            "params": { "base": "", "decimals": 0 },
+            "visible": "always"
+          }
+        ]
+      },
+      "vote(bytes32 stakeId, (address token0, address token1, bytes32 config) poolKey, uint64 swapFee)": {
+        "intent": "Submit Ve33 fee vote",
+        "interpolatedIntent": "Submit Ve33 fee vote",
+        "fields": [
+          { "label": "Scope", "value": "The caller's own Ve33 stake", "format": "raw", "visible": "always" },
+          { "label": "Voter fees", "value": "Replacing a vote forfeits its unclaimed fees", "format": "raw", "visible": "always" },
+          { "label": "Voting power", "value": "Zero voting power clears the vote", "format": "raw", "visible": "always" },
+          { "path": "stakeId.[0:24]", "label": "Stake salt", "format": "raw", "visible": "always" },
+          {
+            "path": "stakeId.[24:32]",
+            "label": "Stake end (Unix s)",
+            "format": "unit",
+            "params": { "base": "", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[0:20]",
+            "label": "Extension",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[20:28]",
+            "label": "Core fee (Q64)",
+            "format": "unit",
+            "params": { "base": "", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[28:29]",
+            "label": "Type / amplification",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.poolType" },
+            "visible": "always"
+          },
+          { "path": "poolKey.config.[29:32]", "label": "Spacing/center (hex)", "format": "raw", "visible": "always" },
+          { "path": "swapFee", "label": "Fee vote (Q64)", "format": "raw", "visible": "always" }
+        ]
+      },
+      "moveStake(bytes32 fromStakeId, bytes32 toStakeId, uint128 amount)": {
+        "intent": "Move Ve33 stake",
+        "interpolatedIntent": "Move Ve33 stake",
+        "fields": [
+          { "label": "Scope", "value": "Between the caller's own Ve33 stakes", "format": "raw", "visible": "always" },
+          {
+            "label": "Voter fees",
+            "value": "Unclaimed fees are lost if voting weight drops to zero",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "fromStakeId.[0:24]", "label": "From salt", "format": "raw", "visible": "always" },
+          {
+            "path": "fromStakeId.[24:32]",
+            "label": "From end (Unix s)",
+            "format": "unit",
+            "params": { "base": "", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "toStakeId.[0:24]", "label": "To salt", "format": "raw", "visible": "always" },
+          {
+            "path": "toStakeId.[24:32]",
+            "label": "To end (Unix s)",
+            "format": "unit",
+            "params": { "base": "", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Stake (base units)", "format": "raw", "visible": "always" }
+        ]
+      }
+    }
+  }
+}
