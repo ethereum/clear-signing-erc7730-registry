@@ -1,0 +1,431 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-LimitOrdersManager.json",
+  "dataProvider": {
+    "tokens": {
+      "0x0000000000000000000000000000000000000000": { "symbol": "ETH", "decimals": 18, "name": "Ether" },
+      "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": { "symbol": "USDC", "decimals": 6, "name": "USD Coin" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Offer native ETH for USDC on Base",
+      "rawTx": "0x02f89482210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec258605e96630e800b864d97cb9a80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000fce778000000000000000005e96630e800c0",
+      "expected": {
+        "intent": "Place limit order",
+        "interpolatedIntent": "Limit order ETH/USDC",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Sell amount", "value": "6500000000000 base units" },
+          { "label": "Level (signed hex)", "value": "0xfce778" },
+          { "label": "Transaction value", "value": "0.0000065 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Offer USDC for ETH on Base",
+      "rawTx": "0x02f88e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b864d97cb9a80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000001fce7120000000000000000000000002710c0",
+      "expected": {
+        "intent": "Place limit order",
+        "interpolatedIntent": "Limit order ETH/USDC",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Sell amount", "value": "10000 base units" },
+          { "label": "Level (signed hex)", "value": "0xfce712" }
+        ]
+      }
+    },
+    {
+      "description": "Set an ETH order with a separate native payment",
+      "rawTx": "0x02f8b482210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec258609184e72a000b884026e3c4c000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000fce77800000000000000001b48eb57e000c0",
+      "expected": {
+        "intent": "Set limit order",
+        "interpolatedIntent": "Set ETH/USDC order",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Target sell amount", "value": "30000000000000 base units" },
+          { "label": "Level (signed hex)", "value": "0xfce778" },
+          { "label": "Transaction value", "value": "0.00001 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Set a USDC order to zero with a refund recipient",
+      "rawTx": "0x02f8ce82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b8a4b5075381000000000000000000000000000000000000000000000000000000000000002b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000100000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Set limit order",
+        "interpolatedIntent": "Set ETH/USDC order",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order NFT", "value": "43" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Target sell amount", "value": "0 base units" },
+          { "label": "Level (signed hex)", "value": "0x000000" },
+          { "label": "Refunds and proceeds", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Set two different orders and send net withdrawals to the recipient",
+      "rawTx": "0x02f9019582210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec258605e96630e800b901645e8cb3fc00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000000010000000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000002b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000fce778000000000000000005e96630e800000000000000000000000000000001fce7120000000000000000000000002710c0",
+      "expected": {
+        "intent": "Set limit orders",
+        "interpolatedIntent": "Set ETH/USDC orders",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Order NFT", "value": "42" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Target sell amount", "value": "6500000000000 base units" },
+          { "label": "Level (signed hex)", "value": "0xfce778" },
+          { "label": "Order NFT", "value": "43" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Target sell amount", "value": "10000 base units" },
+          { "label": "Level (signed hex)", "value": "0xfce712" },
+          { "label": "Refunds and proceeds", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Transaction value", "value": "0.0000065 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Collect proceeds from an order selling ETH",
+      "rawTx": "0x02f8ce82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b8a460e9cbe9000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Collect and requeue",
+        "interpolatedIntent": "Collect and requeue #42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Proceeds recipient", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Collect proceeds from an order selling USDC",
+      "rawTx": "0x02f8ce82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b8a460e9cbe9000000000000000000000000000000000000000000000000000000000000002b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000000010000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Collect and requeue",
+        "interpolatedIntent": "Collect and requeue #43",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order NFT", "value": "43" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Proceeds recipient", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Cancel an order selling ETH",
+      "rawTx": "0x02f8ce82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b8a47f6804de000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Cancel and withdraw",
+        "interpolatedIntent": "Cancel and withdraw #42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 0 to token 1" },
+          { "label": "Refunds and proceeds", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Cancel an order selling USDC",
+      "rawTx": "0x02f8ce82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b8a47f6804de000000000000000000000000000000000000000000000000000000000000002b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000000010000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Cancel and withdraw",
+        "interpolatedIntent": "Cancel and withdraw #43",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Order NFT", "value": "43" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Refunds and proceeds", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Mint an order NFT",
+      "rawTx": "0x02ed82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580841249c58bc0",
+      "expected": { "intent": "Mint order NFT", "interpolatedIntent": "Mint order NFT", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Mint an order NFT with a chosen salt",
+      "rawTx": "0x02f84d82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580a4adf2cead0000000000000000000000000000000000000000000000000000000000000007c0",
+      "expected": {
+        "intent": "Mint order NFT",
+        "interpolatedIntent": "Mint order NFT with salt",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" }]
+      }
+    },
+    {
+      "description": "Burn the order NFT without collecting any funds",
+      "rawTx": "0x02f84d82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580a442966c68000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT 42 without payout",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Order NFT", "value": "42" }]
+      }
+    },
+    {
+      "description": "Return the remaining native balance to the caller",
+      "rawTx": "0x02ed82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25808441865270c0",
+      "expected": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Collect two orders in one transaction",
+      "rawTx": "0x02f9026f82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b90244ac9650d8000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000a460e9cbe9000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a47f6804de000000000000000000000000000000000000000000000000000000000000002b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch order actions",
+        "interpolatedIntent": "Batch order actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Collect and requeue",
+              "interpolatedIntent": "Collect and requeue #42",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Order NFT", "value": "42" },
+                { "label": "Token 0 (0x0 native)", "value": "ETH" },
+                { "label": "Token 1", "value": "USDC" },
+                { "label": "Direction", "value": "Token 0 to token 1" },
+                { "label": "Proceeds recipient", "value": "0x1111111111111111111111111111111111111111" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Cancel and withdraw",
+              "interpolatedIntent": "Cancel and withdraw #43",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Order NFT", "value": "43" },
+                { "label": "Token 0 (0x0 native)", "value": "ETH" },
+                { "label": "Token 1", "value": "USDC" },
+                { "label": "Direction", "value": "Token 1 to token 0" },
+                { "label": "Refunds and proceeds", "value": "0x1111111111111111111111111111111111111111" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Transfer an order NFT",
+      "rawTx": "0x02f88e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b86423b872dd00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an order NFT",
+      "rawTx": "0x02f88e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b86442842e0e00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an order NFT and supply receiver data",
+      "rawTx": "0x02f8ee82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b8c4b88d4fde00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Send NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Data", "value": "0x1234" }
+        ]
+      }
+    },
+    {
+      "description": "Approve an operator for a single order NFT",
+      "rawTx": "0x02f86e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b844095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Approve operator for NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Operator", "value": "0x1111111111111111111111111111111111111111" }, { "label": "NFT", "value": "42" }]
+      }
+    },
+    {
+      "description": "Grant access to all order NFTs",
+      "rawTx": "0x02f86e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b844a22cb46500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Manage operator rights for",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Collection", "value": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+          { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Access rights", "value": "Grant all" }
+        ]
+      }
+    },
+    {
+      "description": "Revoke access to all order NFTs",
+      "rawTx": "0x02f86e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b844a22cb46500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Manage operator rights for",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Collection", "value": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+          { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Access rights", "value": "Deny all" }
+        ]
+      }
+    },
+    {
+      "description": "Set the order collection metadata",
+      "rawTx": "0x02f9014f82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b901240890d80c000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000012456b75626f204c696d6974204f726465727300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005656b754c4f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b68747470733a2f2f6578616d706c652e6f72672f6f72646572732f0000000000c0",
+      "expected": {
+        "intent": "Update NFT metadata",
+        "interpolatedIntent": "Update NFT metadata",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Name", "value": "Ekubo Limit Orders" },
+          { "label": "Symbol", "value": "ekuLO" },
+          { "label": "Base URL", "value": "https://example.org/orders/" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer contract ownership",
+      "rawTx": "0x02f84d82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580a4f2fde38b0000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "New owner", "value": "0x1111111111111111111111111111111111111111" }]
+      }
+    },
+    {
+      "description": "Renounce contract ownership",
+      "rawTx": "0x02ed82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec258084715018a6c0",
+      "expected": { "intent": "Renounce ownership", "interpolatedIntent": "Renounce ownership", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Request a contract ownership handover",
+      "rawTx": "0x02ed82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25808425692962c0",
+      "expected": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Cancel a pending contract ownership request",
+      "rawTx": "0x02ed82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25808454d1f13dc0",
+      "expected": {
+        "intent": "Cancel ownership handover",
+        "interpolatedIntent": "Cancel ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Complete a contract ownership handover",
+      "rawTx": "0x02f84d82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580a4f04e283e0000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Pending owner", "value": "0x1111111111111111111111111111111111111111" }]
+      }
+    },
+    {
+      "description": "Show the full sell size and a positive price level",
+      "rawTx": "0x02f88e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b864d97cb9a80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000100002affffffffffffffffffffffffffffc0",
+      "expected": {
+        "intent": "Place limit order",
+        "interpolatedIntent": "Limit order ETH/USDC",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Direction", "value": "Token 1 to token 0" },
+          { "label": "Sell amount", "value": "5192296858534827628530496329220095 base units" },
+          { "label": "Level (signed hex)", "value": "0x00002a" }
+        ]
+      }
+    },
+    {
+      "description": "Place an order and refund excess native value in one transaction",
+      "rawTx": "0x02f9019582210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec258609184e72a000b90164ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000064d97cb9a80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913000000000000000000000000000000fce778000000000000000005e96630e8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044186527000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch order actions",
+        "interpolatedIntent": "Batch order actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Place limit order",
+              "interpolatedIntent": "Limit order ETH/USDC",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Token 0 (0x0 native)", "value": "ETH" },
+                { "label": "Token 1", "value": "USDC" },
+                { "label": "Direction", "value": "Token 0 to token 1" },
+                { "label": "Sell amount", "value": "6500000000000 base units" },
+                { "label": "Level (signed hex)", "value": "0xfce778" },
+                { "label": "Transaction value", "value": "0.00001 ETH" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Refund native balance",
+              "interpolatedIntent": "Refund balance to caller",
+              "owner": "Ekubo Protocol",
+              "fields": [{ "label": "Transaction value", "value": "0.00001 ETH" }]
+            }
+          },
+          { "label": "Transaction value", "value": "0.00001 ETH" }
+        ]
+      }
+    }
+  ]
+}
