@@ -1,0 +1,151 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Zero-Seed Launch Periphery",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 10, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 56, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 100, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 130, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 137, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 143, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 480, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 1301, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 4326, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 4663, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 4801, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 6343, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 8453, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 42161, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 46630, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 57073, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 80002, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 84532, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 99901, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 421614, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 763373, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" },
+        { "chainId": 11155420, "address": "0x52378E3Cf26554bc83bBA4fa9ADe6d70Cfa23921" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Zero-Seed Launch" },
+  "display": {
+    "formats": {
+      "create((bytes32 name, bytes32 symbol, uint128 supply, address quoteToken, int32 askTick, int32 upperTick, uint64 tradingStart, uint64 decayRateX32, uint64 initialFee, uint64 finalFee, bytes32 salt) parameters, string logoUrl)": {
+        "intent": "Launch token and lock LP",
+        "interpolatedIntent": "Launch with locked liquidity",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Launch owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "parameters.name", "label": "Packed name (hex)", "format": "raw", "visible": "always" },
+          { "path": "parameters.symbol", "label": "Packed symbol (hex)", "format": "raw", "visible": "always" },
+          {
+            "path": "parameters.supply",
+            "label": "Fixed supply",
+            "format": "unit",
+            "params": { "base": " tokens", "decimals": 18 },
+            "visible": "always"
+          },
+          { "path": "parameters.quoteToken", "label": "Quote (0x0 native)", "format": "raw", "visible": "always" },
+          { "path": "parameters.askTick", "label": "Requested ask tick", "format": "raw", "visible": "always" },
+          { "path": "parameters.upperTick", "label": "Requested upper tick", "format": "raw", "visible": "always" },
+          {
+            "path": "parameters.tradingStart",
+            "label": "Trading starts",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "parameters.initialFee",
+            "label": "Initial creator fee",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "parameters.finalFee",
+            "label": "Creator fee floor",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "parameters.decayRateX32",
+            "label": "Fee decay rate",
+            "format": "unit",
+            "params": { "base": " / 2^32 ticks/s", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "parameters.salt", "label": "Launch salt", "format": "raw", "visible": "always" },
+          { "path": "logoUrl", "label": "Public logo URL", "format": "raw", "visible": "always" }
+        ]
+      },
+      "claimFees((address token0, address token1, bytes32 config) poolKey, address recipient)": {
+        "intent": "Send all creator fees",
+        "interpolatedIntent": "Send both creator fee balances",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Launch owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.token0", "label": "Token 0 (0x0 native)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.token1", "label": "Token 1", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.config.[0:20]",
+            "label": "Launch extension",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[20:28]",
+            "label": "Core pool fee",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "poolKey.config.[28:32]", "label": "Pool flags + spacing", "format": "raw", "visible": "always" }
+        ]
+      },
+      "transferLaunch(bytes32 poolId, address newOwner)": {
+        "intent": "Transfer launch and fee rights",
+        "interpolatedIntent": "Transfer launch and fee rights",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "@.from",
+            "label": "Current owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "newOwner",
+            "label": "New launch owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
+        ]
+      }
+    }
+  }
+}

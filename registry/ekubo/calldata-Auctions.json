@@ -1,0 +1,128 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "common-Auctions.json",
+  "context": {
+    "$id": "Ekubo Auctions",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xcB4e1b5Fb7b120dB0815aFA63453C969136C0Ec9" },
+        { "chainId": 42161, "address": "0xcB4e1b5Fb7b120dB0815aFA63453C969136C0Ec9" },
+        { "chainId": 46630, "address": "0xcB4e1b5Fb7b120dB0815aFA63453C969136C0Ec9" },
+        { "chainId": 421614, "address": "0xcB4e1b5Fb7b120dB0815aFA63453C969136C0Ec9" },
+        { "chainId": 11155111, "address": "0xcB4e1b5Fb7b120dB0815aFA63453C969136C0Ec9" }
+      ]
+    }
+  },
+  "metadata": { "contractName": "Ekubo Auctions" },
+  "display": {
+    "formats": {
+      "maybeInitializeGraduationPool((address token0, address token1, bytes32 config) auctionKey, int32 tick)": {
+        "intent": "Open graduation pool",
+        "interpolatedIntent": "Open graduation pool if needed",
+        "fields": [
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "maybeInitializeLaunchPool((address token0, address token1, bytes32 config) auctionKey, int32 tick)": {
+        "intent": "Open launch pool",
+        "interpolatedIntent": "Open launch pool if needed",
+        "fields": [
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "maybeInitializePool((address token0, address token1, bytes32 config) poolKey, int32 tick)": {
+        "intent": "Initialize pool",
+        "interpolatedIntent": "Initialize pool if needed",
+        "fields": [
+          { "path": "poolKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "poolKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.config.[0:20]",
+            "label": "Pool extension",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.config.[20:28]",
+            "label": "Pool fee",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "poolKey.config.[28:32]", "label": "Pool type and flags", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "sellAmountByAuction(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey, uint128 amount)": {
+        "intent": "Caller funds sale",
+        "interpolatedIntent": "Caller funds sale #{tokenId}",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Sell amount request",
+            "format": "unit",
+            "params": { "base": " base units", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "sellByAuction(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey, uint112 saleRate)": {
+        "intent": "Caller funds sale rate",
+        "interpolatedIntent": "Caller funds rate #{tokenId}",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          {
+            "path": "saleRate",
+            "label": "Sale rate added",
+            "format": "unit",
+            "params": { "base": " / 2^32 base units/s", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      }
+    }
+  }
+}

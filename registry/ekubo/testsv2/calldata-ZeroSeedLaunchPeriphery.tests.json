@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-ZeroSeedLaunchPeriphery.json",
+  "tests": [
+    {
+      "description": "Create a fixed-supply launch quoted in ETH with decaying creator fees",
+      "rawTx": "0x02f9020e0180840bebc20084b2d05e00832dc6c09452378e3cf26554bc83bba4fa9ade6d70cfa2392180b901e49a09bd5d0e4578616d706c65204c61756e63680000000000000000000000000000000000034c43480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d3c21bcecceda10000000000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcf2bf00000000000000000000000000000000000000000000000000000000000864850000000000000000000000000000000000000000000000000000000070dbd880000000000000000000000000000000000000000000000000000000100b8a78850000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000002568747470733a2f2f6578616d706c652e6f72672f6173736574732f6c61756e63682e737667000000000000000000000000000000000000000000000000000000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Launch token and lock LP",
+        "interpolatedIntent": "Launch with locked liquidity",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Launch owner", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Packed name (hex)", "value": "0x0e4578616d706c65204c61756e63680000000000000000000000000000000000" },
+          { "label": "Packed symbol (hex)", "value": "0x034c434800000000000000000000000000000000000000000000000000000000" },
+          { "label": "Fixed supply", "value": "1000000 tokens" },
+          { "label": "Quote (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Requested ask tick", "value": "-200001" },
+          { "label": "Requested upper tick", "value": "550021" },
+          { "label": "Trading starts", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Initial creator fee", "value": "2305843009213693952 / 2^64" },
+          { "label": "Creator fee floor", "value": "144115188075855872 / 2^64" },
+          { "label": "Fee decay rate", "value": "68913100933 / 2^32 ticks/s" },
+          { "label": "Launch salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000007" },
+          { "label": "Public logo URL", "value": "https://example.org/assets/launch.svg" }
+        ]
+      }
+    },
+    {
+      "description": "Create a launch with a fractional supply, ERC-20 quote and no logo",
+      "rawTx": "0x02f901ce0101840bebc20084b2d05e00832dc6c09452378e3cf26554bc83bba4fa9ade6d70cfa2392180b901a49a09bd5d0c53616d706c6520546f6b656e0000000000000000000000000000000000000003534d50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000108b2a4791b74af70f34e000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffd9bc46ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdf905b10000000000000000000000000000000000000000000000000000000070dbd880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000002a00000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000c0",
+      "from": "0xdf468597a4B65cf337b4D430868246224e2115cd",
+      "expected": {
+        "intent": "Launch token and lock LP",
+        "interpolatedIntent": "Launch with locked liquidity",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Launch owner", "value": "0xdf468597a4B65cf337b4D430868246224e2115cd" },
+          { "label": "Packed name (hex)", "value": "0x0c53616d706c6520546f6b656e00000000000000000000000000000000000000" },
+          { "label": "Packed symbol (hex)", "value": "0x03534d5000000000000000000000000000000000000000000000000000000000" },
+          { "label": "Fixed supply", "value": "1250000.123456789012345678 tokens" },
+          { "label": "Quote (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Requested ask tick", "value": "-40123281" },
+          { "label": "Requested upper tick", "value": "-34011727" },
+          { "label": "Trading starts", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Initial creator fee", "value": "1152921504606846976 / 2^64" },
+          { "label": "Creator fee floor", "value": "1152921504606846976 / 2^64" },
+          { "label": "Fee decay rate", "value": "0 / 2^32 ticks/s" },
+          { "label": "Launch salt", "value": "0x000000000000000000000000000000000000000000000000000000000000002a" },
+          { "label": "Public logo URL", "value": "" }
+        ]
+      }
+    },
+    {
+      "description": "Keep all bytes of a 31-byte name and the maximum fee numerator visible",
+      "rawTx": "0x02f901ee0102840bebc20084b2d05e00832dc6c09452378e3cf26554bc83bba4fa9ade6d70cfa2392180b901c49a09bd5d1f6162636465666768696a6b6c6d6e6f707172737475767778797a31323334350346454500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c9f2c9cd04674edea400000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe17b8000000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000070dbd880000000000000000000000000000000000000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000001b697066733a2f2f6578616d706c652f6665652d6c6f676f2e706e670000000000c0",
+      "from": "0x539604CbF155279F694EbA3f1F4425aCb66FCC38",
+      "expected": {
+        "intent": "Launch token and lock LP",
+        "interpolatedIntent": "Launch with locked liquidity",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Launch owner", "value": "0x539604CbF155279F694EbA3f1F4425aCb66FCC38" },
+          { "label": "Packed name (hex)", "value": "0x1f6162636465666768696a6b6c6d6e6f707172737475767778797a3132333435" },
+          { "label": "Packed symbol (hex)", "value": "0x0346454500000000000000000000000000000000000000000000000000000000" },
+          { "label": "Fixed supply", "value": "1000000000000 tokens" },
+          { "label": "Quote (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Requested ask tick", "value": "-2000000" },
+          { "label": "Requested upper tick", "value": "1000000" },
+          { "label": "Trading starts", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Initial creator fee", "value": "18446744073709551615 / 2^64" },
+          { "label": "Creator fee floor", "value": "0 / 2^64" },
+          { "label": "Fee decay rate", "value": "18446744073709551615 / 2^32 ticks/s" },
+          { "label": "Launch salt", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" },
+          { "label": "Public logo URL", "value": "ipfs://example/fee-logo.png" }
+        ]
+      }
+    },
+    {
+      "description": "Send the entire fee ledger to a different recipient for a native-quoted launch",
+      "rawTx": "0x02f8ad0103840bebc20084b2d05e00832dc6c09452378e3cf26554bc83bba4fa9ade6d70cfa2392180b8846906b4c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444517621ea1bf51f31826819b118fa4dfeb4d198d2000000000000000080000b72000000000000000000000000539604cbf155279f694eba3f1f4425acb66fcc38c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Send all creator fees",
+        "interpolatedIntent": "Send both creator fee balances",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Launch owner", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fee recipient", "value": "0x539604CbF155279F694EbA3f1F4425aCb66FCC38" },
+          { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Token 1", "value": "0x4444444444444444444444444444444444444444" },
+          { "label": "Launch extension", "value": "0x517621Ea1bf51F31826819b118fa4dfEb4D198D2" },
+          { "label": "Core pool fee", "value": "0 / 2^64" },
+          { "label": "Pool flags + spacing", "value": "0x80000b72" }
+        ]
+      }
+    },
+    {
+      "description": "Send all fees from an ERC-20 pair to the current launch owner",
+      "rawTx": "0x02f8ad0104840bebc20084b2d05e00832dc6c09452378e3cf26554bc83bba4fa9ade6d70cfa2392180b8846906b4c00000000000000000000000004444444444444444444444444444444444444444000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48517621ea1bf51f31826819b118fa4dfeb4d198d2000000000000000080000b72000000000000000000000000df468597a4b65cf337b4d430868246224e2115cdc0",
+      "from": "0xdf468597a4B65cf337b4D430868246224e2115cd",
+      "expected": {
+        "intent": "Send all creator fees",
+        "interpolatedIntent": "Send both creator fee balances",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Launch owner", "value": "0xdf468597a4B65cf337b4D430868246224e2115cd" },
+          { "label": "Fee recipient", "value": "0xdf468597a4B65cf337b4D430868246224e2115cd" },
+          { "label": "Token 0 (0x0 native)", "value": "0x4444444444444444444444444444444444444444" },
+          { "label": "Token 1", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Launch extension", "value": "0x517621Ea1bf51F31826819b118fa4dfEb4D198D2" },
+          { "label": "Core pool fee", "value": "0 / 2^64" },
+          { "label": "Pool flags + spacing", "value": "0x80000b72" }
+        ]
+      }
+    },
+    {
+      "description": "Hand the launch and rights to unclaimed and future fees to a different owner",
+      "rawTx": "0x02f86d0105840bebc20084b2d05e00832dc6c09452378e3cf26554bc83bba4fa9ade6d70cfa2392180b8448b1cb36f7f581b1fa20514e7a4dfab8dadce0297418d8d0571a3fafff357410550b50902000000000000000000000000df468597a4b65cf337b4d430868246224e2115cdc0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Transfer launch and fee rights",
+        "interpolatedIntent": "Transfer launch and fee rights",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Pool ID", "value": "0x7f581b1fa20514e7a4dfab8dadce0297418d8d0571a3fafff357410550b50902" },
+          { "label": "Current owner", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "New launch owner", "value": "0xdf468597a4B65cf337b4D430868246224e2115cd" }
+        ]
+      }
+    }
+  ]
+}

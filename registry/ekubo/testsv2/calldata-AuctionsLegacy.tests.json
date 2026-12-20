@@ -1,0 +1,554 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-AuctionsLegacy.json",
+  "dataProvider": {
+    "tokens": {
+      "0x0000000000000000000000000000000000000000": { "symbol": "ETH", "name": "Ether", "decimals": 18 },
+      "0xaf88d065e77c8cc2239327c5edb3a432268e5831": { "symbol": "USDC", "name": "USD Coin", "decimals": 6 }
+    }
+  },
+  "tests": [
+    {
+      "description": "Show a noncanonical nonzero flag that sells token 1",
+      "rawTx": "0x02f8ce82a4b180830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8a4d720ad2d000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e583140000000ff02a3000100000000000000000003e80000000070dbd8800001518000000000000000000000000000000000000000000000000000000000006acfc0c0",
+      "expected": {
+        "intent": "Caller funds sale",
+        "interpolatedIntent": "Fund sale, open pool if needed",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "255" },
+          { "label": "Sell amount request", "value": "7000000 base units" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Fund an auction with native ETH and show the attached value",
+      "rawTx": "0x02f8d582a4b101830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544870b8bdb97852000b8a4d720ad2d000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd88000015180000000000000000000000000000000000000000000000000000b8bdb97852000c0",
+      "expected": {
+        "intent": "Caller funds sale",
+        "interpolatedIntent": "Fund sale, open pool if needed",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+          { "label": "Sell amount request", "value": "3250000000000000 base units" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" },
+          { "label": "Transaction value", "value": "0.00325 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Request a USDC sale paid by the caller",
+      "rawTx": "0x02f8ce82a4b102830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8a4d720ad2d000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd8800001518000000000000000000000000000000000000000000000000000000000006acfc0c0",
+      "expected": {
+        "intent": "Caller funds sale",
+        "interpolatedIntent": "Fund sale, open pool if needed",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Sell amount request", "value": "7000000 base units" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Show ETH attached to a USDC sale separately from the sale amount",
+      "rawTx": "0x02f8d582a4b103830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544870b8bdb97852000b8a4d720ad2d000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd8800001518000000000000000000000000000000000000000000000000000000000006acfc0c0",
+      "expected": {
+        "intent": "Caller funds sale",
+        "interpolatedIntent": "Fund sale, open pool if needed",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Sell amount request", "value": "7000000 base units" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" },
+          { "label": "Transaction value", "value": "0.00325 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Increase the sale rate in fractional base units per second",
+      "rawTx": "0x02f8ce82a4b104830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8a4e7fbb64c000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd88000015180000000000000000000000000000000000000000000000000000f424000000000c0",
+      "expected": {
+        "intent": "Caller funds sale rate",
+        "interpolatedIntent": "Fund rate, open pool if needed",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Sale rate added", "value": "4294967296000000 / 2^32 base units/s" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Allocate the proceeds between creator and boost balances",
+      "rawTx": "0x02f8ae82a4b105830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8841d9bc65d000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd88000015180c0",
+      "expected": {
+        "intent": "Split auction proceeds",
+        "interpolatedIntent": "Settle auction 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Complete an auction and start a boost with its reserved proceeds",
+      "rawTx": "0x02f8ae82a4b106830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8847edfb66a000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd88000015180c0",
+      "expected": {
+        "intent": "Complete and boost",
+        "interpolatedIntent": "Settle NFT 42 and boost",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Use the full reserved boost budget",
+      "rawTx": "0x02f88e82a4b107830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b864a1b29b860000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd88000015180c0",
+      "expected": {
+        "intent": "Use full boost budget",
+        "interpolatedIntent": "Boost from full saved budget",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Limit the boost budget to saved proceeds in USDC",
+      "rawTx": "0x02f8ae82a4b108830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b884206e9b300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd88000015180000000000000000000000000000000000000000000000000000000000030d400c0",
+      "expected": {
+        "intent": "Use saved boost funds",
+        "interpolatedIntent": "Boost from saved funds",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+          { "label": "Budget (buy token)", "value": "3200000 base units" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Pay all saved USDC creator proceeds to the caller",
+      "rawTx": "0x02f8ae82a4b109830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b884e033904a000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd88000015180c0",
+      "expected": {
+        "intent": "All creator funds to caller",
+        "interpolatedIntent": "All creator funds to caller",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Collect only the requested proceeds to the caller",
+      "rawTx": "0x02f8ce82a4b10a830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8a41eca179f000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd8800001518000000000000000000000000000000000000000000000000000000000000c3500c0",
+      "expected": {
+        "intent": "Creator funds to caller",
+        "interpolatedIntent": "Creator funds to caller",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+          { "label": "Payout (buy token)", "value": "800000 base units" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Send all saved ETH creator proceeds to an explicit recipient",
+      "rawTx": "0x02f8ce82a4b10b830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8a4b36baf79000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd880000151800000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Send all creator proceeds",
+        "interpolatedIntent": "Send all creator proceeds",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Proceeds recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Send the requested USDC proceeds to an explicit recipient",
+      "rawTx": "0x02f8ee82a4b10c830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8c44a385c61000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd880000151800000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000001d4c0c0",
+      "expected": {
+        "intent": "Send creator proceeds",
+        "interpolatedIntent": "Send creator proceeds",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+          { "label": "Payout (buy token)", "value": "120000 base units" },
+          { "label": "Proceeds recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Run outstanding auction sales and retrieve the sale status",
+      "rawTx": "0x02f8ae82a4b10d830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8848d6735b4000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000102a3000100000000000000000003e80000000070dbd88000015180c0",
+      "expected": {
+        "intent": "Execute sale orders",
+        "interpolatedIntent": "Execute sale for NFT 42",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Auction NFT", "value": "42" },
+          { "label": "Token 0 (0x0 native)", "value": "ETH" },
+          { "label": "Token 1", "value": "USDC" },
+          { "label": "Sell (0=T0, else T1)", "value": "Token 1 to token 0" },
+          { "label": "Start (Unix time)", "value": "1893456000 s" },
+          { "label": "Sale duration", "value": "86400 s" },
+          { "label": "Creator share", "value": "1073741824 / 2^32" },
+          { "label": "Min. boost duration", "value": "172800 s" },
+          { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+          { "label": "Graduation spacing", "value": "1000 ticks" }
+        ]
+      }
+    },
+    {
+      "description": "Mint an auction NFT to the caller",
+      "rawTx": "0x02ed82a4b10e830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480841249c58bc0",
+      "expected": { "intent": "Mint auction NFT", "interpolatedIntent": "Mint NFT for caller", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Choose a deterministic auction NFT salt",
+      "rawTx": "0x02f84d82a4b10f830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480a4adf2cead00000000000000000000000000000000000000000000000000000000000000f5c0",
+      "expected": {
+        "intent": "Mint auction NFT",
+        "interpolatedIntent": "Mint NFT for caller with salt",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Salt", "value": "0x00000000000000000000000000000000000000000000000000000000000000f5" }]
+      }
+    },
+    {
+      "description": "Burn an auction NFT without collecting proceeds",
+      "rawTx": "0x02f84d82a4b110830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480a442966c68000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Burn without payout",
+        "interpolatedIntent": "Burn NFT 42 without payout",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Auction NFT", "value": "42" }]
+      }
+    },
+    {
+      "description": "Return the native contract balance to the caller",
+      "rawTx": "0x02f482a4b111830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544870b8bdb978520008441865270c0",
+      "expected": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Transaction value", "value": "0.00325 ETH" }]
+      }
+    },
+    {
+      "description": "Fund a native-token auction and refund any remaining native balance",
+      "rawTx": "0x02f901d682a4b112830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544870b8bdb97852000b901a4ac9650d8000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000a4d720ad2d000000000000000000000000000000000000000000000000000000000000002a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831400000000002a3000100000000000000000003e80000000070dbd88000015180000000000000000000000000000000000000000000000000000b8bdb978520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044186527000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch auction actions",
+        "interpolatedIntent": "Batch auction actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Caller funds sale",
+              "interpolatedIntent": "Fund sale, open pool if needed",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Auction NFT", "value": "42" },
+                { "label": "Token 0 (0x0 native)", "value": "ETH" },
+                { "label": "Token 1", "value": "USDC" },
+                { "label": "Sell (0=T0, else T1)", "value": "Token 0 to token 1" },
+                { "label": "Sell amount request", "value": "3250000000000000 base units" },
+                { "label": "Start (Unix time)", "value": "1893456000 s" },
+                { "label": "Sale duration", "value": "86400 s" },
+                { "label": "Creator share", "value": "1073741824 / 2^32" },
+                { "label": "Min. boost duration", "value": "172800 s" },
+                { "label": "Graduation pool fee", "value": "72057594037927936 / 2^64" },
+                { "label": "Graduation spacing", "value": "1000 ticks" },
+                { "label": "Transaction value", "value": "0.00325 ETH" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Refund native balance",
+              "interpolatedIntent": "Refund balance to caller",
+              "owner": "Ekubo Protocol",
+              "fields": [{ "label": "Transaction value", "value": "0.00325 ETH" }]
+            }
+          },
+          { "label": "Transaction value", "value": "0.00325 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Change collection metadata as contract owner",
+      "rawTx": "0x02f9014f82a4b113830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b901240890d80c000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000e456b75626f2041756374696f6e73000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000741554354494f4e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b68747470733a2f2f656b75626f2e6f72672f61756374696f6e732f0000000000c0",
+      "expected": {
+        "intent": "Set collection metadata",
+        "interpolatedIntent": "Set collection metadata",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Name", "value": "Ekubo Auctions" },
+          { "label": "Symbol", "value": "AUCTION" },
+          { "label": "Base URL", "value": "https://ekubo.org/auctions/" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer ownership of the auction contract",
+      "rawTx": "0x02f84d82a4b114830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480a4f2fde38b0000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer contract ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "New contract owner", "value": "0x2222222222222222222222222222222222222222" }]
+      }
+    },
+    {
+      "description": "Renounce ownership of the auction contract",
+      "rawTx": "0x02ed82a4b115830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f35448084715018a6c0",
+      "expected": {
+        "intent": "Renounce contract ownership",
+        "interpolatedIntent": "Renounce contract ownership",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Request a contract ownership handover",
+      "rawTx": "0x02ed82a4b116830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544808425692962c0",
+      "expected": {
+        "intent": "Request contract ownership",
+        "interpolatedIntent": "Request contract ownership",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Cancel a pending ownership request",
+      "rawTx": "0x02ed82a4b117830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544808454d1f13dc0",
+      "expected": {
+        "intent": "Cancel ownership request",
+        "interpolatedIntent": "Cancel ownership request",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Transfer contract ownership to a pending owner",
+      "rawTx": "0x02f84d82a4b118830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480a4f04e283e0000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Complete contract handover",
+        "interpolatedIntent": "Complete contract handover",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Pending owner", "value": "0x2222222222222222222222222222222222222222" }]
+      }
+    },
+    {
+      "description": "Transfer an auction NFT",
+      "rawTx": "0x02f88e82a4b119830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b86423b872dd00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send auction NFT",
+        "interpolatedIntent": "Send auction NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "NFT", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Safely transfer an auction NFT",
+      "rawTx": "0x02f88e82a4b11a830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b86442842e0e00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send auction NFT",
+        "interpolatedIntent": "Send auction NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "NFT", "value": "42" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer an NFT with receiver data",
+      "rawTx": "0x02f8ee82a4b11b830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b8c4b88d4fde00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Send auction NFT",
+        "interpolatedIntent": "Send auction NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Data", "value": "0x1234" }
+        ]
+      }
+    },
+    {
+      "description": "Approve an operator for one auction NFT",
+      "rawTx": "0x02f86e82a4b11c830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b844095ea7b30000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Set NFT approval",
+        "interpolatedIntent": "Set NFT approval",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Operator", "value": "0x2222222222222222222222222222222222222222" }, { "label": "NFT", "value": "42" }]
+      }
+    },
+    {
+      "description": "Show ETH attached to an NFT transfer",
+      "rawTx": "0x02f89582a4b11d830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f3544870b8bdb97852000b86423b872dd00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send auction NFT",
+        "interpolatedIntent": "Send auction NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Transaction value", "value": "0.00325 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Grant rights over every auction NFT",
+      "rawTx": "0x02f86e82a4b11e830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b844a22cb46500000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Manage NFT operator",
+        "interpolatedIntent": "Manage auction NFT operator",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Collection", "value": "0xAab7599e43505416EAB32Ab74802fD13908F3544" },
+          { "label": "Operator", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Access rights", "value": "Grant all" }
+        ]
+      }
+    },
+    {
+      "description": "Revoke rights over every auction NFT",
+      "rawTx": "0x02f86e82a4b11f830186a0841dcd6500830927c094aab7599e43505416eab32ab74802fd13908f354480b844a22cb46500000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Manage NFT operator",
+        "interpolatedIntent": "Manage auction NFT operator",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Collection", "value": "0xAab7599e43505416EAB32Ab74802fD13908F3544" },
+          { "label": "Operator", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Access rights", "value": "Deny all" }
+        ]
+      }
+    }
+  ]
+}
