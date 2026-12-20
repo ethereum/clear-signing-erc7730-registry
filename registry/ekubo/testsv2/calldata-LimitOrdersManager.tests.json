@@ -250,7 +250,8 @@
           { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
           { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
           { "label": "NFT", "value": "42" }
-        ]
+        ],
+        "interpolatedIntent": "Send NFT"
       }
     },
     {
@@ -263,7 +264,8 @@
           { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
           { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
           { "label": "NFT", "value": "42" }
-        ]
+        ],
+        "interpolatedIntent": "Send NFT"
       }
     },
     {
@@ -277,42 +279,46 @@
           { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
           { "label": "NFT", "value": "42" },
           { "label": "Data", "value": "0x1234" }
-        ]
+        ],
+        "interpolatedIntent": "Send NFT"
       }
     },
     {
       "description": "Approve an operator for a single order NFT",
       "rawTx": "0x02f86e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b844095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
       "expected": {
-        "intent": "Approve operator for NFT",
+        "intent": "Set NFT approval",
         "owner": "Ekubo Protocol",
-        "fields": [{ "label": "Operator", "value": "0x1111111111111111111111111111111111111111" }, { "label": "NFT", "value": "42" }]
+        "fields": [{ "label": "Operator", "value": "0x1111111111111111111111111111111111111111" }, { "label": "NFT", "value": "42" }],
+        "interpolatedIntent": "Set NFT approval"
       }
     },
     {
       "description": "Grant access to all order NFTs",
       "rawTx": "0x02f86e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b844a22cb46500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001c0",
       "expected": {
-        "intent": "Manage operator rights for",
+        "intent": "Manage NFT operator",
         "owner": "Ekubo Protocol",
         "fields": [
           { "label": "Collection", "value": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
           { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
           { "label": "Access rights", "value": "Grant all" }
-        ]
+        ],
+        "interpolatedIntent": "Manage NFT operator"
       }
     },
     {
       "description": "Revoke access to all order NFTs",
       "rawTx": "0x02f86e82210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec2580b844a22cb46500000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000c0",
       "expected": {
-        "intent": "Manage operator rights for",
+        "intent": "Manage NFT operator",
         "owner": "Ekubo Protocol",
         "fields": [
           { "label": "Collection", "value": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
           { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
           { "label": "Access rights", "value": "Deny all" }
-        ]
+        ],
+        "interpolatedIntent": "Manage NFT operator"
       }
     },
     {
@@ -425,6 +431,66 @@
           },
           { "label": "Transaction value", "value": "0.00001 ETH" }
         ]
+      }
+    },
+    {
+      "description": "Transfer an order NFT with native value attached",
+      "rawTx": "0x02f89582210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25872386f26fc10000b86423b872dd00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Transaction value", "value": "0.01 ETH" }
+        ],
+        "interpolatedIntent": "Send NFT"
+      }
+    },
+    {
+      "description": "Safely transfer an order NFT with native value attached",
+      "rawTx": "0x02f89582210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25872386f26fc10000b86442842e0e00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Send NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Transaction value", "value": "0.01 ETH" }
+        ],
+        "interpolatedIntent": "Send NFT"
+      }
+    },
+    {
+      "description": "Safely transfer an order NFT and supply receiver data with native value attached",
+      "rawTx": "0x02f8f582210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25872386f26fc10000b8c4b88d4fde00000000000000000000000022222222222222222222222222222222222222220000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002a000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Send NFT",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "From", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "To", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Data", "value": "0x1234" },
+          { "label": "Transaction value", "value": "0.01 ETH" }
+        ],
+        "interpolatedIntent": "Send NFT"
+      }
+    },
+    {
+      "description": "Approve an operator for a single order NFT with native value attached",
+      "rawTx": "0x02f87582210580830186a0841dcd65008307a12094dd44796a7334fac01130da54eb436f840f40ec25872386f26fc10000b844095ea7b30000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000002ac0",
+      "expected": {
+        "intent": "Set NFT approval",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Operator", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "NFT", "value": "42" },
+          { "label": "Transaction value", "value": "0.01 ETH" }
+        ],
+        "interpolatedIntent": "Set NFT approval"
       }
     }
   ]
