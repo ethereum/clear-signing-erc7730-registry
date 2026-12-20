@@ -1,0 +1,122 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Core V1",
+    "contract": { "deployments": [{ "chainId": 1, "address": "0x39D8aB62FCaA5B466eB8397187732b6BA455aaa8" }] }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Core V1" },
+  "display": {
+    "definitions": { "nativeValue": { "label": "Attached value", "format": "amount" } },
+    "formats": {
+      "withdrawProtocolFees(address recipient, address token, uint256 amount)": {
+        "intent": "Withdraw V1 protocol fees",
+        "interpolatedIntent": "Withdraw V1 fees of {amount}",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          { "label": "Authority", "value": "Core owner only", "format": "raw", "visible": "always" },
+          { "path": "token", "label": "Token", "format": "addressName", "params": { "types": ["token"] }, "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000eeEEee000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request V1 ownership",
+        "interpolatedIntent": "Request V1 ownership",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          {
+            "label": "Request",
+            "value": "Caller may receive ownership if approved within 48 hours",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel V1 ownership request",
+        "interpolatedIntent": "Cancel V1 ownership request",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          { "label": "Request", "value": "Cancel the caller's handover request", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete V1 handover",
+        "interpolatedIntent": "Complete V1 handover",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          { "label": "Authority", "value": "Core owner only", "format": "raw", "visible": "always" },
+          {
+            "path": "pendingOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer V1 ownership",
+        "interpolatedIntent": "Transfer V1 ownership",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          { "label": "Authority", "value": "Core owner only", "format": "raw", "visible": "always" },
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce V1 ownership",
+        "interpolatedIntent": "Renounce V1 ownership",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          { "label": "Authority", "value": "Core owner only", "format": "raw", "visible": "always" },
+          {
+            "label": "Consequence",
+            "value": "Permanently disable owner actions and protocol fee withdrawals",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "registerExtension((bool beforeInitializePool, bool afterInitializePool, bool beforeSwap, bool afterSwap, bool beforeUpdatePosition, bool afterUpdatePosition, bool beforeCollectFees, bool afterCollectFees) expectedCallPoints)": {
+        "intent": "Register V1 extension",
+        "interpolatedIntent": "Register V1 extension",
+        "fields": [
+          { "label": "V1 status", "value": "Swaps and deposits expired", "format": "raw", "visible": "always" },
+          { "label": "Registration", "value": "Permanently register the caller's address", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.beforeInitializePool", "label": "Before pool init", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.afterInitializePool", "label": "After pool init", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.beforeSwap", "label": "Before swap", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.afterSwap", "label": "After swap", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.beforeUpdatePosition", "label": "Before position edit", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.afterUpdatePosition", "label": "After position edit", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.beforeCollectFees", "label": "Before fee claim", "format": "raw", "visible": "always" },
+          { "path": "expectedCallPoints.afterCollectFees", "label": "After fee claim", "format": "raw", "visible": "always" }
+        ]
+      }
+    }
+  }
+}
