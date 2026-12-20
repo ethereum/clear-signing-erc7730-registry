@@ -1,0 +1,348 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc721-nfts.json",
+  "context": {
+    "$id": "Ekubo Limit Orders Manager",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 10, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 56, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 100, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 130, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 137, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 143, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 480, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 1301, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 4326, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 4663, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 4801, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 6343, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 8453, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 42161, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 46630, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 57073, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 80002, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 84532, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 99901, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 421614, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 763373, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 11155111, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" },
+        { "chainId": 11155420, "address": "0xdd44796A7334fac01130DA54eb436F840f40Ec25" }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Ekubo Protocol",
+    "contractName": "Ekubo Limit Orders Manager",
+    "enums": {
+      "side": { "0": "Token 0 to token 1", "1": "Token 1 to token 0" },
+      "direction": { "False": "Token 0 to token 1", "True": "Token 1 to token 0" }
+    }
+  },
+  "display": {
+    "definitions": {
+      "token0": { "label": "Token 0 (0x0 native)", "format": "tokenTicker" },
+      "token1": { "label": "Token 1", "format": "tokenTicker" },
+      "orderId": { "label": "Order NFT", "format": "raw" },
+      "recipient": {
+        "label": "Recipient",
+        "format": "addressName",
+        "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] }
+      },
+      "packedSide": { "label": "Direction", "format": "enum", "params": { "$ref": "$.metadata.enums.side" } },
+      "direction": { "label": "Direction", "format": "enum", "params": { "$ref": "$.metadata.enums.direction" } },
+      "sellSize": { "label": "Target sell amount", "format": "unit", "params": { "base": " base units", "decimals": 0 } },
+      "priceLevel": { "label": "Level (signed hex)", "format": "raw" },
+      "flags": { "label": "Order flags", "format": "raw" },
+      "nativeValue": { "label": "Transaction value", "format": "amount" },
+      "from": {
+        "label": "From",
+        "format": "addressName",
+        "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] }
+      },
+      "to": { "label": "To", "format": "addressName", "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] } },
+      "operator": {
+        "label": "Operator",
+        "format": "addressName",
+        "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] }
+      }
+    },
+    "formats": {
+      "mintAndSet(address token0, address token1, bytes32 params)": {
+        "intent": "Place limit order",
+        "interpolatedIntent": "Limit order {token0}/{token1}",
+        "fields": [
+          { "path": "token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "params.[14:15]", "$ref": "$.display.definitions.packedSide", "visible": "always" },
+          { "path": "params.[18:32]", "$ref": "$.display.definitions.sellSize", "label": "Sell amount", "visible": "always" },
+          { "path": "params.[15:18]", "$ref": "$.display.definitions.priceLevel", "visible": "always" },
+          {
+            "path": "params.[0:15]",
+            "$ref": "$.display.definitions.flags",
+            "visible": { "mustMatch": ["0x000000000000000000000000000000", "0x000000000000000000000000000001"] }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "set(uint256 id, address token0, address token1, bytes32 params)": {
+        "intent": "Set limit order",
+        "interpolatedIntent": "Set {token0}/{token1} order",
+        "fields": [
+          { "path": "id", "$ref": "$.display.definitions.orderId", "visible": "always" },
+          { "path": "token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "params.[14:15]", "$ref": "$.display.definitions.packedSide", "visible": "always" },
+          { "path": "params.[18:32]", "$ref": "$.display.definitions.sellSize", "visible": "always" },
+          { "path": "params.[15:18]", "$ref": "$.display.definitions.priceLevel", "visible": "always" },
+          {
+            "path": "params.[0:15]",
+            "$ref": "$.display.definitions.flags",
+            "visible": { "mustMatch": ["0x000000000000000000000000000000", "0x000000000000000000000000000001"] }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "set(uint256 id, address token0, address token1, bytes32 params, address recipient)": {
+        "intent": "Set limit order",
+        "interpolatedIntent": "Set {token0}/{token1} order",
+        "fields": [
+          { "path": "id", "$ref": "$.display.definitions.orderId", "visible": "always" },
+          { "path": "token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "params.[14:15]", "$ref": "$.display.definitions.packedSide", "visible": "always" },
+          { "path": "params.[18:32]", "$ref": "$.display.definitions.sellSize", "visible": "always" },
+          { "path": "params.[15:18]", "$ref": "$.display.definitions.priceLevel", "visible": "always" },
+          {
+            "path": "params.[0:15]",
+            "$ref": "$.display.definitions.flags",
+            "visible": { "mustMatch": ["0x000000000000000000000000000000", "0x000000000000000000000000000001"] }
+          },
+          { "path": "recipient", "$ref": "$.display.definitions.recipient", "label": "Refunds and proceeds", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "setMany(uint256[] ids, address token0, address token1, bytes32[] params, address recipient)": {
+        "intent": "Set limit orders",
+        "interpolatedIntent": "Set {token0}/{token1} orders",
+        "fields": [
+          { "path": "token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          {
+            "iteration": "bundled",
+            "fields": [
+              { "path": "ids.[]", "$ref": "$.display.definitions.orderId", "visible": "always" },
+              { "path": "params.[].[14:15]", "$ref": "$.display.definitions.packedSide", "visible": "always" },
+              { "path": "params.[].[18:32]", "$ref": "$.display.definitions.sellSize", "visible": "always" },
+              { "path": "params.[].[15:18]", "$ref": "$.display.definitions.priceLevel", "visible": "always" },
+              {
+                "path": "params.[].[0:15]",
+                "$ref": "$.display.definitions.flags",
+                "visible": { "mustMatch": ["0x000000000000000000000000000000", "0x000000000000000000000000000001"] }
+              }
+            ]
+          },
+          { "path": "recipient", "$ref": "$.display.definitions.recipient", "label": "Refunds and proceeds", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collect(uint256 id, address token0, address token1, bool isToken1, address recipient)": {
+        "intent": "Collect and requeue",
+        "interpolatedIntent": "Collect and requeue #{id}",
+        "fields": [
+          { "path": "id", "$ref": "$.display.definitions.orderId", "visible": "always" },
+          { "path": "token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "isToken1", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "recipient", "$ref": "$.display.definitions.recipient", "label": "Proceeds recipient", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "cancel(uint256 id, address token0, address token1, bool isToken1, address recipient)": {
+        "intent": "Cancel and withdraw",
+        "interpolatedIntent": "Cancel and withdraw #{id}",
+        "fields": [
+          { "path": "id", "$ref": "$.display.definitions.orderId", "visible": "always" },
+          { "path": "token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "isToken1", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "recipient", "$ref": "$.display.definitions.recipient", "label": "Refunds and proceeds", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "mint()": {
+        "intent": "Mint order NFT",
+        "interpolatedIntent": "Mint order NFT",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "mint(bytes32 salt)": {
+        "intent": "Mint order NFT",
+        "interpolatedIntent": "Mint order NFT with salt",
+        "fields": [
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "burn(uint256 id)": {
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT {id} without payout",
+        "fields": [
+          {
+            "label": "Funds at risk",
+            "value": "Recovering remaining funds requires the original minter and NFT salt",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "id", "$ref": "$.display.definitions.orderId", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch order actions",
+        "interpolatedIntent": "Batch order actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "setMetadata(string newName, string newSymbol, string newBaseUrl)": {
+        "intent": "Update NFT metadata",
+        "fields": [
+          { "path": "newName", "label": "Name", "format": "raw", "visible": "always" },
+          { "path": "newSymbol", "label": "Symbol", "format": "raw", "visible": "always" },
+          { "path": "newBaseUrl", "label": "Base URL", "format": "raw", "visible": "always" }
+        ],
+        "interpolatedIntent": "Update NFT metadata"
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer ownership",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce ownership",
+        "interpolatedIntent": "Renounce ownership",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership handover",
+        "interpolatedIntent": "Cancel ownership handover",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "fields": [
+          {
+            "path": "pendingOwner",
+            "label": "Pending owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "transferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Send NFT"
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Send NFT"
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId, bytes data)": {
+        "intent": "Send NFT",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "data", "label": "Data", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Send NFT"
+      },
+      "approve(address _approved, uint256 _tokenId)": {
+        "intent": "Set NFT approval",
+        "fields": [
+          { "path": "_approved", "$ref": "$.display.definitions.operator", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          {
+            "label": "Operator rights",
+            "value": "An approved operator can withdraw the order funds",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Set NFT approval"
+      },
+      "setApprovalForAll(address _operator, bool _approved)": {
+        "$id": "setApprovalForAll",
+        "intent": "Manage NFT operator",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Collection",
+            "format": "addressName",
+            "params": { "types": ["collection"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "_operator", "$ref": "$.display.definitions.operator", "visible": "always" },
+          {
+            "path": "_approved",
+            "label": "Access rights",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.rights" },
+            "visible": "always"
+          },
+          {
+            "label": "Operator rights",
+            "value": "Full access includes withdrawing funds from all order NFTs",
+            "format": "raw",
+            "visible": "always"
+          }
+        ],
+        "interpolatedIntent": "Manage NFT operator"
+      }
+    }
+  }
+}
