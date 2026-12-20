@@ -1,0 +1,484 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "common-PayableNFT.json",
+  "context": {
+    "$id": "Ekubo Positions V2",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xA37cc341634AFD9E0919D334606E676dbAb63E17" },
+        { "chainId": 11155111, "address": "0xA37cc341634AFD9E0919D334606E676dbAb63E17" }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Ekubo Protocol",
+    "contractName": "Ekubo Positions V2",
+    "enums": { "includeFees": { "True": "Yes", "False": "No" } }
+  },
+  "display": {
+    "formats": {
+      "mint()": {
+        "intent": "Mint position NFT",
+        "interpolatedIntent": "Mint position NFT",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "mint(bytes32 salt)": {
+        "intent": "Mint position NFT",
+        "interpolatedIntent": "Mint position NFT with salt",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "burn(uint256 id)": {
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT {id} without payout",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "checkDeadline(uint256 deadline)": {
+        "intent": "Check deadline",
+        "interpolatedIntent": "Check deadline",
+        "fields": [
+          { "path": "deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "recordBalanceForSlippageCheck(address token)": {
+        "intent": "Record caller balance",
+        "interpolatedIntent": "Record caller balance",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "checkMinimumOutputReceived(address token, uint256 minimumOutput)": {
+        "intent": "Check minimum received",
+        "interpolatedIntent": "Check minimum received",
+        "fields": [
+          {
+            "path": "minimumOutput",
+            "label": "Minimum output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "token",
+            "label": "Token (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "checkMaximumInputNotExceeded(address token, uint256 maximumInput)": {
+        "intent": "Check maximum spent",
+        "interpolatedIntent": "Check maximum spent",
+        "fields": [
+          {
+            "path": "maximumInput",
+            "label": "Maximum input",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "token",
+            "label": "Token (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch position actions",
+        "interpolatedIntent": "Batch position actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value", "spenderPath": "@.from" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "permit(address token, uint256 amount, uint256 deadline, uint8 v, bytes32 r, bytes32 s)": {
+        "intent": "Submit spending permit",
+        "interpolatedIntent": "Submit spending permit",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "@.to",
+            "label": "Spender",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "token", "label": "Token", "format": "addressName", "params": { "types": ["token"] }, "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Permit input",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          { "value": "Nonzero may approve unlimited", "label": "DAI permit", "format": "raw", "visible": "always" },
+          {
+            "path": "deadline",
+            "label": "Permit deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "v", "label": "Signature v", "format": "raw", "visible": "always" },
+          { "path": "r", "label": "Signature r", "format": "raw", "visible": "always" },
+          { "path": "s", "label": "Signature s", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "withdraw(uint256 id, (address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds, uint128 liquidity)": {
+        "intent": "Withdraw with fees",
+        "interpolatedIntent": "Withdraw with fees to caller",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          { "path": "liquidity", "label": "Liquidity removed", "format": "raw", "visible": "always" },
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "withdraw(uint256 id, (address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds, uint128 liquidity, address recipient, bool withFees)": {
+        "intent": "Withdraw liquidity",
+        "interpolatedIntent": "Withdraw liquidity",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          { "path": "liquidity", "label": "Liquidity removed", "format": "raw", "visible": "always" },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "withFees",
+            "label": "Include fees",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.includeFees" },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectFees(uint256 id, (address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds)": {
+        "intent": "Collect fees",
+        "interpolatedIntent": "Collect fees to caller",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectFees(uint256 id, (address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds, address recipient)": {
+        "intent": "Collect fees",
+        "interpolatedIntent": "Collect fees",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "maybeInitializePool((address token0, address token1, bytes32 config) poolKey, int32 tick)": {
+        "intent": "Initialize pool if needed",
+        "interpolatedIntent": "Initialize pool if needed",
+        "fields": [
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "deposit(uint256 id, (address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds, uint128 maxAmount0, uint128 maxAmount1, uint128 minLiquidity)": {
+        "intent": "Add liquidity",
+        "interpolatedIntent": "Add liquidity",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "maxAmount0",
+            "label": "Maximum token 0",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "poolKey.token0", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "maxAmount1",
+            "label": "Maximum token 1",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "poolKey.token1", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          { "path": "minLiquidity", "label": "Minimum liquidity", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "mintAndDeposit((address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds, uint128 maxAmount0, uint128 maxAmount1, uint128 minLiquidity)": {
+        "intent": "Create liquidity position",
+        "interpolatedIntent": "Create liquidity position",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "maxAmount0",
+            "label": "Maximum token 0",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "poolKey.token0", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "maxAmount1",
+            "label": "Maximum token 1",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "poolKey.token1", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          { "path": "minLiquidity", "label": "Minimum liquidity", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "mintAndDepositWithSalt(bytes32 salt, (address token0, address token1, bytes32 config) poolKey, (int32 lower, int32 upper) bounds, uint128 maxAmount0, uint128 maxAmount1, uint128 minLiquidity)": {
+        "intent": "Create liquidity position",
+        "interpolatedIntent": "Create position with salt",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" },
+          {
+            "path": "maxAmount0",
+            "label": "Maximum token 0",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "poolKey.token0", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "maxAmount1",
+            "label": "Maximum token 1",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "poolKey.token1", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          { "path": "minLiquidity", "label": "Minimum liquidity", "format": "raw", "visible": "always" },
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "bounds.lower", "label": "Lower tick", "format": "raw", "visible": "always" },
+          { "path": "bounds.upper", "label": "Upper tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      }
+    }
+  }
+}

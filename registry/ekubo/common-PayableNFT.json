@@ -1,0 +1,219 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc721-nfts.json",
+  "metadata": {
+    "owner": "Ekubo Protocol"
+  },
+  "display": {
+    "definitions": {
+      "from": {
+        "label": "From",
+        "format": "addressName",
+        "params": {
+          "types": [
+            "wallet",
+            "eoa",
+            "contract"
+          ],
+          "sources": [
+            "local",
+            "ens"
+          ]
+        }
+      },
+      "to": {
+        "label": "To",
+        "format": "addressName",
+        "params": {
+          "types": [
+            "wallet",
+            "eoa",
+            "contract"
+          ],
+          "sources": [
+            "local",
+            "ens"
+          ]
+        }
+      },
+      "operator": {
+        "label": "Operator",
+        "format": "addressName",
+        "params": {
+          "types": [
+            "wallet",
+            "eoa",
+            "contract"
+          ],
+          "sources": [
+            "local",
+            "ens"
+          ]
+        }
+      }
+    },
+    "formats": {
+      "transferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "fields": [
+          {
+            "path": "_from",
+            "$ref": "$.display.definitions.from",
+            "visible": "always"
+          },
+          {
+            "path": "_to",
+            "$ref": "$.display.definitions.to",
+            "visible": "always"
+          },
+          {
+            "path": "_tokenId",
+            "$ref": "$.display.definitions.tokenId",
+            "visible": "always"
+          },
+          {
+            "path": "@.value",
+            "label": "Transaction value",
+            "format": "amount",
+            "visible": {
+              "ifNotIn": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "interpolatedIntent": "Send NFT"
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send NFT",
+        "fields": [
+          {
+            "path": "_from",
+            "$ref": "$.display.definitions.from",
+            "visible": "always"
+          },
+          {
+            "path": "_to",
+            "$ref": "$.display.definitions.to",
+            "visible": "always"
+          },
+          {
+            "path": "_tokenId",
+            "$ref": "$.display.definitions.tokenId",
+            "visible": "always"
+          },
+          {
+            "path": "@.value",
+            "label": "Transaction value",
+            "format": "amount",
+            "visible": {
+              "ifNotIn": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "interpolatedIntent": "Send NFT"
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId, bytes data)": {
+        "intent": "Send NFT",
+        "fields": [
+          {
+            "path": "_from",
+            "$ref": "$.display.definitions.from",
+            "visible": "always"
+          },
+          {
+            "path": "_to",
+            "$ref": "$.display.definitions.to",
+            "visible": "always"
+          },
+          {
+            "path": "_tokenId",
+            "$ref": "$.display.definitions.tokenId",
+            "visible": "always"
+          },
+          {
+            "path": "data",
+            "label": "Data",
+            "format": "raw",
+            "visible": "always"
+          },
+          {
+            "path": "@.value",
+            "label": "Transaction value",
+            "format": "amount",
+            "visible": {
+              "ifNotIn": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "interpolatedIntent": "Send NFT"
+      },
+      "approve(address _approved, uint256 _tokenId)": {
+        "intent": "Set NFT approval",
+        "fields": [
+          {
+            "path": "_approved",
+            "$ref": "$.display.definitions.operator",
+            "visible": "always"
+          },
+          {
+            "path": "_tokenId",
+            "$ref": "$.display.definitions.tokenId",
+            "visible": "always"
+          },
+          {
+            "path": "@.value",
+            "label": "Transaction value",
+            "format": "amount",
+            "visible": {
+              "ifNotIn": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "interpolatedIntent": "Set NFT approval"
+      },
+      "setApprovalForAll(address _operator, bool _approved)": {
+        "$id": "setApprovalForAll",
+        "intent": "Manage NFT operator",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Collection",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "collection"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "_operator",
+            "$ref": "$.display.definitions.operator",
+            "visible": "always"
+          },
+          {
+            "path": "_approved",
+            "label": "Access rights",
+            "format": "enum",
+            "params": {
+              "$ref": "$.metadata.enums.rights"
+            },
+            "visible": "always"
+          }
+        ],
+        "interpolatedIntent": "Manage NFT operator"
+      }
+    }
+  }
+}
