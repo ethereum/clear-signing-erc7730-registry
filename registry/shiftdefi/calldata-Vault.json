@@ -1,0 +1,222 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Shift DeFi | Vault",
+    "contract": { "deployments": [{ "chainId": 1, "address": "0x1d71c888961c4600cF0E31F6196b4dA7fE72e4B3" }] }
+  },
+  "metadata": {
+    "owner": "Shift DeFi",
+    "info": { "url": "https://app.shiftdefi.com/" },
+    "contractName": "Vault",
+    "constants": { "notionToken": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
+  },
+  "display": {
+    "formats": {
+      "transfer(address to,uint256 value)": {
+        "intent": "Send",
+        "interpolatedIntent": "Send {value} to {to}",
+        "fields": [
+          { "path": "#.value", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "@.to" } },
+          { "path": "#.to", "label": "To", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "transferFrom(address from,address to,uint256 value)": {
+        "intent": "Send",
+        "interpolatedIntent": "Send {value} from {from} to {to}",
+        "fields": [
+          { "path": "#.value", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "@.to" } },
+          { "path": "#.from", "label": "From", "format": "addressName", "params": { "sources": ["local", "ens"] } },
+          { "path": "#.to", "label": "To", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "approve(address spender,uint256 value)": {
+        "intent": "Approve",
+        "interpolatedIntent": "Approve {spender} to spend {value}",
+        "fields": [
+          { "path": "#.spender", "label": "Spender", "format": "addressName", "params": { "sources": ["local", "ens"] } },
+          {
+            "path": "#.value",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "@.to",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            }
+          }
+        ]
+      },
+      "deposit(uint256 amount,address onBehalfOf)": {
+        "intent": "Deposit",
+        "interpolatedIntent": "Deposit {amount} for {onBehalfOf}",
+        "fields": [
+          { "path": "#.amount", "label": "Amount", "format": "tokenAmount", "params": { "token": "$.metadata.constants.notionToken" } },
+          { "path": "#.onBehalfOf", "label": "Beneficiary", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "depositWithPermit(uint256 amount,address onBehalfOf,uint256 deadline,uint8 v,bytes32 r,bytes32 s)": {
+        "intent": "Deposit",
+        "interpolatedIntent": "Deposit {amount} for {onBehalfOf}",
+        "fields": [
+          { "path": "#.amount", "label": "Amount", "format": "tokenAmount", "params": { "token": "$.metadata.constants.notionToken" } },
+          { "path": "#.onBehalfOf", "label": "Beneficiary", "format": "addressName", "params": { "sources": ["local", "ens"] } },
+          { "path": "#.deadline", "label": "Permit expires", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "#.v", "format": "raw", "visible": "never" },
+          { "path": "#.r", "format": "raw", "visible": "never" },
+          { "path": "#.s", "format": "raw", "visible": "never" }
+        ]
+      },
+      "withdraw(uint256 sharesPercent)": {
+        "intent": "Request withdrawal",
+        "interpolatedIntent": "Request withdrawal of {sharesPercent} of your shares",
+        "fields": [{ "path": "#.sharesPercent", "label": "Share of balance", "format": "unit", "params": { "base": "%", "decimals": 16 } }]
+      },
+      "claimDeposit(uint256 batchId,address onBehalfOf)": {
+        "intent": "Claim deposit",
+        "interpolatedIntent": "Claim deposit from batch {batchId} for {onBehalfOf}",
+        "fields": [
+          { "path": "#.batchId", "label": "Batch ID", "format": "raw" },
+          { "path": "#.onBehalfOf", "label": "Beneficiary", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "claimWithdraw(uint256 batchId,address onBehalfOf)": {
+        "intent": "Claim withdrawal",
+        "interpolatedIntent": "Claim withdrawal from batch {batchId} for {onBehalfOf}",
+        "fields": [
+          { "path": "#.batchId", "label": "Batch ID", "format": "raw" },
+          { "path": "#.onBehalfOf", "label": "Beneficiary", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "grantRole(bytes32 role,address account)": {
+        "intent": "Grant role",
+        "interpolatedIntent": "Grant role {role} to {account}",
+        "fields": [
+          { "path": "#.role", "label": "Role", "format": "raw" },
+          { "path": "#.account", "label": "Account", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "revokeRole(bytes32 role,address account)": {
+        "intent": "Revoke role",
+        "interpolatedIntent": "Revoke role {role} from {account}",
+        "fields": [
+          { "path": "#.role", "label": "Role", "format": "raw" },
+          { "path": "#.account", "label": "Account", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "renounceRole(bytes32 role,address callerConfirmation)": {
+        "intent": "Renounce role",
+        "interpolatedIntent": "Renounce role {role} for {callerConfirmation}",
+        "fields": [
+          { "path": "#.role", "label": "Role", "format": "raw" },
+          { "path": "#.callerConfirmation", "label": "Account", "format": "addressName", "params": { "sources": ["local", "ens"] } }
+        ]
+      },
+      "setMaxDepositAmount(uint256 _maxDepositAmount)": {
+        "intent": "Set max deposit",
+        "interpolatedIntent": "Set max deposit to {_maxDepositAmount}",
+        "fields": [
+          {
+            "path": "#._maxDepositAmount",
+            "label": "Max deposit",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.notionToken" }
+          }
+        ]
+      },
+      "setMinDepositAmount(uint256 _minDepositAmount)": {
+        "intent": "Set min deposit",
+        "interpolatedIntent": "Set min deposit to {_minDepositAmount}",
+        "fields": [
+          {
+            "path": "#._minDepositAmount",
+            "label": "Min deposit",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.notionToken" }
+          }
+        ]
+      },
+      "setMaxDepositBatchSize(uint256 _maxDepositBatchSize)": {
+        "intent": "Set max deposit batch size",
+        "interpolatedIntent": "Set max deposit batch size to {_maxDepositBatchSize}",
+        "fields": [
+          {
+            "path": "#._maxDepositBatchSize",
+            "label": "Max batch size",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.notionToken" }
+          }
+        ]
+      },
+      "setMinDepositBatchSize(uint256 _minDepositBatchSize)": {
+        "intent": "Set min deposit batch size",
+        "interpolatedIntent": "Set min deposit batch size to {_minDepositBatchSize}",
+        "fields": [
+          {
+            "path": "#._minDepositBatchSize",
+            "label": "Min batch size",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.notionToken" }
+          }
+        ]
+      },
+      "setMinWithdrawBatchRatio(uint256 _minWithdrawBatchRatio)": {
+        "intent": "Set min withdraw batch ratio",
+        "interpolatedIntent": "Set min withdraw batch ratio to {_minWithdrawBatchRatio}",
+        "fields": [{ "path": "#._minWithdrawBatchRatio", "label": "Min ratio", "format": "unit", "params": { "base": "%", "decimals": 16 } }]
+      },
+      "setForcedDepositThreshold(uint256 _forcedDepositThreshold)": {
+        "intent": "Set forced deposit threshold",
+        "interpolatedIntent": "Set forced deposit threshold to {_forcedDepositThreshold}",
+        "fields": [
+          {
+            "path": "#._forcedDepositThreshold",
+            "label": "Threshold",
+            "format": "tokenAmount",
+            "params": { "token": "$.metadata.constants.notionToken" }
+          }
+        ]
+      },
+      "setForcedWithdrawThreshold(uint256 _forcedWithdrawThreshold)": {
+        "intent": "Set forced withdraw threshold",
+        "interpolatedIntent": "Set forced withdraw threshold to {_forcedWithdrawThreshold}",
+        "fields": [{ "path": "#._forcedWithdrawThreshold", "label": "Threshold", "format": "tokenAmount", "params": { "tokenPath": "@.to" } }]
+      },
+      "setForcedBatchBlockLimit(uint256 _forcedBatchBlockLimit)": {
+        "intent": "Set forced batch block limit",
+        "interpolatedIntent": "Set forced batch block limit to {_forcedBatchBlockLimit}",
+        "fields": [{ "path": "#._forcedBatchBlockLimit", "label": "Blocks", "format": "raw" }]
+      },
+      "setReshufflingGateway(address _reshufflingGateway)": {
+        "intent": "Set reshuffling gateway",
+        "interpolatedIntent": "Set reshuffling gateway to {_reshufflingGateway}",
+        "fields": [
+          {
+            "path": "#._reshufflingGateway",
+            "label": "New gateway",
+            "format": "addressName",
+            "params": { "sources": ["local", "ens"] }
+          }
+        ]
+      },
+      "addContainer(address container,uint256 chainId)": {
+        "intent": "Add container",
+        "interpolatedIntent": "Add container {container} on chain {chainId}",
+        "fields": [
+          { "path": "#.container", "label": "Container", "format": "addressName", "params": { "sources": ["local", "ens"] } },
+          { "path": "#.chainId", "label": "Chain ID", "format": "raw" }
+        ]
+      },
+      "setContainerWeights(address[] containers,uint256[] weights)": {
+        "intent": "Set container weights",
+        "fields": [
+          { "path": "#.containers.[]", "label": "Container", "format": "addressName", "params": { "sources": ["local", "ens"] } },
+          { "path": "#.weights.[]", "label": "Weight", "format": "unit", "params": { "base": "%", "decimals": 2 } }
+        ]
+      },
+      "pause()": { "intent": "Pause vault", "fields": [], "interpolatedIntent": "Pause the vault" },
+      "unpause()": { "intent": "Unpause vault", "fields": [], "interpolatedIntent": "Unpause the vault" },
+      "enableReshufflingMode()": { "intent": "Enable reshuffling mode", "fields": [], "interpolatedIntent": "Enable reshuffling mode" },
+      "disableReshufflingMode()": { "intent": "Disable reshuffling mode", "fields": [], "interpolatedIntent": "Disable reshuffling mode" }
+    }
+  }
+}
