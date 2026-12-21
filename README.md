@@ -40,6 +40,15 @@ ercs/
   ...
 ```
 
+The check "File names follow the registry layout" fails a pull request that breaks one of these rules:
+
+- A file or folder name has only the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`.
+- No two paths differ only in letter case. The default file systems of macOS and Windows ignore letter case, so a clone there can hold only one of the two.
+- The name of an entity folder has only `a-z`, `0-9` and `-`.
+- No file is directly in `registry/`.
+- An entity folder has only the files above and the subfolders `tests/`, `testsv2/` and `sigs/`. These subfolders have no folders in them.
+- A file in `tests/` or `testsv2/` has the name of its descriptor, with `.tests.json` in place of `.json`. A file in `sigs/` has the name of its descriptor, followed by `.eip155-<chainId>-0x<address>.json`. The descriptor must exist, so rename or delete these files together with their descriptor.
+
 ## Submission Process
 
 - Submit the files through a pull request to this registry repository.
@@ -55,6 +64,7 @@ ercs/
 - Do not use the `calldata` or `eip712` prefixes for common files which are included by the ERC-7730 files and placed at the top level of the entity folder. Name them `common-*.json` instead.
 - Each descriptor added or changed is accompanied by a test file so descriptors can be verified against the formatter implementations. For a calldata descriptor, the test file has at least one test case for every function in `display.formats`: CI derives the selector of each format and looks for it in the calldata of the test cases. See [Reference test cases](#reference-test-cases).
 - To change a descriptor that has an attestation, delete its attestation file(s) from `sigs/` in the same PR. For now this is the only way, because the [index](#index-files) allows only one descriptor per deployment.
+- A calldata descriptor covers the standard functions of its contract: it has a format for each function of the matching `ercs/` file (ERC-20, ERC-4626 with `calldata-erc4626-erc20-vaults.json`, ERC-721, ERC-7540), preferably through an include of that file, directly or through a `common-*.json` file. The parameter names of the `ercs/` file can be different from those of the contract. If the descriptor cannot include the file, because `includes` takes one file, write the formats in the descriptor. A token with an ERC-2612 permit also gets an `eip712-*.json` file that includes `ercs/eip712-erc2612-permit.json`. The same applies to the verifying contract of an `eip712-*.json` descriptor: a contract with a permit gets the Permit format, and a vault gets a calldata descriptor. Do not submit a descriptor for a plain ERC-20 or ERC-721 token: wallets build it on the fly ([sourcifyeth/clear-signing#16](https://github.com/sourcifyeth/clear-signing/issues/16)). CI checks the coverage against the verified ABI and warns about a plain token.
 
 Reviewers check each PR against the [review guidelines](docs/REVIEWING.md).
 
