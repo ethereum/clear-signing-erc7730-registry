@@ -1,0 +1,116 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": { "contract": { "deployments": [{ "chainId": 1, "address": "0x6eaFEe1056998319aD8453Dad199B109e616FE2F" }] } },
+  "metadata": { "owner": "DCA Onchain", "contractName": "DCAOnchain", "info": { "url": "https://dcaonchain.com" } },
+  "display": {
+    "formats": {
+      "createStrategy((address owner,uint96 amount,address executor,uint40 nextExecution,uint32 period,uint16 maxSlippageBps,bool paused,address sellToken,uint32 sellMaxAge,address buyToken,uint32 buyMaxAge,address sellFeed,address buyFeed,uint16 feeBps) strategy,uint256 expectedNonce)": {
+        "intent": "Start recurring buys",
+        "interpolatedIntent": "Buy {strategy.buyToken} with {strategy.amount} every {strategy.period}",
+        "fields": [
+          {
+            "path": "strategy.amount",
+            "label": "Spend per buy",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "strategy.sellToken" },
+            "visible": "always"
+          },
+          { "path": "strategy.buyToken", "label": "Token to buy", "format": "tokenTicker", "visible": "always" },
+          { "path": "strategy.period", "label": "Repeat every", "format": "duration", "visible": "always" },
+          {
+            "path": "strategy.nextExecution",
+            "label": "First buy from",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "strategy.maxSlippageBps",
+            "label": "Max below feed price",
+            "format": "unit",
+            "params": { "base": "%", "decimals": 2 },
+            "visible": "always"
+          },
+          {
+            "path": "strategy.feeBps",
+            "label": "Protocol fee",
+            "format": "unit",
+            "params": { "base": "%", "decimals": 2 },
+            "visible": "always"
+          },
+          {
+            "path": "strategy.owner",
+            "label": "Pays and receives",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "strategy.executor",
+            "label": "Run by (0x0: anyone)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "strategy.sellFeed",
+            "label": "Spend price feed",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "strategy.buyFeed",
+            "label": "Buy price feed",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          { "path": "strategy.sellMaxAge", "label": "Max spend price age", "format": "duration", "visible": "optional" },
+          { "path": "strategy.buyMaxAge", "label": "Max buy price age", "format": "duration", "visible": "optional" },
+          { "path": "strategy.sellToken", "label": "Token to spend", "visible": "never" },
+          { "path": "strategy.paused", "label": "Paused", "format": "raw", "visible": { "mustMatch": [false] } },
+          { "path": "expectedNonce", "label": "Expected nonce", "visible": "never" }
+        ]
+      },
+      "update(uint256 id,uint96 amount,uint32 period,uint16 maxSlippageBps,address executor)": {
+        "intent": "Change recurring buys",
+        "interpolatedIntent": "Change strategy {id}",
+        "fields": [
+          { "path": "id", "label": "Strategy", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Spend (base units)", "format": "raw", "visible": "always" },
+          { "path": "period", "label": "Repeat every", "format": "duration", "visible": "always" },
+          {
+            "path": "maxSlippageBps",
+            "label": "Max below feed price",
+            "format": "unit",
+            "params": { "base": "%", "decimals": 2 },
+            "visible": "always"
+          },
+          {
+            "path": "executor",
+            "label": "Run by (0x0: anyone)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "pause(uint256 id)": {
+        "intent": "Pause recurring buys",
+        "interpolatedIntent": "Pause strategy {id}",
+        "fields": [{ "path": "id", "label": "Strategy", "format": "raw", "visible": "always" }]
+      },
+      "resume(uint256 id)": {
+        "intent": "Resume recurring buys",
+        "interpolatedIntent": "Resume strategy {id}",
+        "fields": [{ "path": "id", "label": "Strategy", "format": "raw", "visible": "always" }]
+      },
+      "cancel(uint256 id)": {
+        "intent": "Cancel recurring buys for good",
+        "interpolatedIntent": "Cancel strategy {id} for good",
+        "fields": [{ "path": "id", "label": "Strategy", "format": "raw", "visible": "always" }]
+      }
+    }
+  }
+}
