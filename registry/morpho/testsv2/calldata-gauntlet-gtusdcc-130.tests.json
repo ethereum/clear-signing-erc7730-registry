@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-gauntlet-gtusdcc-130.json",
+  "dataProvider": {
+    "tokens": {
+      "0x078d782b760474a361dda0af3839290b0ef57ad6": { "decimals": 6, "name": "USDC", "symbol": "USDC" },
+      "0x38f4f3b6533de0023b9dcd04b02f93d36ad1f9f9": { "decimals": 18, "name": "Gauntlet USDC", "symbol": "gtusdcc" }
+    }
+  },
+  "tests": [
+    {
+      "description": "deposit - direct call",
+      "rawTx": "0x02f86c818265830186a08302fe278306973c9438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b8446e553f6500000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000b47f11484e19f1914d32fd393b17671221c10f1fc0",
+      "txHash": "0x865d5e2253b440cd2e2b0d0c2d2f4cf6b56368e6ec4b201edd4ce28fec02ece6",
+      "expected": {
+        "intent": "Deposit",
+        "fields": [
+          { "label": "Deposit asset", "value": "1 USDC" },
+          { "label": "Share ticker", "value": "gtusdcc" },
+          { "label": "Send shares to", "value": "0xB47f11484e19f1914D32fd393b17671221C10F1F" }
+        ],
+        "owner": "Gauntlet"
+      }
+    },
+    {
+      "description": "withdraw - direct call",
+      "rawTx": "0x02f88c818278830186a08310fe588305d1f29438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b864b460af940000000000000000000000000000000000000000000000000000000005f5e1000000000000000000000000007f7ae9d06d74b5701cb3978ff0610a9bc2afa7cf0000000000000000000000007f7ae9d06d74b5701cb3978ff0610a9bc2afa7cfc0",
+      "txHash": "0x35223be90281f0a366bbd39141f3bec396e5a5fb41893c8e87161011bf10130d",
+      "expected": {
+        "intent": "Withdraw",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "100 USDC" },
+          { "label": "To", "value": "0x7f7aE9D06d74B5701cb3978fF0610a9bc2aFA7Cf" },
+          { "label": "Owner", "value": "0x7f7aE9D06d74B5701cb3978fF0610a9bc2aFA7Cf" }
+        ],
+        "owner": "Gauntlet"
+      }
+    },
+    {
+      "description": "redeem - direct call",
+      "rawTx": "0x02f88a8182818a64830739d38306670f9438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b864ba0876520000000000000000000000000000000000000000000017294ecd5ad7aca1c3b7000000000000000000000000d682fb159a2cbc47de97a046d76391ddae104988000000000000000000000000d682fb159a2cbc47de97a046d76391ddae104988c0",
+      "txHash": "0xff74b18b19974d41588403bcbc9eb03b8337d7a1130a80e027ba189291be5a1b",
+      "expected": {
+        "intent": "Redeem",
+        "fields": [
+          { "label": "Shares to redeem", "value": "109376.423907611476345783 gtusdcc" },
+          { "label": "To", "value": "0xd682fb159a2cBC47DE97A046D76391dDae104988" },
+          { "label": "Owner", "value": "0xd682fb159a2cBC47DE97A046D76391dDae104988" }
+        ],
+        "owner": "Gauntlet"
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 130",
+      "rawTx": "0x02f8668182018080830f42409438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Amount", "value": "12.5 gtusdcc" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 130",
+      "rawTx": "0x02f8668182018080830f42409438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 gtusdcc" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 130",
+      "rawTx": "0x02f8868182018080830f42409438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Amount", "value": "12.5 gtusdcc" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 130",
+      "rawTx": "0x02f8668182018080830f42409438f4f3b6533de0023b9dcd04b02f93d36ad1f9f980b84494bf804d000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDC" },
+          { "label": "Minted shares", "value": "12.5 gtusdcc" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    }
+  ]
+}
