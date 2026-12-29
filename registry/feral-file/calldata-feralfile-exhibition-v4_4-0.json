@@ -88,9 +88,14 @@
       "mintArtworks((uint256 seriesId,uint256 tokenId,address owner)[] data)": {
         "intent": "Mint artworks",
         "fields": [
-          { "path": "data.[].seriesId", "label": "Series ID", "format": "raw" },
-          { "path": "data.[].tokenId", "label": "Artwork", "format": "nftName", "params": { "collectionPath": "@.to" } },
-          { "path": "data.[].owner", "label": "Owner", "format": "addressName", "params": { "types": ["eoa", "contract"] } }
+          {
+            "iteration": "bundled",
+            "fields": [
+              { "path": "data.[].seriesId", "label": "Series ID", "format": "raw" },
+              { "path": "data.[].tokenId", "label": "Artwork", "format": "nftName", "params": { "collectionPath": "@.to" } },
+              { "path": "data.[].owner", "label": "Owner", "format": "addressName", "params": { "types": ["eoa", "contract"] } }
+            ]
+          }
         ]
       },
       "setVault(address vault_)": {
@@ -130,9 +135,14 @@
       "setRendererTokenData(uint256[] tokenIds,(string imageURI,string textureURI,string tokenName)[] data)": {
         "intent": "Set renderer token data",
         "fields": [
-          { "path": "tokenIds.[]", "label": "Artworks", "format": "nftName", "params": { "collectionPath": "@.to" } },
-          { "path": "data.[].tokenName", "label": "Token name", "format": "raw" },
-          { "path": "data.[].imageURI", "label": "Image URI", "format": "raw" }
+          {
+            "iteration": "bundled",
+            "fields": [
+              { "path": "tokenIds.[]", "label": "Artwork", "format": "nftName", "params": { "collectionPath": "@.to" } },
+              { "path": "data.[].tokenName", "label": "Token name", "format": "raw" },
+              { "path": "data.[].imageURI", "label": "Image URI", "format": "raw" }
+            ]
+          }
         ]
       }
     }
