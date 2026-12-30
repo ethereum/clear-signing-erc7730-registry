@@ -29,7 +29,6 @@ A coding agent that must fix a pull request reads the bundle as [agent-instructi
 | `missingTests` | array of string | Affected descriptors with no `testsv2` file |
 | `recommendations` | array | Optional. Every suggestion for the files of the pull request, see below |
 | `descriptors` | array | One entry per matrix entry, in matrix order |
-| `templates` | array | Optional. One entry per changed `ercs/` template that no registry descriptor includes, see below |
 
 ### `recommendations[]`
 
@@ -45,14 +44,6 @@ The list comes from [`check-recommended-fields.js`](../scripts/check-recommended
 | `message` | string | One sentence that explains the suggestion |
 | `format` | string | `no-interpolated-intent` only: the format key |
 | `key` | string | `deprecated-key` only: `context.contract.abi` or `context.eip712.schemas` |
-
-## `templates[]`
-
-An optional addition to schema version 1. An older bundle does not have the key; read it as an empty list.
-
-A file `ercs/calldata-*.json` or `ercs/eip712-*.json` is a template: registry descriptors include it. A pull request that changes a template is tested through the descriptors that include it, and those are in `descriptors`. A template that no registry descriptor includes, such as a new one, affects no descriptor and has no test. It is listed here, so the report and the AI review still show it.
-
-An entry has the keys of `descriptors[]`, with these values: `entity` is `ercs`, `template` is `true`, `change.descriptor` is `added` or `modified`, `testFile` and `dataProvider` are `null`, and `cases` is empty. Each entry of `formats` has an empty `cases` list.
 
 ## `descriptors[]`
 
@@ -164,7 +155,6 @@ Written by [`report-index.js`](../scripts/report-index.js).
 | `runs[].schemaVersion` | number | The `schemaVersion` of the bundle |
 | `runs[].summary.descriptors` | number | Descriptors in the bundle |
 | `runs[].summary.missingTests` | number | Affected descriptors with no test file |
-| `runs[].summary.templates` | number | Optional. Templates in the bundle; an older index entry does not have the key |
 | `runs[].summary.cases` | number | Test cases in the bundle |
 | `runs[].summary.byStatus` | object | Per implementation id: `{pass, fail, error, skipped}` counts |
 | `runs[].summary.disagreements` | number | Cases where the implementations have different statuses |

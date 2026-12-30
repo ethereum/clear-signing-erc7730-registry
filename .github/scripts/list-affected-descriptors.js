@@ -51,8 +51,8 @@
  * "templates" lists the changed ercs/{calldata,eip712}-*.json files that
  * exist and that no registry descriptor includes, sorted: a new template, or
  * one that lost its last user. Such a file affects no descriptor, so it has
- * no test and "has_affected" does not count it. The test report and the AI
- * review take it from this list, so it is still reviewed.
+ * no test and "has_affected" does not count it. The results comment names
+ * it, so the reviewer knows that no test and no AI review ran for it.
  */
 
 const fs = require('fs');

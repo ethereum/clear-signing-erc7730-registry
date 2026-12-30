@@ -40,7 +40,6 @@ function summarize(bundle) {
   return {
     descriptors: (bundle.descriptors ?? []).length,
     missingTests: (bundle.missingTests ?? []).length,
-    templates: (bundle.templates ?? []).length,
     cases,
     byStatus,
     disagreements,

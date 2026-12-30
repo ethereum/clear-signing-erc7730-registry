@@ -106,8 +106,8 @@ jobs:
           # output valid JSON, and the report then says "unknown".
           echo "changes=$(echo "$RESULT" | jq -c '.changes // {}')" >> $GITHUB_OUTPUT
           # A changed ercs/ template that no descriptor includes. It has no
-          # test, so no job of this workflow reads it; the report and the AI
-          # review do. An older base script has no "templates" key.
+          # test, so no job of this workflow reads it; the results comment
+          # names it. An older base script has no "templates" key.
           echo "templates=$(echo "$RESULT" | jq -c '.templates // []')" >> $GITHUB_OUTPUT
 
       # descriptor-test-results.yml runs after this workflow and posts the
@@ -177,8 +177,7 @@ jobs:
               echo "::warning file=$1::Could not resolve the includes of $1 for the test report"
             fi
           }
-          # The templates go the same way as the tested descriptors.
-          { echo "$TEST_MATRIX" | jq -r '.[].descriptor'; echo "$TEMPLATES" | jq -r '.[]'; } | while IFS= read -r descriptor; do
+          echo "$TEST_MATRIX" | jq -r '.[].descriptor' | while IFS= read -r descriptor; do
             if [ -z "$descriptor" ]; then continue; fi
             if [ -f "$descriptor" ]; then
               resolve "$descriptor" "pr-context/descriptors/$descriptor"

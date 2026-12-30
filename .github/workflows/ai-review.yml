@@ -255,9 +255,9 @@ jobs:
           {
             echo "## AI review: checks passed"
             echo
-            echo "Commit \`${HEAD_SHA:0:7}\`, test report bundle of run ${run_id}, $(jq '.descriptors | length' "$bundle") descriptor(s) and $(jq '(.templates // []) | length' "$bundle") template(s):"
+            echo "Commit \`${HEAD_SHA:0:7}\`, test report bundle of run ${run_id}, $(jq '.descriptors | length' "$bundle") descriptor(s):"
             echo
-            jq -r '(.descriptors + (.templates // []))[] | "- `\(.path | gsub("[^A-Za-z0-9/._-]"; ""))`"' "$bundle"
+            jq -r '.descriptors[] | "- `\(.path | gsub("[^A-Za-z0-9/._-]"; ""))`"' "$bundle"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # The scripts, their dependencies, the prompt and the specification come

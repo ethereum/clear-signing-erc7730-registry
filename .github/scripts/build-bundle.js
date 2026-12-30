@@ -319,12 +319,6 @@ function isMatrixEntry(entry) {
   );
 }
 
-/** The name of a template path, ercs/<name>.json with a descriptor name, or null. */
-function templateName(file) {
-  const match = typeof file === 'string' ? file.match(/^ercs\/((?:calldata|eip712)-[^/]*)\.json$/) : null;
-  return match && SEGMENT.test(match[1]) ? match[1] : null;
-}
-
 /** Whether `file` resolves to a path inside `root`. */
 const inside = (root, file) => path.resolve(file).startsWith(path.resolve(root) + path.sep);
 
@@ -476,43 +470,6 @@ function build({ contextRoot, artifactsRoot, env }) {
     });
   }
 
-  // A changed ercs/ template that no descriptor includes: the same entry as
-  // a descriptor, without a test file and without cases. It has its own list,
-  // so a reader of "descriptors" still gets tested descriptors only.
-  const templates = [];
-  for (const file of Array.isArray(ctx.templates) ? ctx.templates : []) {
-    const name = templateName(file);
-    if (name === null) {
-      warn(`skipping template ${JSON.stringify(file)}: not an ercs/ descriptor`);
-      continue;
-    }
-    const headFile = path.join(contextRoot, 'descriptors', file);
-    const baseFile = path.join(contextRoot, 'base-descriptors', file);
-    if (![headFile, baseFile].every((f) => inside(contextRoot, f))) {
-      warn(`skipping ${file}: outside the context directory`);
-      continue;
-    }
-    const head = readJson(headFile);
-    if (head === null) continue;
-    const base = fs.existsSync(baseFile) ? readJson(baseFile) : null;
-    const kind = name.startsWith('eip712-') ? 'eip712' : 'calldata';
-    templates.push({
-      path: file,
-      entity: 'ercs',
-      name,
-      kind,
-      template: true,
-      change: { descriptor: base ? 'modified' : 'added', tests: 'unchanged' },
-      testFile: null,
-      head,
-      base,
-      dataProvider: null,
-      formats: formatsOf(head, kind),
-      recommendations: recommendationsFor(file, head, recommendations),
-      cases: [],
-    });
-  }
-
   const number = (v) => (v != null && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : null);
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -535,7 +492,6 @@ function build({ contextRoot, artifactsRoot, env }) {
     missingTests: Array.isArray(ctx.missing_tests) ? ctx.missing_tests : [],
     recommendations: recommendations.items,
     descriptors,
-    templates,
   };
 }
 
@@ -561,7 +517,7 @@ function main() {
   fs.mkdirSync(path.dirname(path.resolve(values.output)), { recursive: true });
   fs.writeFileSync(values.output, JSON.stringify(bundle));
   const cases = bundle.descriptors.reduce((n, d) => n + d.cases.length, 0);
-  process.stderr.write(`wrote ${values.output}: ${bundle.descriptors.length} descriptor(s), ${bundle.templates.length} template(s), ${cases} case(s), ${bundle.implementations.length} implementation(s)\n`);
+  process.stderr.write(`wrote ${values.output}: ${bundle.descriptors.length} descriptor(s), ${cases} case(s), ${bundle.implementations.length} implementation(s)\n`);
 }
 
 if (require.main === module) {

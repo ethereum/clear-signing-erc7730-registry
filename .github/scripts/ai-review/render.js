@@ -205,7 +205,6 @@ function deploymentsLine(record) {
 
 /** "`SafeMoon` at [`0x8076…d8D3` on chain 56](sourcify)", naming the implementation behind a proxy. */
 function whereLine(record) {
-  if (record.descriptor?.template === true) return 'a template that no registry descriptor includes, so it has no deployment and no test';
   const contracts = Array.isArray(record.contracts) ? record.contracts : [];
   const named = (role) => contracts.filter((c) => c.role === role && c.name).map((c) => ticks(c.name, 80));
   const implementations = named('implementation');
@@ -296,9 +295,7 @@ function renderComment(folder) {
     footer += share < 0.01 ? ', less than 0.01%' : `, about ${share < 1 ? share.toFixed(2) : share.toFixed(1)}%`;
     footer += ' of the weekly subscription limit (estimate)';
   }
-  const onlyTemplates = units.length > 0 && units.every((u) => u.record.descriptor?.template === true);
-  footer += `, on the ${onlyTemplates ? 'template' : 'descriptor'}${units.length > 1 ? 's' : ''} of ${sha ? `commit \`${sha.slice(0, 7)}\`` : 'this pull request'}`;
-  footer += onlyTemplates ? '. A template has no deployment, so no test and no contract source went into this review.' : ', the tests and the verified source of the deployments.';
+  footer += `, on the descriptor${units.length > 1 ? 's' : ''} of ${sha ? `commit \`${sha.slice(0, 7)}\`` : 'this pull request'}, the tests and the verified source of the deployments.`;
   footer += `${runUrl ? ` [Run](${runUrl}),` : ''} answers and token usage in the artifact \`ai-review-answers\`.</sub>\n`;
 
   // The comment must fit: whole sections are dropped from the end, with a note.
