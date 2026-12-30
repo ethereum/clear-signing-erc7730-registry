@@ -6,12 +6,7 @@
       "description": "Authorize spending of tokens",
       "data": {
         "types": {
-          "EIP712Domain": [
-            { "name": "name", "type": "string" },
-            { "name": "version", "type": "string" },
-            { "name": "chainId", "type": "uint256" },
-            { "name": "verifyingContract", "type": "address" }
-          ],
+          "EIP712Domain": [{ "name": "name", "type": "string" }, { "name": "version", "type": "string" }, { "name": "chainId", "type": "uint256" }, { "name": "verifyingContract", "type": "address" }],
           "Permit": [
             { "name": "holder", "type": "address" },
             { "name": "spender", "type": "address" },
@@ -21,12 +16,7 @@
           ]
         },
         "primaryType": "Permit",
-        "domain": {
-          "name": "(PoS) Dai Stablecoin",
-          "version": "1",
-          "chainId": 137,
-          "verifyingContract": "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063"
-        },
+        "domain": { "name": "(PoS) Dai Stablecoin", "version": "1", "chainId": 137, "verifyingContract": "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063" },
         "message": {
           "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
           "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582",
@@ -40,7 +30,63 @@
         "owner": "(PoS) Dai Stablecoin",
         "fields": [
           { "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" },
-          { "label": "Unlimited spending", "value": "true" },
+          { "label": "Allowance", "value": "Unlimited" },
+          { "label": "Valid until", "value": "2026-09-18 02:40:00Z" }
+        ]
+      }
+    },
+    {
+      "description": "Authorize spending of tokens without expiry",
+      "data": {
+        "types": {
+          "EIP712Domain": [{ "name": "name", "type": "string" }, { "name": "version", "type": "string" }, { "name": "chainId", "type": "uint256" }, { "name": "verifyingContract", "type": "address" }],
+          "Permit": [
+            { "name": "holder", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "expiry", "type": "uint256" },
+            { "name": "allowed", "type": "bool" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": { "name": "(PoS) Dai Stablecoin", "version": "1", "chainId": 137, "verifyingContract": "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063" },
+        "message": { "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582", "nonce": "12", "expiry": "0", "allowed": true }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "(PoS) Dai Stablecoin",
+        "fields": [{ "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" }, { "label": "Allowance", "value": "Unlimited" }]
+      }
+    },
+    {
+      "description": "Revoke spending of tokens",
+      "data": {
+        "types": {
+          "EIP712Domain": [{ "name": "name", "type": "string" }, { "name": "version", "type": "string" }, { "name": "chainId", "type": "uint256" }, { "name": "verifyingContract", "type": "address" }],
+          "Permit": [
+            { "name": "holder", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "expiry", "type": "uint256" },
+            { "name": "allowed", "type": "bool" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": { "name": "(PoS) Dai Stablecoin", "version": "1", "chainId": 137, "verifyingContract": "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063" },
+        "message": {
+          "holder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582",
+          "nonce": "12",
+          "expiry": "1789699200",
+          "allowed": false
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "(PoS) Dai Stablecoin",
+        "fields": [
+          { "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" },
+          { "label": "Allowance", "value": "None (revoke)" },
           { "label": "Valid until", "value": "2026-09-18 02:40:00Z" }
         ]
       }
