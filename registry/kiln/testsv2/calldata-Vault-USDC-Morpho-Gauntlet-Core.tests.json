@@ -4,7 +4,11 @@
   "dataProvider": {
     "tokens": {
       "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": { "decimals": 6, "name": "USD Coin", "symbol": "USDC" },
-      "0x80C179Cb86C567a0047f53A290Ec4C246151b0E7": { "symbol": "kmgcUSDC", "decimals": 6, "name": "Kiln Morpho Gauntlet Core USDC Vault" }
+      "0x80C179Cb86C567a0047f53A290Ec4C246151b0E7": {
+        "symbol": "kmgcUSDC",
+        "decimals": 6,
+        "name": "Kiln Morpho Gauntlet Core USDC Vault"
+      }
     }
   },
   "tests": [
@@ -33,6 +37,69 @@
           { "label": "Shares to redeem", "value": "0.394609 kmgcUSDC" },
           { "label": "To", "value": "0x4d98BaE1F73284c093d610F0597411Bfa114C48D" },
           { "label": "Owner", "value": "0x4d98BaE1F73284c093d610F0597411Bfa114C48D" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409480c179cb86c567a0047f53a290ec4c246151b0e780b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Amount", "value": "12.5 kmgcUSDC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409480c179cb86c567a0047f53a290ec4c246151b0e780b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 kmgcUSDC" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409480c179cb86c567a0047f53a290ec4c246151b0e780b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b0000000000000000000000000000000000000000000000000000000000bebc20c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Amount", "value": "12.5 kmgcUSDC" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409480c179cb86c567a0047f53a290ec4c246151b0e780b84494bf804d0000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDC" },
+          { "label": "Minted shares", "value": "12.5 kmgcUSDC" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "withdraw (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409480c179cb86c567a0047f53a290ec4c246151b0e780b864b460af940000000000000000000000000000000000000000000000000000000000bebc20000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Kiln",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "12.5 USDC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
         ]
       }
     }

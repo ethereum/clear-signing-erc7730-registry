@@ -1,7 +1,12 @@
 {
   "$schema": "../../../specs/erc7730-tests-v2.schema.json",
   "descriptor": "../calldata-sUSDS.json",
-  "dataProvider": { "tokens": { "0xdc035d45d973e3ec169d2276ddab16f1e407384f": { "symbol": "USDS", "decimals": 18, "name": "USDS Stablecoin" } } },
+  "dataProvider": {
+    "tokens": {
+      "0xdc035d45d973e3ec169d2276ddab16f1e407384f": { "symbol": "USDS", "decimals": 18, "name": "USDS Stablecoin" },
+      "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd": { "symbol": "sUSDS", "decimals": 18, "name": "Savings USDS" }
+    }
+  },
   "tests": [
     {
       "description": "Deposit USDS into Sky Savings (3-arg referral variant)",
@@ -29,6 +34,82 @@
           { "label": "Withdraw exactly", "value": "82000 USDS" },
           { "label": "To", "value": "0xD5FF8bdeF23fc3C8Ff6815C6B4051F9809C877a5" },
           { "label": "Owner", "value": "0xD5FF8bdeF23fc3C8Ff6815C6B4051F9809C877a5" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094a3931d71877c0e7a3148cb7eb4463524fec27fbd80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Sky",
+        "fields": [
+          { "label": "Amount", "value": "12.5 sUSDS" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094a3931d71877c0e7a3148cb7eb4463524fec27fbd80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Sky",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 sUSDS" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f424094a3931d71877c0e7a3148cb7eb4463524fec27fbd80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Sky",
+        "fields": [
+          { "label": "Amount", "value": "12.5 sUSDS" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "deposit (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094a3931d71877c0e7a3148cb7eb4463524fec27fbd80b8446e553f65000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Deposit USDS into Sky Savings",
+        "owner": "Sky",
+        "fields": [
+          { "label": "Deposit asset", "value": "12.5 USDS" },
+          { "label": "Share ticker", "value": "sUSDS" },
+          { "label": "Send shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f424094a3931d71877c0e7a3148cb7eb4463524fec27fbd80b84494bf804d000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Sky",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDS" },
+          { "label": "Minted shares", "value": "12.5 sUSDS" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "redeem (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f424094a3931d71877c0e7a3148cb7eb4463524fec27fbd80b864ba087652000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "Sky",
+        "fields": [
+          { "label": "Shares to redeem", "value": "12.5 sUSDS" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
         ]
       }
     }
