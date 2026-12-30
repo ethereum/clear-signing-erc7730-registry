@@ -12,9 +12,11 @@
     "owner": "Ekubo Protocol",
     "contractName": "Ekubo Ve33 Positions",
     "info": { "url": "https://ekubo.org" },
-    "constants": { "rewardToken": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" }
+    "constants": { "rewardToken": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+    "enums": { "rights": { "true": "Grant all", "false": "Revoke all" } }
   },
   "display": {
+    "definitions": { "nativeValue": { "label": "Transaction value", "format": "amount" } },
     "formats": {
       "deposit(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 maxAmount0, uint128 maxAmount1, uint128 minLiquidity)": {
         "intent": "Add Ve33 liquidity",
@@ -25,7 +27,7 @@
             "path": "maxAmount0",
             "label": "Maximum token 0",
             "format": "tokenAmount",
-            "params": { "tokenPath": "poolKey.token0" },
+            "params": { "tokenPath": "poolKey.token0", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" },
             "visible": "always"
           },
           {
@@ -52,7 +54,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "withdraw(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 liquidity)": {
@@ -77,7 +80,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "withdraw(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 liquidity, address recipient)": {
@@ -109,7 +113,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "withdrawAndClaimRewards(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 liquidity)": {
@@ -134,7 +139,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "withdrawAndClaimRewards(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 liquidity, address recipient)": {
@@ -166,7 +172,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimRewards(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper)": {
@@ -190,7 +197,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "claimRewards(uint256 id, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, address recipient)": {
@@ -221,7 +229,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "maybeInitializePool((address token0, address token1, bytes32 config) poolKey, int32 tick)": {
@@ -242,8 +251,9 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" },
-          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "tick", "label": "Initial tick", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "mintAndDeposit((address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 maxAmount0, uint128 maxAmount1, uint128 minLiquidity)": {
@@ -254,7 +264,7 @@
             "path": "maxAmount0",
             "label": "Maximum token 0",
             "format": "tokenAmount",
-            "params": { "tokenPath": "poolKey.token0" },
+            "params": { "tokenPath": "poolKey.token0", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" },
             "visible": "always"
           },
           {
@@ -281,7 +291,8 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "mintAndDepositWithSalt(bytes32 salt, (address token0, address token1, bytes32 config) poolKey, int32 tickLower, int32 tickUpper, uint128 maxAmount0, uint128 maxAmount1, uint128 minLiquidity)": {
@@ -292,7 +303,7 @@
             "path": "maxAmount0",
             "label": "Maximum token 0",
             "format": "tokenAmount",
-            "params": { "tokenPath": "poolKey.token0" },
+            "params": { "tokenPath": "poolKey.token0", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" },
             "visible": "always"
           },
           {
@@ -320,41 +331,53 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
-      "mint()": { "intent": "Mint Ve33 position NFT", "interpolatedIntent": "Mint Ve33 position NFT", "fields": [] },
+      "mint()": {
+        "intent": "Mint Ve33 position NFT",
+        "interpolatedIntent": "Mint Ve33 position NFT",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
       "mint(bytes32 salt)": {
         "intent": "Mint Ve33 position NFT",
         "interpolatedIntent": "Mint Ve33 position NFT",
-        "fields": [{ "path": "salt", "label": "Salt", "format": "raw", "visible": "always" }]
+        "fields": [
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
       },
       "burn(uint256 id)": {
-        "intent": "Burn Ve33 position NFT",
-        "interpolatedIntent": "Burn Ve33 position NFT {id}",
-        "fields": [{ "path": "id", "label": "Position ID", "format": "raw", "visible": "always" }]
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT {id} without payout",
+        "fields": [
+          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ]
       },
       "multicall(bytes[] data)": {
         "intent": "Batch Ve33 position actions",
         "interpolatedIntent": "Ve33 position batch",
-        "fields": [{ "path": "data.[]", "label": "Action", "format": "calldata", "params": { "calleePath": "@.to" }, "visible": "always" }]
-      },
-      "refundNativeToken()": {
-        "intent": "Refund unused native token",
-        "interpolatedIntent": "Refund native token",
         "fields": [
           {
-            "path": "@.from",
-            "label": "Recipient",
-            "format": "addressName",
-            "params": { "types": ["wallet", "eoa"] },
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
       "approve(address account, uint256 id)": {
-        "intent": "Approve Position NFT",
-        "interpolatedIntent": "Approve NFT {id}",
+        "intent": "Set NFT approval",
+        "interpolatedIntent": "Set approval for NFT {id}",
         "fields": [
           {
             "path": "account",
@@ -363,12 +386,13 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" }
+          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "setApprovalForAll(address operator, bool isApproved)": {
-        "intent": "Set Position operator",
-        "interpolatedIntent": "Set NFT operator",
+        "intent": "Manage NFT operator access",
+        "interpolatedIntent": "Set access to all positions",
         "fields": [
           {
             "path": "operator",
@@ -377,7 +401,13 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "isApproved", "label": "Approved", "format": "raw", "visible": "always" }
+          {
+            "path": "isApproved",
+            "label": "Operator access",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.rights" },
+            "visible": "always"
+          }
         ]
       },
       "transferFrom(address from, address to, uint256 id)": {
@@ -398,7 +428,8 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" }
+          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "safeTransferFrom(address from, address to, uint256 id)": {
@@ -419,7 +450,8 @@
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" }
+          { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "safeTransferFrom(address from, address to, uint256 id, bytes data)": {
@@ -441,7 +473,8 @@
             "visible": "always"
           },
           { "path": "id", "label": "Position ID", "format": "raw", "visible": "always" },
-          { "path": "data", "label": "Transfer data", "format": "raw", "visible": "optional" }
+          { "path": "data", "label": "Transfer data", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "transferOwnership(address newOwner)": {
@@ -454,12 +487,25 @@
             "format": "addressName",
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
-      "renounceOwnership()": { "intent": "Renounce ownership", "interpolatedIntent": "Renounce ownership", "fields": [] },
-      "requestOwnershipHandover()": { "intent": "Request ownership handover", "interpolatedIntent": "Request ownership handover", "fields": [] },
-      "cancelOwnershipHandover()": { "intent": "Cancel ownership handover", "interpolatedIntent": "Cancel ownership handover", "fields": [] },
+      "renounceOwnership()": {
+        "intent": "Renounce ownership",
+        "interpolatedIntent": "Renounce ownership",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership handover",
+        "interpolatedIntent": "Cancel ownership handover",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }]
+      },
       "completeOwnershipHandover(address pendingOwner)": {
         "intent": "Complete ownership handover",
         "interpolatedIntent": "Complete ownership handover",
@@ -470,7 +516,8 @@
             "format": "addressName",
             "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
-          }
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "setMetadata(string newName, string newSymbol, string newBaseUrl)": {
