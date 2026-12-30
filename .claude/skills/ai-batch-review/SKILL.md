@@ -463,6 +463,8 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 
 Decide for each item: **addressed** (say which line shows it), **not addressed**, or **not a valid request** (say which line of the descriptor, the tests or the source refutes it). Put one line per item in `body.md`, after the four lines. An item that you cannot decide counts as not addressed.
 
+An item that is not a valid request still belongs to the reviewer who made it, and only that reviewer can withdraw it. So when no item is open but at least one is not a valid request, and nothing else blocks, do not approve: the event is `COMMENT`. The body names each such item with the line that refutes it and asks that reviewer to decide. An approval next to an open change request tells the author that the work is done, and that is the error this section prevents.
+
 ### Decide
 
 Block, that is request changes, when at least one of these holds:
@@ -478,7 +480,7 @@ An `array-display` warning blocks only for a format that the pull request adds o
 
 Never approve a pull request that changes a file outside `registry/` and `ercs/`, that conflicts with its base, or that has a red check on the head commit. Read all three fresh before you build an approval; when one holds, post no approval: an `outside files` or `conflict` pull request gets the change request of "Request changes without a review", and a pull request with a red check gets nothing posted and a line in the report with the failing check and its link.
 
-Otherwise approve. Info findings and warnings without a clear fix go into the approval body as suggestions, so the author sees them next to the verdict. An approval is followed by the merge, see "Merge an approved pull request", so approve only what can go to master as it is.
+Otherwise approve. The one exception: when an earlier change request has an item that is not a valid request, the event is `COMMENT`, see "Check an earlier change request". Info findings and warnings without a clear fix go into the approval body as suggestions, so the author sees them next to the verdict. An approval is followed by the merge, see "Merge an approved pull request", so approve only what can go to master as it is.
 
 ### Write the review
 
@@ -505,7 +507,7 @@ jq -n --arg sha "$SHA" --arg event REQUEST_CHANGES --arg body "$(cat "$WORK/$N/b
   '{commit_id: $sha, event: $event, body: $body, comments: $comments[0]}' > "$WORK/$N/review.json"
 ```
 
-`comments.json` is a list of `{"path": "<repo path>", "line": <line at head>, "side": "RIGHT", "body": "<text>"}`. `event` is `APPROVE`, `REQUEST_CHANGES`, or `COMMENT` when the author is the user or nothing is to decide. The body, in `$WORK/$N/body.md`, has four lines: the verdict and the commit it is for; how many notes need a change and how many are suggestions; one line that says this review verified the AI review comments of run `<id>` against the descriptor and the tests, and against the verified source for <the units you read, or "no unit">; and one line that says that an AI review note not repeated in this review did not hold up in that verification and needs no action.
+`comments.json` is a list of `{"path": "<repo path>", "line": <line at head>, "side": "RIGHT", "body": "<text>"}`. `event` is `APPROVE`, `REQUEST_CHANGES`, or `COMMENT` when the author is the user, when nothing is to decide, or when an earlier change request has only items that are not a valid request (see "Check an earlier change request"). The body, in `$WORK/$N/body.md`, has four lines: the verdict and the commit it is for; how many notes need a change and how many are suggestions; one line that says this review verified the AI review comments of run `<id>` against the descriptor and the tests, and against the verified source for <the units you read, or "no unit">; and one line that says that an AI review note not repeated in this review did not hold up in that verification and needs no action.
 
 Check every `line` against the hunks of `diff.patch` before you finish, so the main agent does not get a rejected request.
 
@@ -572,11 +574,13 @@ gh pr view "$N" -R "$R" --json isDraft,mergeable,mergeStateStatus,headRefOid,rev
 The checks of a pull request ran against master as it was at the merge base, and the queue builds master as it is now. A test whose expected rendering holds the lines of a nested call to another entity, such as a router of another protocol, fails in the queue when that entity's descriptor changed in between (learned on #3187, 2026-12-08: a KyberSwap sentence changed on master, and the queue rejected the approved pull request). The `calldataFormats` of a unit and the nested lines of the expected renderings name such calls. For each other entity, look for commits on master after the merge base:
 
 ```bash
-SINCE=$(gh api "repos/$R/compare/master...$SHA" --jq '.merge_base_commit.commit.committer.date')
-gh api "repos/$R/commits?sha=master&path=registry/<other entity>&since=$SINCE" --jq '.[] | "\(.sha[0:7]) \(.commit.message | split("\n")[0])"'
+read -r MB SINCE < <(gh api "repos/$R/compare/master...$SHA" --jq '.merge_base_commit | "\(.sha) \(.commit.committer.date)"')
+gh api "repos/$R/commits?sha=master&path=registry/<other entity>&since=$SINCE" --jq ".[] | select(.sha != \"$MB\") | \"\(.sha[0:7]) \(.commit.message | split(\"\n\")[0])\""
 ```
 
-When a commit changed the descriptor that the test renders, do not queue the pull request: ask the author to merge master and to update the expected rendering, and review the new commit.
+The filter leaves out the merge base: `since` includes the commit at that exact time, and the branch already contains it (learned in the review of #3306, 2026-12-30: for a branch that starts at the KyberSwap fix 07dd06f, the query without the filter lists 07dd06f).
+
+When a commit changed the descriptor that the test renders, do not queue the pull request: ask the author to merge master and to update the expected rendering, and review the new commit. A commit that changes only the layout of the file, such as `chore: format descriptors`, changes no rendering. Check it with `diff <(jq -S . <file at the parent of the commit>) <(jq -S . <file at the commit>)`: when the output is empty, the commit is not a reason to hold the pull request.
 
 Run `gh pr merge "$N" -R "$R"` only after you read these values and all conditions hold. In the merge state `BLOCKED` the command does not add the pull request to the queue: it enables auto-merge, which merges later without a new look, and nobody asked for that. An old change request of another reviewer keeps the state `BLOCKED` also when every item of it is addressed; then the pull request stays open and approved, and the report says that this reviewer must approve or dismiss the review. Never dismiss the review of another reviewer. `UNKNOWN` means that GitHub has not computed the state yet, which occurs for some seconds after an approval or after master moves: ask once more after some seconds, at most three times, and leave the pull request open when the state stays `UNKNOWN`. `UNSTABLE` means that a check that is not required is red, for example an old AI Review run of the head commit; when the checks of step 3 are green, the merge can go on.
 
