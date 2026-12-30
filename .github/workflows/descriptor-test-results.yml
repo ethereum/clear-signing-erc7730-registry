@@ -104,11 +104,20 @@ jobs:
             const { owner, repo } = context.repo;
             const headRepo = process.env.RUN_HEAD_REPO;
             const headBranch = process.env.RUN_HEAD_BRANCH;
-            const { data: open } = await github.rest.pulls.list({
-              owner, repo, state: 'open', head: `${headRepo.split('/')[0]}:${headBranch}`, per_page: 100,
-            });
-            const pr = open.find(
-              (p) => p.head.sha === process.env.RUN_HEAD_SHA && p.head.repo?.full_name === headRepo,
+            // GraphQL, not the REST `head` filter: that filter returns nothing
+            // for a fork whose name is not the name of this repository.
+            const { repository } = await github.graphql(
+              `query($owner: String!, $repo: String!, $branch: String!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequests(headRefName: $branch, states: OPEN, first: 100) {
+                    nodes { number url title headRefOid headRepository { nameWithOwner } }
+                  }
+                }
+              }`,
+              { owner, repo, branch: headBranch },
+            );
+            const pr = repository.pullRequests.nodes.find(
+              (p) => p.headRefOid === process.env.RUN_HEAD_SHA && p.headRepository?.nameWithOwner === headRepo,
             );
             if (!pr) {
               core.info(`No open pull request at ${headRepo}@${process.env.RUN_HEAD_SHA}. No comment.`);
@@ -117,7 +126,7 @@ jobs:
             }
             core.setOutput('found', 'true');
             core.setOutput('number', String(pr.number));
-            core.setOutput('url', pr.html_url);
+            core.setOutput('url', pr.url);
             core.setOutput('title', pr.title);
 
       # The detect job writes has_affected to the context. A pull request
