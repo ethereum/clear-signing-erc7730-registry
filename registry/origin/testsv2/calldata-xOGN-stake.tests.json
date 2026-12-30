@@ -1,0 +1,89 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-xOGN-stake.json",
+  "dataProvider": {
+    "tokens": {
+      "0x63898b3b6ef3d39332082178656e9862bee45c57": { "symbol": "xOGN", "decimals": 18, "name": "Staked OGN" },
+      "0x8207c1ffc5b6804f6024322ccf34f29c3541ae26": { "symbol": "OGN", "decimals": 18, "name": "OriginToken" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Stake on chain 1 #1",
+      "rawTx": "0x02f8d10180843b9aca008504a817c800830493e09463898b3b6ef3d39332082178656e9862bee45c5780b8a45cd42a920000000000000000000000000000000000000000000000056bc75e2d631000000000000000000000000000000000000000000000000000000000000001e1338000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0800101",
+      "expected": {
+        "intent": "Stake",
+        "owner": "Origin Protocol",
+        "fields": [
+          { "label": "Amount", "value": "100 OGN" },
+          { "label": "Duration", "value": "8760:00:00" },
+          { "label": "To", "value": "0x0000000000000000000000000000000000000001" },
+          { "label": "Add rewards to stake", "value": "false" },
+          { "label": "Lockup ID", "value": "-1" }
+        ]
+      }
+    },
+    {
+      "description": "Collect Rewards (synthetic) on chain 1 #2",
+      "rawTx": "0x02ed0180843b9aca008504a817c8008307a1209463898b3b6ef3d39332082178656e9862bee45c57808470bb45b3c0",
+      "expected": { "intent": "Collect Rewards", "owner": "Origin Protocol", "fields": [] }
+    },
+    {
+      "description": "Unstake (synthetic) on chain 1 #3",
+      "rawTx": "0x02f84d0180843b9aca008504a817c8008307a1209463898b3b6ef3d39332082178656e9862bee45c5780a42e17de7800000000000000000000000000000000000000000000000000000000000003e8c0",
+      "expected": { "intent": "Unstake", "owner": "Origin Protocol", "fields": [{ "label": "Lockup ID", "value": "1000" }] }
+    },
+    {
+      "description": "Stake with the pending rewards added to the stake (synthetic) on chain 1 #4",
+      "rawTx": "0x02f8d10180843b9aca008504a817c800830493e09463898b3b6ef3d39332082178656e9862bee45c5780b8a45cd42a920000000000000000000000000000000000000000000000056bc75e2d631000000000000000000000000000000000000000000000000000000000000001e1338000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0800101",
+      "expected": {
+        "intent": "Stake",
+        "owner": "Origin Protocol",
+        "fields": [
+          { "label": "Amount", "value": "100 OGN" },
+          { "label": "Duration", "value": "8760:00:00" },
+          { "label": "To", "value": "0x0000000000000000000000000000000000000001" },
+          { "label": "Add rewards to stake", "value": "true" },
+          { "label": "Lockup ID", "value": "-1" }
+        ]
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409463898b3b6ef3d39332082178656e9862bee45c5780b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send xOGN (not supported, call fails)",
+        "owner": "Origin Protocol",
+        "fields": [
+          { "label": "Amount", "value": "12.5 xOGN" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f42409463898b3b6ef3d39332082178656e9862bee45c5780b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Origin Protocol",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 xOGN" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f42409463898b3b6ef3d39332082178656e9862bee45c5780b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send xOGN (not supported, call fails)",
+        "owner": "Origin Protocol",
+        "fields": [
+          { "label": "Amount", "value": "12.5 xOGN" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    }
+  ]
+}
