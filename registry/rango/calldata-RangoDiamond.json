@@ -129,7 +129,7 @@
         "fields": [
           {
             "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "bridgeRequest.token",
@@ -508,7 +508,7 @@
         "fields": [
           {
             "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "bridgeRequest.token",
@@ -563,7 +563,11 @@
             "label": "Fee Token Amount",
             "path": "request.feeTokenAmount",
             "visible": "always",
-            "format": "raw"
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "bridgeRequest.token",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           },
           {
             "label": "Request Id",
@@ -810,7 +814,11 @@
             "label": "Fee Token Amount",
             "path": "bridgeRequest.feeTokenAmount",
             "visible": "always",
-            "format": "raw"
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "request.toToken",
+              "nativeCurrencyAddress": ["$.metadata.constants.addressAsNull"]
+            }
           }
         ]
       },
@@ -821,7 +829,7 @@
         "fields": [
           {
             "path": "request.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "request.token",
@@ -1365,7 +1373,7 @@
         "fields": [
           {
             "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "bridgeRequest.token",
@@ -1690,7 +1698,7 @@
         "fields": [
           {
             "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "bridgeRequest.token",
@@ -2081,7 +2089,7 @@
         "fields": [
           {
             "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "bridgeRequest.token",
@@ -2594,7 +2602,7 @@
         "fields": [
           {
             "path": "bridgeRequest.amount",
-            "label": "Amount to Send",
+            "label": "Amount to Bridge",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "bridgeRequest.token",
@@ -2639,14 +2647,28 @@
             "visible": "never"
           },
           {
-            "label": "First Dex Router",
+            "label": "First Swap Router",
             "path": "symbiosisRequest.metaRouteTransaction.firstDexRouter",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Second Dex Router",
+            "label": "Second Swap Router",
             "path": "symbiosisRequest.metaRouteTransaction.secondDexRouter",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Amount",
@@ -2659,9 +2681,14 @@
             "visible": "never"
           },
           {
-            "label": "Relay Recipient",
+            "label": "Bridge Contract",
             "path": "symbiosisRequest.metaRouteTransaction.relayRecipient",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Other Side Calldata",
@@ -2669,7 +2696,7 @@
             "visible": "never"
           },
           {
-            "label": "Destination Chain",
+            "label": "Stated Chain",
             "path": "symbiosisRequest.toChainId",
             "visible": "always",
             "format": "chainId"
@@ -2909,14 +2936,28 @@
             "visible": "never"
           },
           {
-            "label": "First Dex Router",
+            "label": "First Swap Router",
             "path": "bridgeRequest.metaRouteTransaction.firstDexRouter",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
-            "label": "Second Dex Router",
+            "label": "Second Swap Router",
             "path": "bridgeRequest.metaRouteTransaction.secondDexRouter",
-            "visible": "never"
+            "visible": {
+              "ifNotIn": ["0x0000000000000000000000000000000000000000"]
+            },
+            "format": "addressName",
+            "params": {
+              "types": ["contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Amount",
@@ -2929,9 +2970,14 @@
             "visible": "never"
           },
           {
-            "label": "Relay Recipient",
+            "label": "Bridge Contract",
             "path": "bridgeRequest.metaRouteTransaction.relayRecipient",
-            "visible": "never"
+            "visible": "always",
+            "format": "addressName",
+            "params": {
+              "types": ["contract"],
+              "sources": ["local", "ens"]
+            }
           },
           {
             "label": "Other Side Calldata",
@@ -2939,7 +2985,7 @@
             "visible": "never"
           },
           {
-            "label": "Destination Chain",
+            "label": "Stated Chain",
             "path": "bridgeRequest.toChainId",
             "visible": "always",
             "format": "chainId"
