@@ -1,5 +1,6 @@
 {
   "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc20-tokens.json",
   "context": {
     "contract": {
       "deployments": [
@@ -70,6 +71,51 @@
           }
         ],
         "interpolatedIntent": "Claim FT to {to}"
+      },
+      "mint(uint256 shares, address receiver)": {
+        "intent": "Stake ftUSD",
+        "fields": [
+          {
+            "path": "shares",
+            "label": "Shares to mint",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "@.to" },
+            "visible": "always"
+          },
+          {
+            "path": "receiver",
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "redeem(uint256 shares, address receiver, address owner)": {
+        "intent": "Unstake ftUSD",
+        "fields": [
+          {
+            "path": "shares",
+            "label": "Shares to redeem",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "@.to" },
+            "visible": "always"
+          },
+          {
+            "path": "receiver",
+            "label": "Receiver",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "owner",
+            "label": "Owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa"], "sources": ["local", "ens"] },
+            "visible": "always"
+          }
+        ]
       }
     }
   }
