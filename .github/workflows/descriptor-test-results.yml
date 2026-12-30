@@ -16,6 +16,9 @@ name: Descriptor Test Results
 # to the test-reports branch, where the test report viewer reads it. The
 # comment links to the viewer. See .github/test-runner-docs/bundle.md.
 #
+# The AI review reads the bundle, so the last job starts ai-review.yml when
+# the bundle of a green test run is published.
+#
 # The test jobs give the verdict, so a lost comment or a lost report cannot
 # make a failed pull request look green. The workflow name below is matched
 # as a string.
@@ -54,6 +57,9 @@ jobs:
       github.event.workflow_run.conclusion != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      pr_number: ${{ steps.pr.outputs.number }}
+      published: ${{ steps.publish.outcome == 'success' }}
     steps:
       - name: Download the pull request context
         id: context
@@ -114,6 +120,16 @@ jobs:
             core.setOutput('url', pr.html_url);
             core.setOutput('title', pr.title);
 
+      # The detect job writes has_affected to the context. A pull request
+      # that affects no descriptor gets no bundle: the comment step only
+      # removes its note. A missing context does not skip the bundle.
+      - name: Read the context
+        id: ctx
+        if: steps.pr.outputs.found == 'true'
+        run: |
+          affected=$(jq -r 'if .has_affected == false then "false" else "true" end' pr-context/context.json 2>/dev/null || echo true)
+          echo "has_affected=$affected" >> "$GITHUB_OUTPUT"
+
       # The scripts come from the default branch, so a fork cannot change
       # them. Every step up to the comment continues on error: the comment
       # matters more than the report.
@@ -152,7 +168,7 @@ jobs:
       # from the pull_request event.
       - name: Build the test report bundle
         id: bundle
-        if: steps.pr.outputs.found == 'true'
+        if: steps.pr.outputs.found == 'true' && steps.ctx.outputs.has_affected == 'true'
         continue-on-error: true
         env:
           RUN_ID: ${{ github.event.workflow_run.id }}
@@ -556,3 +572,28 @@ jobs:
             }
 
             await upsert(body + footer);
+
+  # AI Review decides itself whether it reviews: once per pull request
+  # without a maintainer, see its decide job. The pull request number comes
+  # from the event, through the job above. A start with the workflow token
+  # does create a run: workflow_dispatch is an exception to the rule that
+  # this token starts no workflow.
+  start-ai-review:
+    name: Start the AI review
+    needs: post-implementation-results
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      needs.post-implementation-results.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start AI Review for the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ needs.post-implementation-results.outputs.pr_number }}
+          REF: ${{ github.event.repository.default_branch }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/ai-review.yml/dispatches" \
+            -f "ref=${REF}" -f "inputs[pr]=${PR_NUMBER}" -f "inputs[automatic]=true"

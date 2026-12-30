@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-felix-feUSDhl.json",
+  "dataProvider": {
+    "tokens": {
+      "0xb50a96253abdf803d85efcdce07ad8becbc52bd5": { "decimals": 6, "name": "USDHL", "symbol": "USDHL" },
+      "0x9c59a9389d8f72de2cdaf1126f36ea4790e2275e": { "decimals": 18, "name": "Felix USDhl", "symbol": "feUSDhl" }
+    }
+  },
+  "tests": [
+    {
+      "description": "deposit - direct call",
+      "rawTx": "0xf86d8201018407bfa4808307880c949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b8446e553f650000000000000000000000000000000000000000000000000000000000a037a00000000000000000000000004b9c897de45263a932d45e263172372a03abf0ff8203e78080",
+      "txHash": "0xd181e08edbb9c386e5fc2a99f27b8997b2a5e67cd3d48133216035e5c99c4bb0",
+      "expected": {
+        "intent": "Deposit",
+        "fields": [
+          { "label": "Deposit asset", "value": "10.5 USDHL" },
+          { "label": "Share ticker", "value": "feUSDhl" },
+          { "label": "Send shares to", "value": "0x4b9c897De45263a932D45e263172372A03Abf0fF" }
+        ],
+        "owner": "Felix"
+      }
+    },
+    {
+      "description": "withdraw - direct call",
+      "rawTx": "0xf88b3b849208088083053b4f949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b864b460af9400000000000000000000000000000000000000000000000000000000000027100000000000000000000000001c37c8805afaabea0ae347595a40bf40b54351230000000000000000000000001c37c8805afaabea0ae347595a40bf40b54351238203e78080",
+      "txHash": "0xcda2b382183312609bd97aa51f96296700b1dac1b513c77a260d559b6f11c79a",
+      "expected": {
+        "intent": "Withdraw",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "0.01 USDHL" },
+          { "label": "To", "value": "0x1C37C8805afAAbea0aE347595A40BF40b5435123" },
+          { "label": "Owner", "value": "0x1C37C8805afAAbea0aE347595A40BF40b5435123" }
+        ],
+        "owner": "Felix"
+      }
+    },
+    {
+      "description": "redeem - direct call",
+      "rawTx": "0xf88d82011c845f5e10008305bf11949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b864ba08765200000000000000000000000000000000000000000000006c2e4997ca587a42cf0000000000000000000000006c03bb85ab5ab6065a7e711d4a28a649cfb130b80000000000000000000000006c03bb85ab5ab6065a7e711d4a28a649cfb130b88203e78080",
+      "txHash": "0xebfe201450d3c70eb1afd04177eef234d9ff531e9802a20c4fc2350a3b59d662",
+      "expected": {
+        "intent": "Redeem",
+        "fields": [
+          { "label": "Shares to redeem", "value": "1995.583723854999732943 feUSDhl" },
+          { "label": "To", "value": "0x6C03bB85Ab5ab6065a7e711d4A28A649cFb130B8" },
+          { "label": "Owner", "value": "0x6C03bB85Ab5ab6065a7e711d4A28A649cFb130B8" }
+        ],
+        "owner": "Felix"
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 999",
+      "rawTx": "0x02f8678203e7018080830f4240949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Felix",
+        "fields": [
+          { "label": "Amount", "value": "12.5 feUSDhl" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 999",
+      "rawTx": "0x02f8678203e7018080830f4240949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Felix",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 feUSDhl" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 999",
+      "rawTx": "0x02f8878203e7018080830f4240949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Felix",
+        "fields": [
+          { "label": "Amount", "value": "12.5 feUSDhl" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 999",
+      "rawTx": "0x02f8678203e7018080830f4240949c59a9389d8f72de2cdaf1126f36ea4790e2275e80b84494bf804d000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Felix",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDHL" },
+          { "label": "Minted shares", "value": "12.5 feUSDhl" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    }
+  ]
+}

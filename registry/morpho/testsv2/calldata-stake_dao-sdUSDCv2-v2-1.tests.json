@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-stake_dao-sdUSDCv2-v2-1.json",
+  "dataProvider": {
+    "tokens": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { "decimals": 6, "name": "USDC", "symbol": "USDC" },
+      "0x8edcc305e633d29bfb383872e79401c506ce9e6f": { "decimals": 18, "name": "Stake DAO USDC v2", "symbol": "sdUSDCv2" }
+    }
+  },
+  "tests": [
+    {
+      "description": "deposit - direct call",
+      "rawTx": "0x02f86d018212fc829060840330cd908303af5c948edcc305e633d29bfb383872e79401c506ce9e6f80b8446e553f6500000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000000000deadc0",
+      "txHash": "0xa913237e91438251a4fcdd9e7841116f4aecf753a87b0847fcce255908a42c4b",
+      "expected": {
+        "intent": "Deposit",
+        "fields": [
+          { "label": "Deposit asset", "value": "1 USDC" },
+          { "label": "Share ticker", "value": "sdUSDCv2" },
+          { "label": "Send shares to", "value": "0x000000000000000000000000000000000000dEaD" }
+        ],
+        "interpolatedIntent": "Deposit 1 USDC for 0x000000000000000000000000000000000000dEaD",
+        "owner": "Stake DAO"
+      }
+    },
+    {
+      "description": "withdraw - direct call",
+      "rawTx": "0x02f89701822201841dcd65008427660f40831ad899948edcc305e633d29bfb383872e79401c506ce9e6f80b86cb460af94000000000000000000000000000000000000000000000000000000008471078000000000000000000000000047930c76790c865217472f2ddb4d14c640ee450a00000000000000000000000047930c76790c865217472f2ddb4d14c640ee450a696936f42222da44c0",
+      "txHash": "0x0531d10cbe767a9cf13c4abc5ae9c5d8cb6a95562af16e2e8804ca0a0ec0a7a5",
+      "expected": {
+        "intent": "Withdraw",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "2222 USDC" },
+          { "label": "To", "value": "0x47930c76790C865217472f2dDB4d14c640ee450a" },
+          { "label": "Owner", "value": "0x47930c76790C865217472f2dDB4d14c640ee450a" }
+        ],
+        "interpolatedIntent": "Withdraw 2222 USDC to 0x47930c76790C865217472f2dDB4d14c640ee450a",
+        "owner": "Stake DAO"
+      }
+    },
+    {
+      "description": "redeem - direct call",
+      "rawTx": "0x02f88d01638477359400847a3f412f831b682f948edcc305e633d29bfb383872e79401c506ce9e6f80b864ba08765200000000000000000000000000000000000000000000014536d069ab4ef487e2000000000000000000000000cc1a70c800614b0979abea2f0be2c597c401ba1f000000000000000000000000cc1a70c800614b0979abea2f0be2c597c401ba1fc0",
+      "txHash": "0x1254defeebbb55972f9997906e7991c2d85c70d375832df3c6a7defa898c6817",
+      "expected": {
+        "intent": "Redeem",
+        "fields": [
+          { "label": "Shares to redeem", "value": "5999.141597013293172706 sdUSDCv2" },
+          { "label": "To", "value": "0xcc1a70C800614B0979AbEA2F0be2C597c401bA1f" },
+          { "label": "Owner", "value": "0xcc1a70C800614B0979AbEA2F0be2C597c401bA1f" }
+        ],
+        "interpolatedIntent": "Redeem 5999.141597013293172706 sdUSDCv2 to 0xcc1a70C800614B0979AbEA2F0be2C597c401bA1f",
+        "owner": "Stake DAO"
+      }
+    },
+    {
+      "description": "transfer (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f4240948edcc305e633d29bfb383872e79401c506ce9e6f80b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Stake DAO",
+        "fields": [
+          { "label": "Amount", "value": "12.5 sdUSDCv2" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f4240948edcc305e633d29bfb383872e79401c506ce9e6f80b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Stake DAO",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 sdUSDCv2" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f88501018080830f4240948edcc305e633d29bfb383872e79401c506ce9e6f80b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Stake DAO",
+        "fields": [
+          { "label": "Amount", "value": "12.5 sdUSDCv2" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 1",
+      "rawTx": "0x02f86501018080830f4240948edcc305e633d29bfb383872e79401c506ce9e6f80b84494bf804d000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "interpolatedIntent": "Mint 12.5 sdUSDCv2 for 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+        "owner": "Stake DAO",
+        "fields": [
+          { "label": "Deposit asset", "value": "USDC" },
+          { "label": "Minted shares", "value": "12.5 sdUSDCv2" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    }
+  ]
+}
