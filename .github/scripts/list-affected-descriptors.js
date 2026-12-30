@@ -32,6 +32,7 @@
  *     "matrix": [{"descriptor", "test_file", "entity", "descriptor_name"}, ...],
  *     "missing_tests": [...],         // affected descriptors with no test file
  *     "changes": {...},               // per affected descriptor, see below
+ *     "templates": [...],             // changed ercs/ templates that no descriptor includes
  *     "has_affected": true|false,     // at least one affected descriptor
  *     "has_tests": true|false         // at least one matrix entry
  *   }
@@ -46,6 +47,12 @@
  * the chain, so it appears here too. The test report reads this map from the
  * pr-context artifact, so the labels come from the pull request's own changed
  * files and never from a comparison against the base branch.
+ *
+ * "templates" lists the changed ercs/{calldata,eip712}-*.json files that
+ * exist and that no registry descriptor includes, sorted: a new template, or
+ * one that lost its last user. Such a file affects no descriptor, so it has
+ * no test and "has_affected" does not count it. The test report and the AI
+ * review take it from this list, so it is still reviewed.
  */
 
 const fs = require('fs');
@@ -205,6 +212,20 @@ function main() {
     }
   }
 
+  // A changed template that no descriptor includes. The closures are those
+  // of every registry descriptor, the affected ones included.
+  const changedTemplates = changedShared.filter(
+    (f) => /^ercs\/[^/]+$/.test(f) && isDescriptorBasename(path.posix.basename(f)) && fs.existsSync(path.join(repoRoot, f))
+  );
+  const templates = [];
+  if (changedTemplates.length > 0) {
+    const included = new Set();
+    for (const descriptor of descriptors) {
+      for (const f of includeClosure(path.join(repoRoot, descriptor))) included.add(f);
+    }
+    templates.push(...changedTemplates.filter((f) => !included.has(f)).sort());
+  }
+
   const affectedSorted = [...affected].sort();
   const matrix = [];
   const missingTests = [];
@@ -237,6 +258,7 @@ function main() {
       matrix,
       missing_tests: missingTests,
       changes,
+      templates,
       has_affected: affectedSorted.length > 0,
       has_tests: matrix.length > 0,
     })

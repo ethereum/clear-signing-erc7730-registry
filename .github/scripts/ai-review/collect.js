@@ -17,6 +17,10 @@
  * compiler's source maps) and to the ABI and NatSpec of the functions the
  * descriptor covers. Everything in it comes from the pull request or from
  * Sourcify and is data for the model, never code to run.
+ *
+ * A template of the bundle (an ercs/ file that no registry descriptor
+ * includes) is one unit with no deployment and no contract: a template has no
+ * address, so there is no source to fetch.
  */
 
 const fs = require('fs');
@@ -329,6 +333,7 @@ function bytesOf(input) {
 
 /** The review units of one bundle descriptor: its deployments grouped by implementation source. */
 async function unitsOf(descriptor) {
+  if (descriptor.template === true) return [{ key: 'template', deployments: [], contracts: [] }];
   // All deployments at once; the Sourcify limiter above keeps two requests in flight.
   const deployments = deploymentsOf(descriptor.head);
   const fetched = await Promise.all(deployments.map(contractsOf));
@@ -353,6 +358,7 @@ function inputOf(bundle, descriptor, group, unit, of) {
       entity: descriptor.entity,
       name: descriptor.name,
       kind: descriptor.kind,
+      ...(descriptor.template === true ? { template: true } : {}),
       change: descriptor.change ?? null,
       testFile: descriptor.testFile ?? null,
     },
@@ -373,7 +379,7 @@ async function collect(bundle, out, maxBytes = MAX_BYTES) {
   const outDir = path.join(out, 'inputs');
   fs.mkdirSync(outDir, { recursive: true });
   const index = [];
-  for (const descriptor of bundle.descriptors ?? []) {
+  for (const descriptor of [...(bundle.descriptors ?? []), ...(bundle.templates ?? [])]) {
     if (!descriptor.head) continue;
     const units = await unitsOf(descriptor);
     units.forEach((group, unit) => {

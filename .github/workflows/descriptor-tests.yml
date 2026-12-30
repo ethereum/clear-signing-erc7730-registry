@@ -105,6 +105,10 @@ jobs:
           # An older base script has no "changes" key; the fallback keeps the
           # output valid JSON, and the report then says "unknown".
           echo "changes=$(echo "$RESULT" | jq -c '.changes // {}')" >> $GITHUB_OUTPUT
+          # A changed ercs/ template that no descriptor includes. It has no
+          # test, so no job of this workflow reads it; the report and the AI
+          # review do. An older base script has no "templates" key.
+          echo "templates=$(echo "$RESULT" | jq -c '.templates // []')" >> $GITHUB_OUTPUT
 
       # descriptor-test-results.yml runs after this workflow and posts the
       # comment that a fork run cannot write. It learns the pull request and the
@@ -132,12 +136,14 @@ jobs:
           # descriptor, its test file and its included files. The detect
           # script decides this from the changed files of the pull request.
           CHANGES: ${{ steps.detect.outputs.changes }}
+          TEMPLATES: ${{ steps.detect.outputs.templates }}
         run: |
           # This step also runs after a failure, so the detect outputs can be
           # empty. jq needs valid JSON for --argjson. An empty changes map
           # makes the report say "unknown".
           TEST_MATRIX="${TEST_MATRIX:-[]}"
           MISSING_TESTS="${MISSING_TESTS:-[]}"
+          TEMPLATES="${TEMPLATES:-[]}"
           if [ -z "$CHANGES" ]; then CHANGES='{}'; fi
 
           mkdir -p pr-context/tests
@@ -151,10 +157,11 @@ jobs:
             --argjson matrix "$TEST_MATRIX" \
             --argjson missing "$MISSING_TESTS" \
             --argjson changes "$CHANGES" \
+            --argjson templates "$TEMPLATES" \
             '{pr_number: $pr_number, head_sha: $head_sha, head_repo: $head_repo, base_sha: $base_sha,
               has_tests: ($has_tests == "true"),
               has_affected: ($has_affected == "true"),
-              matrix: $matrix, missing_tests: $missing, changes: $changes}' \
+              matrix: $matrix, missing_tests: $missing, changes: $changes, templates: $templates}' \
             > pr-context/context.json
 
           echo "$TEST_MATRIX" | jq -r '.[] | "\(.entity)\t\(.descriptor_name)\t\(.test_file)"' |
@@ -170,7 +177,8 @@ jobs:
               echo "::warning file=$1::Could not resolve the includes of $1 for the test report"
             fi
           }
-          echo "$TEST_MATRIX" | jq -r '.[].descriptor' | while IFS= read -r descriptor; do
+          # The templates go the same way as the tested descriptors.
+          { echo "$TEST_MATRIX" | jq -r '.[].descriptor'; echo "$TEMPLATES" | jq -r '.[]'; } | while IFS= read -r descriptor; do
             if [ -z "$descriptor" ]; then continue; fi
             if [ -f "$descriptor" ]; then
               resolve "$descriptor" "pr-context/descriptors/$descriptor"

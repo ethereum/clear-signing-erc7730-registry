@@ -20,6 +20,8 @@ When one of these does not hold, the job fails and says why in its summary. A re
 
 For every affected descriptor the job builds one or more review units and saves them as the artifact `ai-review-inputs`. A unit is a descriptor together with one distinct implementation: deployments that run the same code are reviewed once, deployments with different code separately.
 
+A changed template under `ercs/` that no registry descriptor includes, such as a new one, is one unit on its own. A template has no deployment, so the unit has no test and no source: the model reviews it against the interface of the standard that it names. A template that descriptors do include is reviewed through those descriptors.
+
 Each unit holds:
 
 - From the test report bundle: the descriptor before and after the pull request, its test cases, and what each test runner rendered.

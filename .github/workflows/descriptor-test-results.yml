@@ -122,12 +122,14 @@ jobs:
 
       # The detect job writes has_affected to the context. A pull request
       # that affects no descriptor gets no bundle: the comment step only
-      # removes its note. A missing context does not skip the bundle.
+      # removes its note. A missing context does not skip the bundle. A
+      # changed ercs/ template that no descriptor includes affects no
+      # descriptor, but it still gets a bundle, so the AI review can read it.
       - name: Read the context
         id: ctx
         if: steps.pr.outputs.found == 'true'
         run: |
-          affected=$(jq -r 'if .has_affected == false then "false" else "true" end' pr-context/context.json 2>/dev/null || echo true)
+          affected=$(jq -r 'if .has_affected == false and ((.templates // []) | length) == 0 then "false" else "true" end' pr-context/context.json 2>/dev/null || echo true)
           echo "has_affected=$affected" >> "$GITHUB_OUTPUT"
 
       # The scripts come from the default branch, so a fork cannot change
@@ -377,9 +379,25 @@ jobs:
               return;
             }
 
-            // Nothing was affected, so there is nothing to report.
+            // Nothing was affected, so there is nothing to report. A changed
+            // template that no descriptor includes is the exception: no test
+            // can run for it, and the author must know why.
             if (!ctx.has_affected) {
-              await upsert('');
+              const templates = (Array.isArray(ctx.templates) ? ctx.templates : [])
+                .filter((t) => typeof t === 'string')
+                .map((t) => cell(t))
+                .filter(Boolean);
+              if (templates.length === 0) {
+                await upsert('');
+                return;
+              }
+              const list = templates.slice(0, 20).map((t) => `- \`${t}\``).join('\n');
+              await upsert(
+                `${RESULTS}\n\nℹ️ No test ran. This pull request changes ${count(templates.length, 'template')} under \`ercs/\` ` +
+                `that no registry descriptor includes, so no descriptor and no test case is affected:\n\n${list}\n\n` +
+                `The AI review reads ${templates.length === 1 ? 'the template' : 'each template'} against its standard. ` +
+                `The tests of a template run when a registry descriptor includes it.\n\n${footer}`,
+              );
               return;
             }
 
