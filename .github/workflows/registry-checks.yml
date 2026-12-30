@@ -107,7 +107,11 @@ jobs:
         # rule: if it fails, the schema change is breaking for this
         # registry, and it must not land on the active major line.
         run: |
-          mapfile -t FILES < <(find registry ercs -name '*.json' | sort)
+          # Without this, a failure of find gives an empty list, and the check
+          # passes with no file read.
+          set -o pipefail
+          LIST=$(find registry ercs -name '*.json' | sort)
+          mapfile -t FILES <<< "$LIST"
           .github/scripts/validate-json-schemas.sh "${FILES[@]}"
 
   # Each (chainId, address) maps to one calldata descriptor, and two
@@ -156,9 +160,11 @@ jobs:
         if: steps.changed-files.outputs.any_changed == 'true'
         run: node tools/scripts/generate-index.js --validate
 
-  # The file name says what a file is: calldata-* and eip712-* files are root
-  # descriptors, common-* files are shared parts. The tools, the index
-  # generator and the other checks rely on these prefixes.
+  # The tools, the index generator and the other checks find a file by its path:
+  # calldata-* and eip712-* files are root descriptors, common-* files are
+  # shared parts, and a test or an attestation has the name of its descriptor.
+  # The paths must also work on each file system, so that a clone on macOS or
+  # Windows holds the same files as the repository.
   validate_file_names:
     name: File names follow the registry layout
     runs-on: ubuntu-latest
@@ -168,23 +174,132 @@ jobs:
         timeout-minutes: 10
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Check the file names in each entity folder
+      # The two checks below read this list. If git fails, this step fails.
+      - name: List every tracked path
+        id: paths
+        timeout-minutes: 5
+        run: git -c core.quotePath=false ls-files > "$RUNNER_TEMP/paths.txt"
+
+      - name: Check the characters, the folders and the file names
         timeout-minutes: 5
         run: |
-          # The prefix says what a file is, and the three subfolders below have
-          # their own names.
-          FAILED=0
-          while IFS= read -r file; do
-            echo "::error file=${file},line=1::Unexpected name. A file in an entity folder must be calldata-*.json, eip712-*.json or common-*.json — see the \"Registry structure\" section of README.md."
-            FAILED=1
-          done < <(find registry -mindepth 2 \
-                     \( -type d \( -name tests -o -name testsv2 -o -name sigs \) -prune \) -o \
-                     \( -type f \
-                        ! -name 'calldata-*.json' \
-                        ! -name 'eip712-*.json' \
-                        ! -name 'common-*.json' -print \))
+          # In other locales, a range such as a-z can match more than ASCII.
+          export LC_ALL=C
 
-          [ "$FAILED" -eq 0 ] || exit 1
+          FOUND=0
+          fail() {
+            echo "::error file=${path},line=1::$1 See the \"Registry structure\" section of README.md."
+            FOUND=$((FOUND + 1))
+          }
+
+          while IFS= read -r path; do
+            if [[ ! $path =~ ^[A-Za-z0-9._/-]+$ ]]; then
+              # No file= here: a comma or a colon in the path would break it.
+              echo "::error::The path ${path} has a character that is not allowed. Use only A-Z, a-z, 0-9, dot, underscore and hyphen in the name of a file or folder."
+              FOUND=$((FOUND + 1))
+              continue
+            fi
+
+            [[ $path == registry/* ]] || continue
+            IFS=/ read -r _ entity sub name deeper <<< "$path"
+
+            if [[ -z $sub ]]; then
+              fail "A file cannot be directly in registry/. Put it in an entity folder."
+              continue
+            fi
+            if [[ ! $entity =~ ^[a-z0-9-]+$ ]]; then
+              fail "The entity folder \"${entity}\" can have only a-z, 0-9 and hyphen in its name."
+            fi
+
+            # A file in the entity folder itself.
+            if [[ -z $name ]]; then
+              [[ $sub =~ ^(calldata|eip712|common)-.+\.json$ ]] ||
+                fail "A file in an entity folder must be calldata-*.json, eip712-*.json or common-*.json."
+              continue
+            fi
+
+            # A file in a subfolder. Its name gives the name of its descriptor.
+            if [[ -n $deeper || ! $sub =~ ^(tests|testsv2|sigs)$ ]]; then
+              fail "An entity folder can have only the subfolders tests/, testsv2/ and sigs/, with no folders in them."
+              continue
+            fi
+            if [[ $sub == sigs ]]; then
+              if [[ ! $name =~ ^(.+)\.eip155-[0-9]+-0x[0-9a-fA-F]{40}\.json$ ]]; then
+                fail "A file in sigs/ must be <descriptor>.eip155-<chainId>-0x<40 hex characters>.json."
+                continue
+              fi
+              descriptor=${BASH_REMATCH[1]}
+              # The start of the descriptor hash can follow the descriptor name.
+              if [[ $descriptor =~ ^(.+)\.0x[0-9a-f]{8}$ ]]; then descriptor=${BASH_REMATCH[1]}; fi
+            else
+              if [[ ! $name =~ ^(.+)\.tests\.json$ ]]; then
+                fail "A file in ${sub}/ must be <descriptor>.tests.json."
+                continue
+              fi
+              descriptor=${BASH_REMATCH[1]}
+            fi
+            if [[ ! $descriptor =~ ^(calldata|eip712)- ]]; then
+              fail "A file in ${sub}/ must have the name of a calldata-* or eip712-* descriptor."
+            elif [[ ! -f registry/$entity/$descriptor.json ]]; then
+              fail "This file belongs to the descriptor registry/${entity}/${descriptor}.json, which does not exist. Rename or delete this file together with its descriptor."
+            fi
+          done < "$RUNNER_TEMP/paths.txt"
+
+          [ "$FOUND" -eq 0 ] && exit 0
+
+          # GitHub shows 10 annotations per step, so give the total as well.
+          echo "${FOUND} path(s) do not follow the registry layout. See the log for the full list." \
+            >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      # The default file systems of macOS and Windows ignore letter case, so
+      # they can hold only one of two paths that differ only in letter case.
+      # After a clone, git shows the other file as modified, and "git add -A"
+      # then overwrites one file with the content of the other.
+      - name: Check that no two paths differ only in letter case
+        # Also after a failure of the step above, so one run shows all errors.
+        if: ${{ !cancelled() && steps.paths.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          # Without this, a failure of awk gives an empty list and the check
+          # passes.
+          set -o pipefail
+
+          # The scan also compares the folders, because two folders that differ
+          # only in letter case become one folder on those file systems. Each
+          # output line of awk is one group of colliding paths.
+          COLLISIONS=$(awk '
+            {
+              path = $0
+              while (!(path in seen)) {
+                seen[path] = 1
+                key = tolower(path)
+                # An if, not a ternary on the right side of the assignment:
+                # mawk (the awk of Ubuntu) and BusyBox awk create group[key]
+                # before they evaluate the right side, so the test would be
+                # true also for the first path.
+                if (key in group) group[key] = group[key] " | " path
+                else group[key] = path
+                count[key]++
+                if (!sub("/[^/]*$", "", path)) break
+              }
+            }
+            END { for (key in count) if (count[key] > 1) print group[key] }
+          ' "$RUNNER_TEMP/paths.txt" | sort)
+
+          FOUND=0
+          while IFS= read -r group; do
+            [ -n "$group" ] || continue
+            echo "::error file=${group%% | *},line=1::These paths differ only in letter case: ${group}. A file system that ignores letter case (the default on macOS and Windows) can hold only one of them. Rename all but one of them, for example with the chain id as a suffix (calldata-name-8453.json)."
+            FOUND=$((FOUND + 1))
+          done <<< "$COLLISIONS"
+
+          [ "$FOUND" -eq 0 ] && exit 0
+
+          # GitHub shows 10 annotations per step, so give the total as well.
+          echo "${FOUND} group(s) of paths differ only in letter case. See the log for the full list." \
+            >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
   # An auditor attestation in sigs/ is bound to a descriptor by file name. A
   # change to that descriptor, also through a shared file it includes, would
