@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-gauntlet-smcbBTC.json",
+  "dataProvider": {
+    "tokens": {
+      "0x5a47c803488fe2bb0a0eaaf346b420e4df22f3c7": { "symbol": "smcbBTC", "decimals": 18, "name": "Seamless cbBTC Vault" },
+      "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": { "symbol": "cbBTC", "decimals": 8, "name": "Coinbase Wrapped BTC" }
+    }
+  },
+  "tests": [
+    {
+      "description": "transfer (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f867822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b844a9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Amount", "value": "12.5 smcbBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "approve (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f867822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Spender", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Amount", "value": "12.5 smcbBTC" }
+        ]
+      }
+    },
+    {
+      "description": "transferFrom (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f887822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b86423b872dd000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Amount", "value": "12.5 smcbBTC" },
+          { "label": "From", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "To", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "deposit (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f867822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b8446e553f65000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Deposit",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Deposit asset", "value": "12.5 cbBTC" },
+          { "label": "Share ticker", "value": "smcbBTC" },
+          { "label": "Send shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "mint (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f867822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b84494bf804d000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045c0",
+      "expected": {
+        "intent": "Mint",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Deposit asset", "value": "cbBTC" },
+          { "label": "Minted shares", "value": "12.5 smcbBTC" },
+          { "label": "Mint shares to", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "withdraw (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f887822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b864b460af94000000000000000000000000000000000000000000000000000000004a817c80000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Withdraw exactly", "value": "12.5 cbBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    },
+    {
+      "description": "redeem (encoded; synthetic) - chain 8453",
+      "rawTx": "0x02f887822105018080830f4240945a47c803488fe2bb0a0eaaf346b420e4df22f3c780b864ba087652000000000000000000000000000000000000000000000000ad78ebc5ac620000000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9bc0",
+      "expected": {
+        "intent": "Redeem",
+        "owner": "Gauntlet",
+        "fields": [
+          { "label": "Shares to redeem", "value": "12.5 smcbBTC" },
+          { "label": "To", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+          { "label": "Owner", "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B" }
+        ]
+      }
+    }
+  ]
+}

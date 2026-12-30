@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-leadblock-vaults-permit.json",
+  "dataProvider": {
+    "tokens": { "0x4ca0e178c94f039d7f202e09d8d1a655ed3fb6b6": { "symbol": "USDC RWA", "decimals": 18, "name": "LeadBlock USDC RWA" } }
+  },
+  "tests": [
+    {
+      "description": "Permit USDC RWA spending (synthetic) - chain 1",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "LeadBlock USDC RWA",
+          "version": "1",
+          "chainId": 1,
+          "verifyingContract": "0x4cA0E178c94f039d7F202E09d8d1a655Ed3fb6b6"
+        },
+        "message": {
+          "owner": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582",
+          "value": "12500000000000000000",
+          "nonce": "0",
+          "deadline": "1776739200"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "LeadBlock",
+        "fields": [
+          { "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" },
+          { "label": "Max spending amount", "value": "12.5 USDC RWA" },
+          { "label": "Valid until", "value": "2026-04-21 02:40:00Z" },
+          { "label": "Owner", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    },
+    {
+      "description": "Permit unlimited USDC RWA spending (synthetic) - chain 1",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "LeadBlock USDC RWA",
+          "version": "1",
+          "chainId": 1,
+          "verifyingContract": "0x4cA0E178c94f039d7F202E09d8d1a655Ed3fb6b6"
+        },
+        "message": {
+          "owner": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+          "spender": "0x1111111254EEB25477B68fb85Ed929f73A960582",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "nonce": "0",
+          "deadline": "1776739200"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "LeadBlock",
+        "fields": [
+          { "label": "Spender", "value": "0x1111111254EEB25477B68fb85Ed929f73A960582" },
+          { "label": "Max spending amount", "value": "Unlimited USDC RWA" },
+          { "label": "Valid until", "value": "2026-04-21 02:40:00Z" },
+          { "label": "Owner", "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" }
+        ]
+      }
+    }
+  ]
+}
