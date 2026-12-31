@@ -1,0 +1,341 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc721-nfts.json",
+  "metadata": { "owner": "Ekubo Protocol", "enums": { "side": { "0": "Token 0 to token 1", "1": "Token 1 to token 0" } } },
+  "display": {
+    "definitions": {
+      "auctionId": { "label": "Auction NFT", "format": "raw" },
+      "from": { "label": "From", "format": "addressName", "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] } },
+      "to": { "label": "To", "format": "addressName", "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] } },
+      "operator": { "label": "Operator", "format": "addressName", "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] } },
+      "token0": { "label": "Token 0 (0x0 native)", "format": "tokenTicker" },
+      "token1": { "label": "Token 1", "format": "tokenTicker" },
+      "direction": { "label": "Sell (0=T0, else T1)", "format": "enum", "params": { "$ref": "$.metadata.enums.side" } },
+      "creatorShare": { "label": "Creator share", "format": "unit", "params": { "base": " / 2^32", "decimals": 0 } },
+      "start": { "label": "Start (Unix time)", "format": "unit", "params": { "base": " s", "decimals": 0 } },
+      "duration": { "label": "Sale duration", "format": "unit", "params": { "base": " s", "decimals": 0 } },
+      "minBoost": { "label": "Min. boost duration", "format": "unit", "params": { "base": " s", "decimals": 0 } },
+      "graduationFee": { "label": "Graduation pool fee", "format": "unit", "params": { "base": " / 2^64", "decimals": 0 } },
+      "spacing": { "label": "Graduation spacing", "format": "unit", "params": { "base": " ticks", "decimals": 0 } },
+      "proceeds": { "label": "Payout (buy token)", "format": "unit", "params": { "base": " base units", "decimals": 0 } },
+      "recipient": {
+        "label": "Proceeds recipient",
+        "format": "addressName",
+        "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] }
+      },
+      "native": { "label": "Transaction value", "format": "amount" }
+    },
+    "formats": {
+      "completeAuction(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey)": {
+        "intent": "Split auction proceeds",
+        "interpolatedIntent": "Settle auction {tokenId}",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "completeAuctionAndStartBoost(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey)": {
+        "intent": "Complete and boost",
+        "interpolatedIntent": "Settle NFT {tokenId} and boost",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "startBoost((address token0, address token1, bytes32 config) auctionKey)": {
+        "intent": "Use full boost budget",
+        "interpolatedIntent": "Boost from full saved budget",
+        "fields": [
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "startBoost((address token0, address token1, bytes32 config) auctionKey, uint128 amount)": {
+        "intent": "Use saved boost funds",
+        "interpolatedIntent": "Boost from saved funds",
+        "fields": [
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Budget (buy token)",
+            "format": "unit",
+            "params": { "base": " base units", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectCreatorProceeds(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey)": {
+        "intent": "All creator funds to caller",
+        "interpolatedIntent": "All creator funds to caller",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectCreatorProceeds(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey, uint128 amount)": {
+        "intent": "Creator funds to caller",
+        "interpolatedIntent": "Creator funds to caller",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "amount", "$ref": "$.display.definitions.proceeds", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectCreatorProceeds(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey, address recipient)": {
+        "intent": "Send all creator proceeds",
+        "interpolatedIntent": "Send all creator proceeds",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "recipient", "$ref": "$.display.definitions.recipient", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectCreatorProceeds(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey, address recipient, uint128 amount)": {
+        "intent": "Send creator proceeds",
+        "interpolatedIntent": "Send creator proceeds",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "amount", "$ref": "$.display.definitions.proceeds", "visible": "always" },
+          { "path": "recipient", "$ref": "$.display.definitions.recipient", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "executeVirtualOrdersAndGetSaleStatus(uint256 tokenId, (address token0, address token1, bytes32 config) auctionKey)": {
+        "intent": "Execute sale orders",
+        "interpolatedIntent": "Execute sale for NFT {tokenId}",
+        "fields": [
+          { "path": "tokenId", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "auctionKey.token0", "$ref": "$.display.definitions.token0", "visible": "always" },
+          { "path": "auctionKey.token1", "$ref": "$.display.definitions.token1", "visible": "always" },
+          { "path": "auctionKey.config.[4:5]", "$ref": "$.display.definitions.direction", "visible": "always" },
+          { "path": "auctionKey.config.[20:28]", "$ref": "$.display.definitions.start", "visible": "always" },
+          { "path": "auctionKey.config.[28:32]", "$ref": "$.display.definitions.duration", "visible": "always" },
+          { "path": "auctionKey.config.[0:4]", "$ref": "$.display.definitions.creatorShare", "visible": "always" },
+          { "path": "auctionKey.config.[5:8]", "$ref": "$.display.definitions.minBoost", "visible": "always" },
+          { "path": "auctionKey.config.[8:16]", "$ref": "$.display.definitions.graduationFee", "visible": "always" },
+          { "path": "auctionKey.config.[16:20]", "$ref": "$.display.definitions.spacing", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "mint()": {
+        "intent": "Mint auction NFT",
+        "interpolatedIntent": "Mint NFT for caller",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "mint(bytes32 salt)": {
+        "intent": "Mint auction NFT",
+        "interpolatedIntent": "Mint NFT for caller with salt",
+        "fields": [
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "burn(uint256 id)": {
+        "intent": "Burn without payout",
+        "interpolatedIntent": "Burn NFT {id} without payout",
+        "fields": [
+          { "path": "id", "$ref": "$.display.definitions.auctionId", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch auction actions",
+        "interpolatedIntent": "Batch auction actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "setMetadata(string newName, string newSymbol, string newBaseUrl)": {
+        "intent": "Set collection metadata",
+        "interpolatedIntent": "Set collection metadata",
+        "fields": [
+          { "path": "newName", "label": "Name", "format": "raw", "visible": "always" },
+          { "path": "newSymbol", "label": "Symbol", "format": "raw", "visible": "always" },
+          { "path": "newBaseUrl", "label": "Base URL", "format": "raw", "visible": "always" }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer contract ownership",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New contract owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce contract ownership",
+        "interpolatedIntent": "Renounce contract ownership",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request contract ownership",
+        "interpolatedIntent": "Request contract ownership",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership request",
+        "interpolatedIntent": "Cancel ownership request",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete contract handover",
+        "interpolatedIntent": "Complete contract handover",
+        "fields": [
+          {
+            "path": "pendingOwner",
+            "label": "Pending owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "transferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send auction NFT",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Send auction NFT"
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId)": {
+        "intent": "Send auction NFT",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Send auction NFT"
+      },
+      "safeTransferFrom(address _from, address _to, uint256 _tokenId, bytes data)": {
+        "intent": "Send auction NFT",
+        "fields": [
+          { "path": "_from", "$ref": "$.display.definitions.from", "visible": "always" },
+          { "path": "_to", "$ref": "$.display.definitions.to", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "data", "label": "Data", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Send auction NFT"
+      },
+      "approve(address _approved, uint256 _tokenId)": {
+        "intent": "Set NFT approval",
+        "fields": [
+          { "path": "_approved", "$ref": "$.display.definitions.operator", "visible": "always" },
+          { "path": "_tokenId", "$ref": "$.display.definitions.tokenId", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.native", "visible": { "ifNotIn": ["0"] } }
+        ],
+        "interpolatedIntent": "Set NFT approval"
+      },
+      "setApprovalForAll(address _operator, bool _approved)": {
+        "$id": "setApprovalForAll",
+        "intent": "Manage NFT operator",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Collection",
+            "format": "addressName",
+            "params": { "types": ["collection"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "_operator", "$ref": "$.display.definitions.operator", "visible": "always" },
+          { "path": "_approved", "label": "Access rights", "format": "enum", "params": { "$ref": "$.metadata.enums.rights" }, "visible": "always" }
+        ],
+        "interpolatedIntent": "Manage auction NFT operator"
+      }
+    }
+  }
+}
