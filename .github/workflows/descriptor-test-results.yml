@@ -386,9 +386,26 @@ jobs:
               return;
             }
 
-            // Nothing was affected, so there is nothing to report.
+            // Nothing was affected, so there is nothing to report. A changed
+            // template that no descriptor includes is the exception: no test
+            // can run for it, and the author must know why.
             if (!ctx.has_affected) {
-              await upsert('');
+              const templates = (Array.isArray(ctx.templates) ? ctx.templates : [])
+                .filter((t) => typeof t === 'string')
+                .map((t) => cell(t))
+                .filter(Boolean);
+              if (templates.length === 0) {
+                await upsert('');
+                return;
+              }
+              const list = templates.slice(0, 20).map((t) => `- \`${t}\``).join('\n');
+              await upsert(
+                `${RESULTS}\n\nℹ️ No test ran. This pull request changes ${count(templates.length, 'template')} under \`ercs/\` ` +
+                `that no registry descriptor includes, so no descriptor and no test case is affected:\n\n${list}\n\n` +
+                `No AI review runs either: a template has no deployment. A maintainer reviews ` +
+                `${templates.length === 1 ? 'the template' : 'each template'} against its standard. ` +
+                `The tests of a template run when a registry descriptor includes it.\n\n${footer}`,
+              );
               return;
             }
 
