@@ -1,0 +1,34 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Yul Router",
+    "contract": { "deployments": [{ "chainId": 1, "address": "0xaFD6eBC00c04c5162E86AB0A7EF3CA3e7cB08aa6" }] }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Yul Router" },
+  "display": {
+    "formats": {
+      "quote(bytes route)": {
+        "intent": "Get an Ekubo swap quote",
+        "fields": [
+          { "path": "@.value", "label": "ETH (will revert)", "format": "amount", "visible": { "ifNotIn": ["0"] } },
+          {
+            "path": "route.[2:22]",
+            "label": "Specified token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "route.[22:42]",
+            "label": "Quoted token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "route", "label": "Packed route", "format": "raw", "visible": "always" }
+        ],
+        "interpolatedIntent": "Ekubo quote (no tokens move)"
+      }
+    }
+  }
+}
