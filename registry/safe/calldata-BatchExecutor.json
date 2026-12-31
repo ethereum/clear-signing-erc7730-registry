@@ -21,10 +21,24 @@
         "intent": "Batch transactions",
         "fields": [
           {
+            "iteration": "bundled",
+            "fields": [
+              {
+                "path": "calls.[].to",
+                "label": "To",
+                "format": "addressName",
+                "params": { "types": ["eoa", "wallet", "contract"] },
+                "visible": "always"
+              },
+              { "path": "calls.[].value", "label": "Amount", "format": "amount", "visible": "always" }
+            ]
+          },
+          {
             "path": "calls.[].data",
             "label": "Transaction",
             "format": "calldata",
-            "params": { "calleePath": "calls.[].to", "amountPath": "calls.[].value" }
+            "params": { "calleePath": "calls.[].to", "amountPath": "calls.[].value", "spenderPath": "@.from" },
+            "visible": "always"
           }
         ]
       }
