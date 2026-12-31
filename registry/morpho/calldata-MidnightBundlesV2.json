@@ -10,63 +10,70 @@
       ]
     }
   },
-  "metadata": {
-    "owner": "Morpho DAO",
-    "contractName": "MidnightBundlesV2",
-    "info": { "url": "https://morpho.org" },
-    "enums": { "makerSide": { "false": "Seller", "true": "Buyer" } }
-  },
+  "metadata": { "owner": "Morpho DAO", "contractName": "MidnightBundlesV2", "info": { "url": "https://morpho.org" } },
   "display": {
     "formats": {
       "midnightBundlesV2CancelAndMake((address loanToken,address collateralToken,address oracle,address irm,uint256 lltv) blueMarket,uint256 assetsToPark,bytes32 callbackSalt,(uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,(uint256 collateralIndex,uint256 assets)[] collateralSupplies,address ratifier,bytes32 newRoot,uint256 signatureHeight,uint128 signatureNonce,uint256 signatureDeadline,uint8 v,bytes32 r,bytes32 s,(bytes32 group,uint128 maxConsumed)[] groupsToCancel,bytes payload,uint256 deadline,address wrappedNative)": {
-        "intent": "Authorize ratifier and manage offers",
-        "interpolatedIntent": "Authorize {#.ratifier} on Midnight and update offers",
+        "intent": "Manage offers and assets, authorize ratifier",
+        "interpolatedIntent": "Update offers on Midnight; authorize {#.ratifier} when a new root is set",
         "fields": [
           {
             "path": "#.blueMarket.loanToken",
             "label": "Blue loan token",
             "format": "addressName",
             "params": { "types": ["token"] },
-            "visible": "always"
+            "visible": "never"
           },
           {
             "path": "#.blueMarket.collateralToken",
             "label": "Blue collateral",
             "format": "addressName",
             "params": { "types": ["token"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
           {
             "label": "Oracle",
             "format": "addressName",
             "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
             "path": "#.blueMarket.oracle",
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
           {
             "label": "Irm",
             "format": "addressName",
             "params": { "types": ["wallet", "eoa", "contract", "token", "collection"] },
             "path": "#.blueMarket.irm",
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
           {
             "label": "Liquidation LTV",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
             "path": "#.blueMarket.lltv",
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
           {
             "path": "#.assetsToPark",
             "label": "Assets to park",
             "format": "tokenAmount",
             "params": { "tokenPath": "#.blueMarket.loanToken" },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
           { "path": "#.callbackSalt", "label": "Callback salt", "format": "raw", "visible": "never" },
-          { "label": "Loan token", "format": "addressName", "params": { "types": ["token"] }, "path": "#.market.loanToken" },
-          { "label": "Maturity", "format": "date", "params": { "encoding": "timestamp" }, "path": "#.market.maturity" },
+          {
+            "label": "Loan token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "path": "#.market.loanToken",
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "label": "Maturity",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "path": "#.market.maturity",
+            "visible": { "ifNotIn": ["0"] }
+          },
           {
             "path": "#.market.collateralParams.[]",
             "iteration": "bundled",
@@ -86,14 +93,32 @@
           { "path": "#.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
           { "path": "#.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
           { "path": "#.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
-          { "path": "#.collateralSupplies.[].collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
           {
-            "path": "#.collateralSupplies.[].assets",
-            "label": "Collateral amount (base units of the token at the index)",
-            "format": "raw",
-            "visible": "always"
+            "path": "#.market.enterGate",
+            "label": "Enter gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.market.liquidatorGate",
+            "label": "Liquidator gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.collateralSupplies.[]",
+            "iteration": "bundled",
+            "fields": [
+              { "path": "collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
+              {
+                "path": "assets",
+                "label": "Collateral amount (base units of the token at the index)",
+                "format": "raw",
+                "visible": "always"
+              }
+            ]
           },
           {
             "path": "#.ratifier",
@@ -110,31 +135,55 @@
             "label": "Signature deadline",
             "format": "date",
             "params": { "encoding": "timestamp" },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0", "115792089237316195423570985008687907853269984665640564039457584007913129639935"] }
           },
           { "path": "#.v", "label": "Signature v", "format": "raw", "visible": "never" },
           { "path": "#.r", "label": "Signature r", "format": "raw", "visible": "never" },
           { "path": "#.s", "label": "Signature s", "format": "raw", "visible": "never" },
-          { "path": "#.groupsToCancel.[].group", "label": "Cancel group", "format": "raw", "visible": "always" },
-          { "path": "#.groupsToCancel.[].maxConsumed", "label": "Max consumed", "format": "raw", "visible": "always" },
+          {
+            "path": "#.groupsToCancel.[]",
+            "iteration": "bundled",
+            "fields": [
+              { "path": "group", "label": "Cancel group", "format": "raw", "visible": "always" },
+              { "path": "maxConsumed", "label": "Max consumed (max value = no limit)", "format": "raw", "visible": "always" }
+            ]
+          },
           { "path": "#.payload", "label": "Payload", "format": "raw", "visible": "never" },
-          { "path": "#.deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "#.deadline",
+            "label": "Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": ["115792089237316195423570985008687907853269984665640564039457584007913129639935"] }
+          },
           {
             "path": "#.wrappedNative",
             "label": "Wrapped native",
             "format": "addressName",
             "params": { "types": ["token"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
-          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": "always" }
+          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "midnightBundlesV2BuyWithUnitsTargetAndWithdrawCollateral((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,uint256 targetUnits,uint256 maxBuyerAssets,bool reduceOnly,bool repayEnabled,(((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,bool buy,address maker,uint256 start,uint256 expiry,uint256 tick,bytes32 group,address callback,bytes callbackData,address receiverIfMakerIsSeller,address ratifier,bool reduceOnly,uint128 maxUnits,uint128 maxAssets,uint256 continuousFeeCap) offer,bytes ratifierData,uint256 units)[] offerFills,(uint256 collateralIndex,uint256 assets)[] collateralWithdrawals,address collateralReceiver,uint256 referralFeePct,address referralFeeRecipient,uint256 maxContinuousFee,uint256 deadline,address wrappedNative)": {
         "intent": "Lend or repay, withdraw collateral",
         "interpolatedIntent": "Buy {#.targetUnits} at maturity for max {#.maxBuyerAssets}",
         "fields": [
-          { "label": "Loan token", "format": "addressName", "params": { "types": ["token"] }, "path": "#.market.loanToken" },
-          { "label": "Maturity", "format": "date", "params": { "encoding": "timestamp" }, "path": "#.market.maturity" },
+          {
+            "label": "Loan token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "path": "#.market.loanToken",
+            "visible": "never"
+          },
+          {
+            "label": "Maturity",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "path": "#.market.maturity",
+            "visible": "always"
+          },
           {
             "path": "#.market.collateralParams.[]",
             "iteration": "bundled",
@@ -154,8 +203,20 @@
           { "path": "#.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
           { "path": "#.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
           { "path": "#.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
+          {
+            "path": "#.market.enterGate",
+            "label": "Enter gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.market.liquidatorGate",
+            "label": "Liquidator gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
           {
             "path": "#.targetUnits",
             "label": "Target amount",
@@ -174,132 +235,15 @@
             "params": { "tokenPath": "#.market.loanToken" },
             "visible": "always"
           },
-          { "path": "#.reduceOnly", "label": "Reduce only", "format": "raw", "visible": "always" },
-          { "path": "#.repayEnabled", "label": "Repay enabled", "format": "raw", "visible": "always" },
+          { "path": "#.reduceOnly", "label": "Reduce only", "format": "raw", "visible": { "ifNotIn": [false] } },
+          { "path": "#.repayEnabled", "label": "Repay enabled", "format": "raw", "visible": { "ifNotIn": [false] } },
           {
-            "path": "#.offerFills.[].offer.maker",
-            "label": "Offer maker",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "label": "Loan token",
-            "format": "addressName",
-            "params": { "types": ["token"] },
-            "path": "#.offerFills.[].offer.market.loanToken"
-          },
-          {
-            "label": "Maturity",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "path": "#.offerFills.[].offer.market.maturity"
-          },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].token",
-            "label": "Collateral token",
-            "visible": "never",
-            "format": "raw"
-          },
-          { "path": "#.offerFills.[].offer.market.collateralParams.[].lltv", "label": "LLTV", "visible": "never", "format": "raw" },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].oracle",
-            "label": "Oracle",
-            "visible": "never",
-            "format": "raw"
-          },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].liquidationCursor",
-            "label": "Liquidation cursor",
-            "visible": "never",
-            "format": "raw"
-          },
-          { "path": "#.offerFills.[].offer.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
-          {
-            "path": "#.offerFills.[].offer.maxAssets",
-            "label": "Offer max assets",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.maxUnits",
-            "label": "Offer max amount",
-            "format": "tokenAmount",
-            "visible": "always",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" }
-          },
-          {
-            "path": "#.offerFills.[].units",
-            "label": "Fill amount",
-            "format": "tokenAmount",
-            "visible": "always",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" }
-          },
-          { "path": "#.offerFills.[].ratifierData", "label": "Ratifier data", "format": "raw", "visible": "never" },
-          {
-            "path": "#.offerFills.[].offer.buy",
-            "label": "Maker side",
-            "format": "enum",
-            "params": { "$ref": "$.metadata.enums.makerSide" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.start",
-            "label": "Offer start",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.expiry",
-            "label": "Offer expiry",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.tick", "label": "Offer tick", "format": "raw", "visible": "always" },
-          { "path": "#.offerFills.[].offer.group", "label": "Offer group", "format": "raw", "visible": "always" },
-          {
-            "path": "#.offerFills.[].offer.callback",
-            "label": "Offer callback",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.receiverIfMakerIsSeller",
-            "label": "Offer receiver",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.ratifier",
-            "label": "Offer ratifier",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.reduceOnly", "label": "Offer reduce only", "format": "raw", "visible": "always" },
-          {
-            "path": "#.offerFills.[].offer.continuousFeeCap",
-            "label": "Continuous fee cap (per second, max = no cap)",
-            "format": "unit",
-            "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.callbackData", "label": "Offer callback data", "format": "raw", "visible": "never" },
-          { "path": "#.collateralWithdrawals.[].collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
-          {
-            "path": "#.collateralWithdrawals.[].assets",
-            "label": "Collateral amount (max value = full balance)",
-            "format": "raw",
-            "visible": "always"
+            "path": "#.collateralWithdrawals.[]",
+            "iteration": "bundled",
+            "fields": [
+              { "path": "collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
+              { "path": "assets", "label": "Collateral amount (max value = full balance)", "format": "raw", "visible": "always" }
+            ]
           },
           {
             "path": "#.collateralReceiver",
@@ -313,39 +257,58 @@
             "label": "Referral fee",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
           {
             "path": "#.referralFeeRecipient",
             "label": "Fee recipient",
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
           {
             "path": "#.maxContinuousFee",
-            "label": "Max fee",
+            "label": "Max continuous fee (per second, max = no cap)",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
-          { "path": "#.deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "#.deadline",
+            "label": "Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": ["115792089237316195423570985008687907853269984665640564039457584007913129639935"] }
+          },
           {
             "path": "#.wrappedNative",
             "label": "Wrapped native",
             "format": "addressName",
             "params": { "types": ["token"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
-          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": "always" }
+          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": { "ifNotIn": ["0"] } },
+          { "path": "#.offerFills", "label": "Offers", "visible": "never" }
         ]
       },
       "midnightBundlesV2BuyWithAssetsTargetAndWithdrawCollateral((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,uint256 targetBuyerAssets,uint256 minUnits,bool reduceOnly,bool repayEnabled,(((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,bool buy,address maker,uint256 start,uint256 expiry,uint256 tick,bytes32 group,address callback,bytes callbackData,address receiverIfMakerIsSeller,address ratifier,bool reduceOnly,uint128 maxUnits,uint128 maxAssets,uint256 continuousFeeCap) offer,bytes ratifierData,uint256 units)[] offerFills,(uint256 collateralIndex,uint256 assets)[] collateralWithdrawals,address collateralReceiver,uint256 referralFeePct,address referralFeeRecipient,uint256 maxContinuousFee,uint256 deadline,address wrappedNative)": {
         "intent": "Lend or repay, withdraw collateral",
         "interpolatedIntent": "Buy min {#.minUnits} at maturity for {#.targetBuyerAssets}",
         "fields": [
-          { "label": "Loan token", "format": "addressName", "params": { "types": ["token"] }, "path": "#.market.loanToken" },
-          { "label": "Maturity", "format": "date", "params": { "encoding": "timestamp" }, "path": "#.market.maturity" },
+          {
+            "label": "Loan token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "path": "#.market.loanToken",
+            "visible": "never"
+          },
+          {
+            "label": "Maturity",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "path": "#.market.maturity",
+            "visible": "always"
+          },
           {
             "path": "#.market.collateralParams.[]",
             "iteration": "bundled",
@@ -365,8 +328,20 @@
           { "path": "#.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
           { "path": "#.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
           { "path": "#.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
+          {
+            "path": "#.market.enterGate",
+            "label": "Enter gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.market.liquidatorGate",
+            "label": "Liquidator gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
           {
             "path": "#.targetBuyerAssets",
             "label": "Target buyer assets",
@@ -381,132 +356,15 @@
             "visible": "always",
             "params": { "tokenPath": "#.market.loanToken" }
           },
-          { "path": "#.reduceOnly", "label": "Reduce only", "format": "raw", "visible": "always" },
-          { "path": "#.repayEnabled", "label": "Repay enabled", "format": "raw", "visible": "always" },
+          { "path": "#.reduceOnly", "label": "Reduce only", "format": "raw", "visible": { "ifNotIn": [false] } },
+          { "path": "#.repayEnabled", "label": "Repay enabled", "format": "raw", "visible": { "ifNotIn": [false] } },
           {
-            "path": "#.offerFills.[].offer.maker",
-            "label": "Offer maker",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "label": "Loan token",
-            "format": "addressName",
-            "params": { "types": ["token"] },
-            "path": "#.offerFills.[].offer.market.loanToken"
-          },
-          {
-            "label": "Maturity",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "path": "#.offerFills.[].offer.market.maturity"
-          },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].token",
-            "label": "Collateral token",
-            "visible": "never",
-            "format": "raw"
-          },
-          { "path": "#.offerFills.[].offer.market.collateralParams.[].lltv", "label": "LLTV", "visible": "never", "format": "raw" },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].oracle",
-            "label": "Oracle",
-            "visible": "never",
-            "format": "raw"
-          },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].liquidationCursor",
-            "label": "Liquidation cursor",
-            "visible": "never",
-            "format": "raw"
-          },
-          { "path": "#.offerFills.[].offer.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
-          {
-            "path": "#.offerFills.[].offer.maxAssets",
-            "label": "Offer max assets",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.maxUnits",
-            "label": "Offer max amount",
-            "format": "tokenAmount",
-            "visible": "always",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" }
-          },
-          {
-            "path": "#.offerFills.[].units",
-            "label": "Fill amount",
-            "format": "tokenAmount",
-            "visible": "always",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" }
-          },
-          { "path": "#.offerFills.[].ratifierData", "label": "Ratifier data", "format": "raw", "visible": "never" },
-          {
-            "path": "#.offerFills.[].offer.buy",
-            "label": "Maker side",
-            "format": "enum",
-            "params": { "$ref": "$.metadata.enums.makerSide" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.start",
-            "label": "Offer start",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.expiry",
-            "label": "Offer expiry",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.tick", "label": "Offer tick", "format": "raw", "visible": "always" },
-          { "path": "#.offerFills.[].offer.group", "label": "Offer group", "format": "raw", "visible": "always" },
-          {
-            "path": "#.offerFills.[].offer.callback",
-            "label": "Offer callback",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.receiverIfMakerIsSeller",
-            "label": "Offer receiver",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.ratifier",
-            "label": "Offer ratifier",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.reduceOnly", "label": "Offer reduce only", "format": "raw", "visible": "always" },
-          {
-            "path": "#.offerFills.[].offer.continuousFeeCap",
-            "label": "Continuous fee cap (per second, max = no cap)",
-            "format": "unit",
-            "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.callbackData", "label": "Offer callback data", "format": "raw", "visible": "never" },
-          { "path": "#.collateralWithdrawals.[].collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
-          {
-            "path": "#.collateralWithdrawals.[].assets",
-            "label": "Collateral amount (max value = full balance)",
-            "format": "raw",
-            "visible": "always"
+            "path": "#.collateralWithdrawals.[]",
+            "iteration": "bundled",
+            "fields": [
+              { "path": "collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
+              { "path": "assets", "label": "Collateral amount (max value = full balance)", "format": "raw", "visible": "always" }
+            ]
           },
           {
             "path": "#.collateralReceiver",
@@ -520,39 +378,58 @@
             "label": "Referral fee",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
           {
             "path": "#.referralFeeRecipient",
             "label": "Fee recipient",
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
           {
             "path": "#.maxContinuousFee",
-            "label": "Max fee",
+            "label": "Max continuous fee (per second, max = no cap)",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
-          { "path": "#.deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "#.deadline",
+            "label": "Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": ["115792089237316195423570985008687907853269984665640564039457584007913129639935"] }
+          },
           {
             "path": "#.wrappedNative",
             "label": "Wrapped native",
             "format": "addressName",
             "params": { "types": ["token"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
-          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": "always" }
+          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": { "ifNotIn": ["0"] } },
+          { "path": "#.offerFills", "label": "Offers", "visible": "never" }
         ]
       },
       "midnightBundlesV2SupplyCollateralAndSellWithAssetsTarget((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,uint256 targetSellerAssets,uint256 maxUnits,bool reduceOnly,address receiver,(uint256 collateralIndex,uint256 assets)[] collateralSupplies,(((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,bool buy,address maker,uint256 start,uint256 expiry,uint256 tick,bytes32 group,address callback,bytes callbackData,address receiverIfMakerIsSeller,address ratifier,bool reduceOnly,uint128 maxUnits,uint128 maxAssets,uint256 continuousFeeCap) offer,bytes ratifierData,uint256 units)[] offerFills,uint256 referralFeePct,address referralFeeRecipient,uint256 deadline,address wrappedNative)": {
         "intent": "Supply collateral, borrow or exit",
         "interpolatedIntent": "Sell max {#.maxUnits} at maturity for {#.targetSellerAssets} to {#.receiver}",
         "fields": [
-          { "label": "Loan token", "format": "addressName", "params": { "types": ["token"] }, "path": "#.market.loanToken" },
-          { "label": "Maturity", "format": "date", "params": { "encoding": "timestamp" }, "path": "#.market.maturity" },
+          {
+            "label": "Loan token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "path": "#.market.loanToken",
+            "visible": "never"
+          },
+          {
+            "label": "Maturity",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "path": "#.market.maturity",
+            "visible": "always"
+          },
           {
             "path": "#.market.collateralParams.[]",
             "iteration": "bundled",
@@ -572,8 +449,20 @@
           { "path": "#.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
           { "path": "#.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
           { "path": "#.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
+          {
+            "path": "#.market.enterGate",
+            "label": "Enter gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.market.liquidatorGate",
+            "label": "Liquidator gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
           {
             "path": "#.targetSellerAssets",
             "label": "Target seller assets",
@@ -596,154 +485,171 @@
             "params": { "types": ["eoa", "wallet", "contract"] },
             "visible": "always"
           },
-          { "path": "#.collateralSupplies.[].collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
           {
-            "path": "#.collateralSupplies.[].assets",
-            "label": "Collateral amount (base units of the token at the index)",
-            "format": "raw",
-            "visible": "always"
+            "path": "#.collateralSupplies.[]",
+            "iteration": "bundled",
+            "fields": [
+              { "path": "collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
+              {
+                "path": "assets",
+                "label": "Collateral amount (base units of the token at the index)",
+                "format": "raw",
+                "visible": "always"
+              }
+            ]
           },
-          {
-            "path": "#.offerFills.[].offer.maker",
-            "label": "Offer maker",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          {
-            "label": "Loan token",
-            "format": "addressName",
-            "params": { "types": ["token"] },
-            "path": "#.offerFills.[].offer.market.loanToken"
-          },
-          {
-            "label": "Maturity",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "path": "#.offerFills.[].offer.market.maturity"
-          },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].token",
-            "label": "Collateral token",
-            "visible": "never",
-            "format": "raw"
-          },
-          { "path": "#.offerFills.[].offer.market.collateralParams.[].lltv", "label": "LLTV", "visible": "never", "format": "raw" },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].oracle",
-            "label": "Oracle",
-            "visible": "never",
-            "format": "raw"
-          },
-          {
-            "path": "#.offerFills.[].offer.market.collateralParams.[].liquidationCursor",
-            "label": "Liquidation cursor",
-            "visible": "never",
-            "format": "raw"
-          },
-          { "path": "#.offerFills.[].offer.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.enterGate", "label": "Enter gate", "visible": "never", "format": "raw" },
-          { "path": "#.offerFills.[].offer.market.liquidatorGate", "label": "Liquidator gate", "visible": "never", "format": "raw" },
-          {
-            "path": "#.offerFills.[].offer.maxAssets",
-            "label": "Offer max assets",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" },
-            "visible": "always"
-          },
-          {
-            "path": "#.offerFills.[].offer.maxUnits",
-            "label": "Offer max amount",
-            "format": "tokenAmount",
-            "visible": "always",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" }
-          },
-          {
-            "path": "#.offerFills.[].units",
-            "label": "Fill amount",
-            "format": "tokenAmount",
-            "visible": "always",
-            "params": { "tokenPath": "#.offerFills.[].offer.market.loanToken" }
-          },
-          { "path": "#.offerFills.[].ratifierData", "label": "Ratifier data", "format": "raw", "visible": "never" },
           {
             "path": "#.referralFeePct",
             "label": "Referral fee",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
           {
             "path": "#.referralFeeRecipient",
             "label": "Fee recipient",
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
-          { "path": "#.deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "#.deadline",
+            "label": "Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": ["115792089237316195423570985008687907853269984665640564039457584007913129639935"] }
+          },
           {
             "path": "#.wrappedNative",
             "label": "Wrapped native",
             "format": "addressName",
             "params": { "types": ["token"] },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
-          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": "always" },
+          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": { "ifNotIn": ["0"] } },
+          { "path": "#.offerFills", "label": "Offers", "visible": "never" }
+        ]
+      },
+      "midnightBundlesV2SupplyCollateralAndSellWithUnitsTarget((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,uint256 targetUnits,uint256 minSellerAssets,bool reduceOnly,address receiver,(uint256 collateralIndex,uint256 assets)[] collateralSupplies,(((uint256 chainId,address midnight,address loanToken,(address token,uint256 lltv,uint256 liquidationCursor,address oracle)[] collateralParams,uint256 maturity,uint256 rcfThreshold,address enterGate,address liquidatorGate) market,bool buy,address maker,uint256 start,uint256 expiry,uint256 tick,bytes32 group,address callback,bytes callbackData,address receiverIfMakerIsSeller,address ratifier,bool reduceOnly,uint128 maxUnits,uint128 maxAssets,uint256 continuousFeeCap) offer,bytes ratifierData,uint256 units)[] offerFills,uint256 referralFeePct,address referralFeeRecipient,uint256 deadline,address wrappedNative)": {
+        "intent": "Supply collateral, borrow or exit",
+        "interpolatedIntent": "Sell {#.targetUnits} at maturity for min {#.minSellerAssets} to {#.receiver}",
+        "fields": [
           {
-            "path": "#.offerFills.[].offer.buy",
-            "label": "Maker side",
-            "format": "enum",
-            "params": { "$ref": "$.metadata.enums.makerSide" },
-            "visible": "always"
+            "label": "Loan token",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "path": "#.market.loanToken",
+            "visible": "never"
           },
           {
-            "path": "#.offerFills.[].offer.start",
-            "label": "Offer start",
+            "label": "Maturity",
             "format": "date",
             "params": { "encoding": "timestamp" },
+            "path": "#.market.maturity",
             "visible": "always"
           },
           {
-            "path": "#.offerFills.[].offer.expiry",
-            "label": "Offer expiry",
-            "format": "date",
-            "params": { "encoding": "timestamp" },
-            "visible": "always"
+            "path": "#.market.collateralParams.[]",
+            "iteration": "bundled",
+            "fields": [
+              {
+                "label": "Collateral token",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "path": "token",
+                "visible": "always"
+              },
+              { "label": "LLTV", "format": "unit", "params": { "base": "%", "decimals": 16 }, "path": "lltv", "visible": "always" },
+              { "label": "Oracle", "format": "addressName", "params": { "types": ["contract"] }, "path": "oracle", "visible": "always" },
+              { "label": "Liquidation cursor", "format": "raw", "path": "liquidationCursor", "visible": "never" }
+            ]
           },
-          { "path": "#.offerFills.[].offer.tick", "label": "Offer tick", "format": "raw", "visible": "always" },
-          { "path": "#.offerFills.[].offer.group", "label": "Offer group", "format": "raw", "visible": "always" },
+          { "path": "#.market.chainId", "label": "Chain ID", "visible": "never", "format": "raw" },
+          { "path": "#.market.midnight", "label": "Midnight", "visible": "never", "format": "raw" },
+          { "path": "#.market.rcfThreshold", "label": "RCF threshold", "visible": "never", "format": "raw" },
           {
-            "path": "#.offerFills.[].offer.callback",
-            "label": "Offer callback",
+            "path": "#.market.enterGate",
+            "label": "Enter gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.market.liquidatorGate",
+            "label": "Liquidator gate",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.targetUnits",
+            "label": "Target amount",
+            "format": "tokenAmount",
+            "visible": "always",
+            "params": {
+              "tokenPath": "#.market.loanToken",
+              "threshold": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "message": "Full credit"
+            }
+          },
+          {
+            "path": "#.minSellerAssets",
+            "label": "Min seller assets",
+            "format": "tokenAmount",
+            "visible": "always",
+            "params": { "tokenPath": "#.market.loanToken" }
+          },
+          { "path": "#.reduceOnly", "label": "Reduce only", "format": "raw", "visible": "always" },
+          {
+            "path": "#.receiver",
+            "label": "Receiver",
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"] },
             "visible": "always"
           },
           {
-            "path": "#.offerFills.[].offer.receiverIfMakerIsSeller",
-            "label": "Offer receiver",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
+            "path": "#.collateralSupplies.[]",
+            "iteration": "bundled",
+            "fields": [
+              { "path": "collateralIndex", "label": "Collateral index", "format": "raw", "visible": "always" },
+              {
+                "path": "assets",
+                "label": "Collateral amount (base units of the token at the index)",
+                "format": "raw",
+                "visible": "always"
+              }
+            ]
           },
           {
-            "path": "#.offerFills.[].offer.ratifier",
-            "label": "Offer ratifier",
-            "format": "addressName",
-            "params": { "types": ["eoa", "wallet", "contract"] },
-            "visible": "always"
-          },
-          { "path": "#.offerFills.[].offer.reduceOnly", "label": "Offer reduce only", "format": "raw", "visible": "always" },
-          {
-            "path": "#.offerFills.[].offer.continuousFeeCap",
-            "label": "Continuous fee cap (per second, max = no cap)",
+            "path": "#.referralFeePct",
+            "label": "Referral fee",
             "format": "unit",
             "params": { "base": "%", "decimals": 16 },
-            "visible": "always"
+            "visible": { "ifNotIn": ["0"] }
           },
-          { "path": "#.offerFills.[].offer.callbackData", "label": "Offer callback data", "format": "raw", "visible": "never" }
+          {
+            "path": "#.referralFeeRecipient",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "#.deadline",
+            "label": "Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": ["115792089237316195423570985008687907853269984665640564039457584007913129639935"] }
+          },
+          {
+            "path": "#.wrappedNative",
+            "label": "Wrapped native",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          { "label": "Native amount to wrap", "format": "amount", "path": "@.value", "visible": { "ifNotIn": ["0"] } },
+          { "path": "#.offerFills", "label": "Offers", "visible": "never" }
         ]
       }
     }

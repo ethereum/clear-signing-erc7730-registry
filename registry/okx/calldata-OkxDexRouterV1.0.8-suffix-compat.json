@@ -3,7 +3,7 @@
   "metadata": {
     "owner": "OKX Labs",
     "info": { "url": "https://web3.okx.com/dex-swap", "deploymentDate": "2026-03-20T03:24:35Z" },
-    "enums": { "swapDirection": { "0": "ETH --> WETH", "1": "WETH --> ETH", "128": "WETH --> ETH" } },
+    "enums": { "swapDirection": { "0": "Native --> Wrapped", "128": "Wrapped --> Native" } },
     "contractName": "OKX DEX Router v1.0.8-suffix-compat"
   },
   "context": {
@@ -41,16 +41,21 @@
   "display": {
     "definitions": {
       "sendAmount": {
-        "label": "Amount to Send",
+        "label": "Send, before fees",
         "format": "tokenAmount",
         "params": { "nativeCurrencyAddress": ["0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE", "0x0000000000000000000000000000000000000000"] }
       },
+      "nativeAmount": { "label": "Native Amount Sent", "format": "amount" },
       "minReceiveAmount": {
         "label": "Minimum to Receive",
         "format": "tokenAmount",
         "params": { "nativeCurrencyAddress": ["0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE", "0x0000000000000000000000000000000000000000"] }
       },
-      "beneficiary": { "label": "Beneficiary", "format": "addressName", "params": { "types": ["eoa", "wallet"] } },
+      "beneficiary": {
+        "label": "Beneficiary",
+        "format": "addressName",
+        "params": { "types": ["eoa", "wallet"], "senderAddress": ["0x0000000000000000000000000000000000000000"] }
+      },
       "deadline": { "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" } },
       "orderId": { "label": "Order ID", "format": "raw" },
       "tokenAddress": { "label": "Token", "format": "addressName", "params": { "types": ["token"] } }
@@ -67,6 +72,7 @@
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -89,6 +95,7 @@
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -110,6 +117,7 @@
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -133,6 +141,7 @@
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -150,23 +159,19 @@
         "fields": [
           { "path": "orderId", "$ref": "$.display.definitions.orderId", "visible": "always" },
           { "path": "rawdata.[0:1]", "label": "Direction", "format": "enum", "params": { "$ref": "$.metadata.enums.swapDirection" } },
-          {
-            "path": "rawdata.[-17:]",
-            "label": "Amount",
-            "format": "tokenAmount",
-            "params": { "token": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" }
-          }
+          { "path": "rawdata.[-16:]", "label": "Amount, before fees", "format": "amount" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } }
         ]
       },
       "swapWrapToWithBaseRequest(uint256 orderId, address receiver, (uint256 fromToken, address toToken, uint256 fromTokenAmount, uint256 minReturnAmount, uint256 deadLine) baseRequest)": {
         "$id": "Wrap/Unwrap",
-        "intent": "Swap",
+        "intent": "Wrap/Unwrap",
         "fields": [
           { "path": "orderId", "$ref": "$.display.definitions.orderId", "visible": "always" },
           { "path": "receiver", "$ref": "$.display.definitions.beneficiary", "visible": "always" },
           {
             "path": "baseRequest.fromTokenAmount",
-            "label": "Wrap/Unwrap Amount",
+            "label": "Amount, before fees",
             "format": "tokenAmount",
             "params": {
               "tokenPath": "baseRequest.fromToken.[-20:]",
@@ -174,6 +179,7 @@
             },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           { "path": "baseRequest.deadLine", "$ref": "$.display.definitions.deadline" }
         ]
       },
@@ -182,6 +188,9 @@
         "intent": "Swap",
         "fields": [
           { "path": "receiver.[-20:]", "$ref": "$.display.definitions.beneficiary" },
+          { "path": "amount", "label": "Send, before fees", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
+          { "path": "minReturn", "label": "Minimum to Receive", "format": "raw", "visible": "always" },
           { "label": "Pools", "path": "pools", "visible": "never" }
         ]
       },
@@ -197,6 +206,7 @@
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -217,6 +227,7 @@
             "params": { "tokenPath": "srcToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           { "path": "minReturn", "label": "Minimum to Receive", "format": "raw", "visible": "always" },
           { "label": "Pools", "path": "pools", "visible": "never" }
         ]
@@ -232,7 +243,8 @@
             "params": { "tokenPath": "srcToken.[-20:]" },
             "visible": "always"
           },
-          { "path": "minReturn", "$ref": "$.display.definitions.minReceiveAmount", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
+          { "path": "minReturn", "label": "Minimum to Receive", "format": "raw", "visible": "always" },
           { "label": "Pools", "path": "pools", "visible": "never" }
         ]
       },
@@ -248,6 +260,7 @@
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -264,10 +277,12 @@
         "fields": [
           {
             "path": "baseRequest.fromTokenAmount",
+            "label": "Reference Amount",
             "$ref": "$.display.definitions.sendAmount",
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
@@ -287,10 +302,12 @@
         "fields": [
           {
             "path": "baseRequest.fromTokenAmount",
+            "label": "Reference Amount",
             "$ref": "$.display.definitions.sendAmount",
             "params": { "tokenPath": "baseRequest.fromToken.[-20:]" },
             "visible": "always"
           },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeAmount", "visible": { "ifNotIn": [0] } },
           {
             "path": "baseRequest.minReturnAmount",
             "$ref": "$.display.definitions.minReceiveAmount",
