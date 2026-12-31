@@ -1,0 +1,46 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Starknet Owner Proxy",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x1E0EF4162e42C9bF820c307218c4E41cCcA6E9CC" },
+        { "chainId": 11155111, "address": "0x36e3FDC259A4a8b0775D25b3f9396e0Ea6E110a5" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Starknet Owner Proxy" },
+  "display": {
+    "formats": {
+      "execute(address target, uint256 value, uint64 nonce, bytes data)": {
+        "intent": "Relay Starknet message",
+        "interpolatedIntent": "Relay Starknet message",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Executing proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "target",
+            "label": "Call target",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "value", "label": "From proxy balance", "format": "amount", "visible": "always" },
+          { "path": "nonce", "label": "Message nonce", "format": "raw", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Proxy call",
+            "format": "calldata",
+            "params": { "calleePath": "target", "amountPath": "value", "spenderPath": "@.to" },
+            "visible": { "ifNotIn": ["0x"] }
+          }
+        ]
+      }
+    }
+  }
+}

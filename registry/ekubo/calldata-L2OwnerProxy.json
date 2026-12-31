@@ -1,0 +1,149 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo L2 Owner Proxy",
+    "contract": {
+      "deployments": [
+        { "chainId": 10, "address": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+        { "chainId": 130, "address": "0x6ed0533539B76D160F7A2C7630c1c85313D78dCc" },
+        { "chainId": 480, "address": "0xDAA3293aAb3a1dA4F63FFDf5d015bb761f84A065" },
+        { "chainId": 4326, "address": "0x112ae742db22d6a579cf47b225f17c716D27c535" },
+        { "chainId": 4663, "address": "0xcd87828F4f279D3C5fD7af531370298964B5EAAb" },
+        { "chainId": 8453, "address": "0xD46197c8c5CBa977C4c287F04DdC77F2dc105067" },
+        { "chainId": 42161, "address": "0x2Ed25DeC49800EDb237dE812aB9a4c37B74d3282" },
+        { "chainId": 57073, "address": "0x6ed0533539B76D160F7A2C7630c1c85313D78dCc" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo L2 Owner Proxy" },
+  "display": {
+    "formats": {
+      "execute(address target, uint256 value, bytes data)": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Executing proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "target",
+            "label": "Call target",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "value", "label": "From proxy balance", "format": "amount", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Proxy call",
+            "format": "calldata",
+            "params": { "calleePath": "target", "amountPath": "value", "spenderPath": "@.to" },
+            "visible": { "ifNotIn": ["0x"] }
+          }
+        ]
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request proxy ownership",
+        "interpolatedIntent": "Request proxy ownership",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "L2 owner proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "@.from",
+            "label": "Requester",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "ETH sent to proxy", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership request",
+        "interpolatedIntent": "Cancel ownership request",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "L2 owner proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "@.from",
+            "label": "Requester",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "ETH sent to proxy", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer proxy ownership",
+        "interpolatedIntent": "Transfer proxy ownership",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "L2 owner proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "ETH sent to proxy", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "L2 owner proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "pendingOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "ETH sent to proxy", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce proxy ownership",
+        "interpolatedIntent": "Renounce proxy ownership",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "L2 owner proxy",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "ETH sent to proxy", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-L2OwnerProxy.json",
+  "tests": [
+    {
+      "description": "Wrap 0.2 ETH from the proxy balance in a nested WETH deposit",
+      "rawTx": "0x02f8cd0a80840bebc20084b2d05e008307a12094cad6e08e0532d523c10825821d10e3f7c845b0c080b8a4b61d27f6000000000000000000000000420000000000000000000000000000000000000600000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000004d0e30db000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "Call target", "value": "0x4200000000000000000000000000000000000006" },
+          { "label": "From proxy balance", "value": "0.2 ETH" },
+          { "label": "Proxy call", "value": { "intent": "Wrap", "owner": "WETH", "fields": [{ "label": "Amount", "value": "0.2 ETH" }] } }
+        ]
+      }
+    },
+    {
+      "description": "Show the proxy as caller when it makes its own handover request",
+      "rawTx": "0x02f8cd0a01840bebc20084b2d05e008307a12094cad6e08e0532d523c10825821d10e3f7c845b0c080b8a4b61d27f6000000000000000000000000cad6e08e0532d523c10825821d10e3f7c845b0c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000042569296200000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "Call target", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "From proxy balance", "value": "0 ETH" },
+          {
+            "label": "Proxy call",
+            "value": {
+              "intent": "Request proxy ownership",
+              "interpolatedIntent": "Request proxy ownership",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "L2 owner proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+                { "label": "Requester", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy balance with empty data",
+      "rawTx": "0x02f8af82a4b102840bebc20084b2d05e008307a120942ed25dec49800edb237de812ab9a4c37b74d328280b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0x2Ed25DeC49800EDb237dE812aB9a4c37B74d3282" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Keep an unknown target and its exact calldata visible",
+      "rawTx": "0x02f8cd0a03840bebc20084b2d05e008307a12094cad6e08e0532d523c10825821d10e3f7c845b0c080b8a4b61d27f6000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000003782dace9d90000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000091234567801020304050000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "Call target", "value": "0x3333333333333333333333333333333333333333" },
+          { "label": "From proxy balance", "value": "0.25 ETH" },
+          { "label": "Proxy call", "value": "0x123456780102030405" }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy on chain 130",
+      "rawTx": "0x02f8ae818204840bebc20084b2d05e008307a120946ed0533539b76d160f7a2c7630c1c85313d78dcc80b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0x6ed0533539B76D160F7A2C7630c1c85313D78dCc" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy on chain 480",
+      "rawTx": "0x02f8af8201e005840bebc20084b2d05e008307a12094daa3293aab3a1da4f63ffdf5d015bb761f84a06580b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xDAA3293aAb3a1dA4F63FFDf5d015bb761f84A065" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy on chain 4326",
+      "rawTx": "0x02f8af8210e606840bebc20084b2d05e008307a12094112ae742db22d6a579cf47b225f17c716d27c53580b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0x112ae742db22d6a579cf47b225f17c716D27c535" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy on chain 4663",
+      "rawTx": "0x02f8af82123707840bebc20084b2d05e008307a12094cd87828f4f279d3c5fd7af531370298964b5eaab80b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xcd87828F4f279D3C5fD7af531370298964B5EAAb" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy on chain 8453",
+      "rawTx": "0x02f8af82210508840bebc20084b2d05e008307a12094d46197c8c5cba977c4c287f04ddc77f2dc10506780b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xD46197c8c5CBa977C4c287F04DdC77F2dc105067" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy on chain 57073",
+      "rawTx": "0x02f8af82def109840bebc20084b2d05e008307a120946ed0533539b76d160f7a2c7630c1c85313d78dcc80b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Owner executes proxy call",
+        "interpolatedIntent": "Owner executes proxy call",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0x6ed0533539B76D160F7A2C7630c1c85313D78dCc" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Request proxy ownership for the caller without a transfer",
+      "rawTx": "0x02ec0a0a840bebc20084b2d05e008307a12094cad6e08e0532d523c10825821d10e3f7c845b0c0808425692962c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Request proxy ownership",
+        "interpolatedIntent": "Request proxy ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "L2 owner proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "Requester", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Show ETH attached to an ownership request",
+      "rawTx": "0x02f682a4b10b840bebc20084b2d05e008307a120942ed25dec49800edb237de812ab9a4c37b74d328288016345785d8a00008425692962c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Request proxy ownership",
+        "interpolatedIntent": "Request proxy ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "L2 owner proxy", "value": "0x2Ed25DeC49800EDb237dE812aB9a4c37B74d3282" },
+          { "label": "Requester", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "ETH sent to proxy", "value": "0.1 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Cancel the request made by this caller",
+      "rawTx": "0x02ec0a0c840bebc20084b2d05e008307a12094cad6e08e0532d523c10825821d10e3f7c845b0c0808454d1f13dc0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Cancel ownership request",
+        "interpolatedIntent": "Cancel ownership request",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "L2 owner proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "Requester", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Directly transfer proxy ownership to another address",
+      "rawTx": "0x02f84e82a4b10d840bebc20084b2d05e008307a120942ed25dec49800edb237de812ab9a4c37b74d328280a4f2fde38b0000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Transfer proxy ownership",
+        "interpolatedIntent": "Transfer proxy ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "L2 owner proxy", "value": "0x2Ed25DeC49800EDb237dE812aB9a4c37B74d3282" },
+          { "label": "New owner", "value": "0x2222222222222222222222222222222222222222" }
+        ]
+      }
+    },
+    {
+      "description": "Accept an existing handover request and transfer ownership",
+      "rawTx": "0x02f8530a0e840bebc20084b2d05e008307a12094cad6e08e0532d523c10825821d10e3f7c845b0c087b1a2bc2ec50000a4f04e283e0000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "L2 owner proxy", "value": "0xCaD6E08e0532D523C10825821d10E3f7c845b0c0" },
+          { "label": "New owner", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "ETH sent to proxy", "value": "0.05 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Permanently renounce proxy ownership",
+      "rawTx": "0x02ee82a4b10f840bebc20084b2d05e008307a120942ed25dec49800edb237de812ab9a4c37b74d32828084715018a6c0",
+      "expected": {
+        "intent": "Renounce proxy ownership",
+        "interpolatedIntent": "Renounce proxy ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "L2 owner proxy", "value": "0x2Ed25DeC49800EDb237dE812aB9a4c37B74d3282" }]
+      }
+    }
+  ]
+}

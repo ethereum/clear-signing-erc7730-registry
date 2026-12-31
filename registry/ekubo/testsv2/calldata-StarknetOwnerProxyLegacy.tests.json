@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-StarknetOwnerProxyLegacy.json",
+  "tests": [
+    {
+      "description": "Wrap 0.2 ETH from the proxy balance in a nested WETH deposit",
+      "rawTx": "0x02f8cd0180840bebc20084b2d05e008307a12094d2f72213a2d1f9d95f10bf4afe2ba8a2fb4868f280b8a4b61d27f6000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000002c68af0bb14000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000004d0e30db000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Relay legacy Starknet message",
+        "interpolatedIntent": "Relay legacy Starknet message",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xd2f72213A2D1f9d95f10BF4AFE2Ba8a2fb4868F2" },
+          { "label": "Call target", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "From proxy balance", "value": "0.2 ETH" },
+          { "label": "Proxy call", "value": { "intent": "Wrap", "owner": "WETH", "fields": [{ "label": "Amount", "value": "0.2 ETH" }] } }
+        ]
+      }
+    },
+    {
+      "description": "Forward native ETH from the proxy balance with empty data",
+      "rawTx": "0x02f8b083aa36a701840bebc20084b2d05e008307a1209404e99d8f63d325fcea9b36913879bba4732b99af80b884b61d27f6000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000001bc16d674ec800000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Relay legacy Starknet message",
+        "interpolatedIntent": "Relay legacy Starknet message",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0x04e99d8f63D325fcEA9B36913879BBa4732b99Af" },
+          { "label": "Call target", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "From proxy balance", "value": "0.125 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Keep an unknown target and its exact calldata visible",
+      "rawTx": "0x02f8cd0102840bebc20084b2d05e008307a12094d2f72213a2d1f9d95f10bf4afe2ba8a2fb4868f280b8a4b61d27f6000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000003782dace9d90000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000091234567801020304050000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Relay legacy Starknet message",
+        "interpolatedIntent": "Relay legacy Starknet message",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Executing proxy", "value": "0xd2f72213A2D1f9d95f10BF4AFE2Ba8a2fb4868F2" },
+          { "label": "Call target", "value": "0x3333333333333333333333333333333333333333" },
+          { "label": "From proxy balance", "value": "0.25 ETH" },
+          { "label": "Proxy call", "value": "0x123456780102030405" }
+        ]
+      }
+    }
+  ]
+}
