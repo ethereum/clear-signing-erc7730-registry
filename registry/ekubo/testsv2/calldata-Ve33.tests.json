@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-Ve33.json",
+  "tests": [
+    {
+      "description": "Update STONX-USDG reward accounting without claiming rewards",
+      "rawTx": "0x02f88e82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d995380b8643d046327000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040c0",
+      "expected": {
+        "intent": "Update Ve33 pool rewards",
+        "interpolatedIntent": "Update Ve33 pool rewards",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Extension", "value": "0xD18685a514E59b06d59824e16Db07e73345d9953" },
+          { "label": "Core fee (Q64)", "value": "0" },
+          { "label": "Type / amplification", "value": "Concentrated, uint24" },
+          { "label": "Spacing/center (hex)", "value": "0x000040" }
+        ]
+      }
+    },
+    {
+      "description": "Advance global emission accounting",
+      "rawTx": "0x02ed82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d99538084caf019bbc0",
+      "expected": {
+        "intent": "Accrue global Ve33 emissions",
+        "interpolatedIntent": "Accrue global Ve33 emissions",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Show stake salt and end when clearing a direct vote",
+      "rawTx": "0x02f84d82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d995380a429469d070000000000000000000000000000000000000000abcd0123000000006b49d200c0",
+      "expected": {
+        "intent": "Clear Ve33 pool vote",
+        "interpolatedIntent": "Clear Ve33 pool vote",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "The caller's own Ve33 stake" },
+          { "label": "Voter fees", "value": "Clearing the vote forfeits any unclaimed fees" },
+          { "label": "Stake salt", "value": "0x0000000000000000000000000000000000000000abcd0123" },
+          { "label": "Stake end (Unix s)", "value": "1800000000" }
+        ]
+      }
+    },
+    {
+      "description": "Preserve every bit of an unbounded stake key on cancellation",
+      "rawTx": "0x02f84d82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d995380a429469d07ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "expected": {
+        "intent": "Clear Ve33 pool vote",
+        "interpolatedIntent": "Clear Ve33 pool vote",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "The caller's own Ve33 stake" },
+          { "label": "Voter fees", "value": "Clearing the vote forfeits any unclaimed fees" },
+          { "label": "Stake salt", "value": "0xffffffffffffffffffffffffffffffffffffffffffffffff" },
+          { "label": "Stake end (Unix s)", "value": "18446744073709551615" }
+        ]
+      }
+    },
+    {
+      "description": "Vote for a nonzero fee on a caller-owned stake",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d995380b8a48f47fc1e0000000000000000000000000000000000000000abcd0123000000006b49d200000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d9953000000000000000080000040000000000000000000000000000000000000000000000000004189374bc6a7efc0",
+      "expected": {
+        "intent": "Submit Ve33 fee vote",
+        "interpolatedIntent": "Submit Ve33 fee vote",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "The caller's own Ve33 stake" },
+          { "label": "Voter fees", "value": "Replacing a vote forfeits its unclaimed fees" },
+          { "label": "Voting power", "value": "Zero voting power clears the vote" },
+          { "label": "Stake salt", "value": "0x0000000000000000000000000000000000000000abcd0123" },
+          { "label": "Stake end (Unix s)", "value": "1800000000" },
+          { "label": "Token 0 (0x0 native)", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Extension", "value": "0xD18685a514E59b06d59824e16Db07e73345d9953" },
+          { "label": "Core fee (Q64)", "value": "0" },
+          { "label": "Type / amplification", "value": "Concentrated, uint24" },
+          { "label": "Spacing/center (hex)", "value": "0x000040" },
+          { "label": "Fee vote (Q64)", "value": "18446744073709551" }
+        ]
+      }
+    },
+    {
+      "description": "Vote explicitly for zero swap fees",
+      "rawTx": "0x02f8ce82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d995380b8a48f47fc1e0000000000000000000000000000000000000000abcd0123000000006b49d200000000000000000000000000570c5aa79c798e7a418412cc8399ae5bcce570c50000000000000000000000005fc5360d0400a0fd4f2af552add042d716f1d168d18685a514e59b06d59824e16db07e73345d99530000000000000000800000400000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Submit Ve33 fee vote",
+        "interpolatedIntent": "Submit Ve33 fee vote",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "The caller's own Ve33 stake" },
+          { "label": "Voter fees", "value": "Replacing a vote forfeits its unclaimed fees" },
+          { "label": "Voting power", "value": "Zero voting power clears the vote" },
+          { "label": "Stake salt", "value": "0x0000000000000000000000000000000000000000abcd0123" },
+          { "label": "Stake end (Unix s)", "value": "1800000000" },
+          { "label": "Token 0 (0x0 native)", "value": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5" },
+          { "label": "Token 1", "value": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" },
+          { "label": "Extension", "value": "0xD18685a514E59b06d59824e16Db07e73345d9953" },
+          { "label": "Core fee (Q64)", "value": "0" },
+          { "label": "Type / amplification", "value": "Concentrated, uint24" },
+          { "label": "Spacing/center (hex)", "value": "0x000040" },
+          { "label": "Fee vote (Q64)", "value": "0" }
+        ]
+      }
+    },
+    {
+      "description": "Show the separate source and destination salts, end times and exact amount",
+      "rawTx": "0x02f88e82123780830186a0843b9aca008309eb1094d18685a514e59b06d59824e16db07e73345d995380b864737fcd840000000000000000000000000000000000000000abcd0123000000006b49d2008000000000000000000000000000000000000000000000ff000000006d182000000000000000000000000000000000000000000000000000ab524017e8328000c0",
+      "expected": {
+        "intent": "Move Ve33 stake",
+        "interpolatedIntent": "Move Ve33 stake",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "Between the caller's own Ve33 stakes" },
+          { "label": "Voter fees", "value": "Unclaimed fees are lost if voting weight drops to zero" },
+          { "label": "From salt", "value": "0x0000000000000000000000000000000000000000abcd0123" },
+          { "label": "From end (Unix s)", "value": "1800000000" },
+          { "label": "To salt", "value": "0x8000000000000000000000000000000000000000000000ff" },
+          { "label": "To end (Unix s)", "value": "1830297600" },
+          { "label": "Stake (base units)", "value": "12345000000000000000" }
+        ]
+      }
+    }
+  ]
+}

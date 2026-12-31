@@ -1,0 +1,148 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-Core.json",
+  "tests": [
+    {
+      "description": "Initialize an ETH-USDC pool at a negative tick",
+      "rawTx": "0x02f8ac0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b884c05302440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000020c49ba5e353f780000064fffffffffffffffffffffffffffffffffffffffffffffffffffffffffed1e040c0",
+      "expected": {
+        "intent": "Initialize liquidity pool",
+        "interpolatedIntent": "Initialize pool at tick -19800000",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Token 1", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Extension", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Core fee (Q64)", "value": "9223372036854775" },
+          { "label": "Type / amplification", "value": "Concentrated, uint24" },
+          { "label": "Spacing/center (hex)", "value": "0x000064" },
+          { "label": "Initial tick", "value": "-19800000" }
+        ]
+      }
+    },
+    {
+      "description": "Initialize a concentrated USDC-WETH pool",
+      "rawTx": "0x02f8ac0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b884c0530244000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000020c49ba5e353f78000006400000000000000000000000000000000000000000000000000000000012e1fc0c0",
+      "expected": {
+        "intent": "Initialize liquidity pool",
+        "interpolatedIntent": "Initialize pool at tick 19800000",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Core fee (Q64)", "value": "9223372036854775" },
+          { "label": "Type / amplification", "value": "Concentrated, uint24" },
+          { "label": "Spacing/center (hex)", "value": "0x000064" },
+          { "label": "Initial tick", "value": "19800000" }
+        ]
+      }
+    },
+    {
+      "description": "Initialize a stable pool with a negative encoded center",
+      "rawTx": "0x02f8ac0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b884c05302440000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000020c49ba5e353f705e5a625fffffffffffffffffffffffffffffffffffffffffffffffffffffffffe5a6250c0",
+      "expected": {
+        "intent": "Initialize liquidity pool",
+        "interpolatedIntent": "Initialize pool at tick -27631024",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0x6B175474E89094C44Da98b954EedeAC495271d0F" },
+          { "label": "Token 1", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Extension", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Core fee (Q64)", "value": "9223372036854775" },
+          { "label": "Type / amplification", "value": "Stable 5, int24 x16" },
+          { "label": "Spacing/center (hex)", "value": "0xe5a625" },
+          { "label": "Initial tick", "value": "-27631024" }
+        ]
+      }
+    },
+    {
+      "description": "Initialize a zero-fee full-range pool",
+      "rawTx": "0x02f8ac0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b884c0530244000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Initialize liquidity pool",
+        "interpolatedIntent": "Initialize pool at tick 0",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Core fee (Q64)", "value": "0" },
+          { "label": "Type / amplification", "value": "Stable 0, int24 x16" },
+          { "label": "Spacing/center (hex)", "value": "0x000000" },
+          { "label": "Initial tick", "value": "0" }
+        ]
+      }
+    },
+    {
+      "description": "Register the calling address with a mix of pre- and post-operation hooks",
+      "rawTx": "0x02f9012d0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b90104de6f935f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Register caller as extension",
+        "interpolatedIntent": "Register caller as extension",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Registration", "value": "Permanently register the caller's address" },
+          { "label": "Before pool init", "value": "true" },
+          { "label": "After pool init", "value": "false" },
+          { "label": "Before swap", "value": "true" },
+          { "label": "After swap", "value": "false" },
+          { "label": "Before position edit", "value": "false" },
+          { "label": "After position edit", "value": "true" },
+          { "label": "Before fee claim", "value": "true" },
+          { "label": "After fee claim", "value": "false" }
+        ]
+      }
+    },
+    {
+      "description": "Show the complementary hook selection for the calling address",
+      "rawTx": "0x02f9012d0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b90104de6f935f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Register caller as extension",
+        "interpolatedIntent": "Register caller as extension",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Registration", "value": "Permanently register the caller's address" },
+          { "label": "Before pool init", "value": "false" },
+          { "label": "After pool init", "value": "true" },
+          { "label": "Before swap", "value": "false" },
+          { "label": "After swap", "value": "true" },
+          { "label": "Before position edit", "value": "true" },
+          { "label": "After position edit", "value": "false" },
+          { "label": "Before fee claim", "value": "false" },
+          { "label": "After fee claim", "value": "true" }
+        ]
+      }
+    },
+    {
+      "description": "Replace metadata on a caller-owned Core position with a packed tick range",
+      "rawTx": "0x02f88c0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b8645ebb09090000000000000000000000000000000000000000000000000000000123456789000000000000000000000000000000000000000000001234fffffc18000007d0000000000000001234000000000000ff00000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Set Core position data",
+        "interpolatedIntent": "Set Core position data",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "Replace data on the caller's Core position" },
+          { "label": "Pool ID", "value": "0x0000000000000000000000000000000000000000000000000000000123456789" },
+          { "label": "Position ID (packed)", "value": "0x000000000000000000000000000000000000000000001234fffffc18000007d0" },
+          { "label": "New data", "value": "0x000000000000001234000000000000ff" }
+        ]
+      }
+    },
+    {
+      "description": "Clear the caller's position metadata and show all 16 zero bytes",
+      "rawTx": "0x02f88c0180830186a0843b9aca008309eb109400000000000014aa86c5d3c41765bb24e11bd70180b8645ebb09090000000000000000000000000000000000000000000000000000000123456789000000000000000000000000000000000000000000001234fffffc18000007d00000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Set Core position data",
+        "interpolatedIntent": "Set Core position data",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Scope", "value": "Replace data on the caller's Core position" },
+          { "label": "Pool ID", "value": "0x0000000000000000000000000000000000000000000000000000000123456789" },
+          { "label": "Position ID (packed)", "value": "0x000000000000000000000000000000000000000000001234fffffc18000007d0" },
+          { "label": "New data", "value": "0x00000000000000000000000000000000" }
+        ]
+      }
+    }
+  ]
+}

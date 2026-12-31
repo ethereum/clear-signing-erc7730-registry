@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-TokenWrapperFactory.json",
+  "tests": [
+    {
+      "description": "Deploy a USDC wrapper with a future unlock time",
+      "rawTx": "0x02f86c0a80830186a0843b9aca008309eb1094aa166592922c4020cefa23448054ad070211790a80b844a80e7ae30000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff85000000000000000000000000000000000000000000000000000000006d182000c0",
+      "expected": {
+        "intent": "Deploy time-locked wrapper",
+        "interpolatedIntent": "Deploy time-locked wrapper",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Underlying token", "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85" },
+          { "label": "Unlock (Unix s)", "value": "1830297600" }
+        ]
+      }
+    },
+    {
+      "description": "Deploy a wrapper with an elapsed unlock time",
+      "rawTx": "0x02f86c0a80830186a0843b9aca008309eb1094aa166592922c4020cefa23448054ad070211790a80b844a80e7ae30000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff850000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Deploy time-locked wrapper",
+        "interpolatedIntent": "Deploy time-locked wrapper",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Underlying token", "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85" },
+          { "label": "Unlock (Unix s)", "value": "0" }
+        ]
+      }
+    },
+    {
+      "description": "Show the entire uint256 unlock time without date conversion",
+      "rawTx": "0x02f86c0a80830186a0843b9aca008309eb1094aa166592922c4020cefa23448054ad070211790a80b844a80e7ae30000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff85ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0",
+      "expected": {
+        "intent": "Deploy time-locked wrapper",
+        "interpolatedIntent": "Deploy time-locked wrapper",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Underlying token", "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85" },
+          { "label": "Unlock (Unix s)", "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935" }
+        ]
+      }
+    }
+  ]
+}
