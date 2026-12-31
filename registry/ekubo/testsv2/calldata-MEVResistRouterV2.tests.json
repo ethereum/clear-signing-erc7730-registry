@@ -1,0 +1,524 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-MEVResistRouterV2.json",
+  "dataProvider": {
+    "tokens": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { "symbol": "USDC", "decimals": 6, "name": "USD Coin" },
+      "0x6b175474e89094c44da98b954eedeac495271d0f": { "symbol": "DAI", "decimals": 18, "name": "Dai Stablecoin" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Require swaps to meet a deadline",
+      "rawTx": "0x02f84c01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80a4a69909460000000000000000000000000000000000000000000000000000000070dbd880c0",
+      "expected": {
+        "intent": "Check deadline",
+        "interpolatedIntent": "Check deadline",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Protocol version", "value": "V2 (deprecated)" }, { "label": "Deadline", "value": "2030-01-01 00:00:00Z" }]
+      }
+    },
+    {
+      "description": "Record the caller USDC balance",
+      "rawTx": "0x02f84c01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80a427c3a090000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48c0",
+      "expected": {
+        "intent": "Record caller balance",
+        "interpolatedIntent": "Record caller balance",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Token (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
+        ]
+      }
+    },
+    {
+      "description": "Check the USDC input cap",
+      "rawTx": "0x02f86d01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b8440a52f5f1000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000001312d0c0",
+      "expected": {
+        "intent": "Check maximum spent",
+        "interpolatedIntent": "Check maximum spent",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Maximum input", "value": "1.25 USDC" },
+          { "label": "Token (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
+        ]
+      }
+    },
+    {
+      "description": "Check the ETH output floor",
+      "rawTx": "0x02f86d01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b844ac4563de0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002386f26fc10000c0",
+      "expected": {
+        "intent": "Check minimum received",
+        "interpolatedIntent": "Check minimum received",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Minimum output", "value": "0.01 ETH" },
+          { "label": "Token (0x0 native)", "value": "0x0000000000000000000000000000000000000000" }
+        ]
+      }
+    },
+    {
+      "description": "Refund the remaining native balance to the caller",
+      "rawTx": "0x02ec01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab808441865270c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Show token, permit input, spender and signature deadline",
+      "rawTx": "0x02f8ed01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b8c47ac2ff7b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000001312d00000000000000000000000000000000000000000000000000000000070dbd880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Submit spending permit",
+        "interpolatedIntent": "Submit spending permit",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Spender", "value": "0x0c95eA31e4501B3b879Cae2232087E478D44aEAB" },
+          { "label": "Token", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Permit input", "value": "1.25 USDC" },
+          { "label": "DAI permit", "value": "Nonzero may approve unlimited" },
+          { "label": "Permit deadline", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Signature v", "value": "0" },
+          { "label": "Signature r", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" },
+          { "label": "Signature s", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" }
+        ]
+      }
+    },
+    {
+      "description": "Warn that nonzero DAI permits may grant unlimited spending",
+      "rawTx": "0x02f8ed01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b8c47ac2ff7b0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f0000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000000070dbd880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Submit spending permit",
+        "interpolatedIntent": "Submit spending permit",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Spender", "value": "0x0c95eA31e4501B3b879Cae2232087E478D44aEAB" },
+          { "label": "Token", "value": "0x6B175474E89094C44Da98b954EedeAC495271d0F" },
+          { "label": "Permit input", "value": "1 DAI" },
+          { "label": "DAI permit", "value": "Nonzero may approve unlimited" },
+          { "label": "Permit deadline", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Signature v", "value": "0" },
+          { "label": "Signature r", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" },
+          { "label": "Signature s", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" }
+        ]
+      }
+    },
+    {
+      "description": "Offer USDC with a positive minimum received",
+      "rawTx": "0x02f9012e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b901041d8a7962000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c091004000000000000000000064000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001312d0000000000000000000000000000000000000000000000000400065a8177fae27000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000005af3107a4000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Swap on Ekubo V2",
+        "interpolatedIntent": "Swap on Ekubo V2",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Specified pool token", "value": "Token 0" },
+          { "label": "Units (+in, -out)", "value": "1250000" },
+          { "label": "Min out / -max in", "value": "100000000000000" },
+          { "label": "Sqrt ratio limit", "value": "4611797791050542631" },
+          { "label": "Skip ahead", "value": "2" }
+        ]
+      }
+    },
+    {
+      "description": "Request WETH output with a negative USDC spending bound",
+      "rawTx": "0x02f9012e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b901041d8a7962000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c0910040000000000000000000640000000000000000000000000000000000000000000000000000000000000001fffffffffffffffffffffffffffffffffffffffffffffffffffe3940ad9cc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe17b80c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Swap on Ekubo V2",
+        "interpolatedIntent": "Swap on Ekubo V2",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Specified pool token", "value": "Token 1" },
+          { "label": "Units (+in, -out)", "value": "-500000000000000" },
+          { "label": "Min out / -max in", "value": "-2000000" },
+          { "label": "Sqrt ratio limit", "value": "0" },
+          { "label": "Skip ahead", "value": "0" }
+        ]
+      }
+    },
+    {
+      "description": "Offer token one without a calculated amount threshold",
+      "rawTx": "0x02f9010d01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b8e406b81a15000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c091004000000000000000000064000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000005af3107a40000000000000000000000000000000000000000000ffff9a5889f795069a41a8a30000000000000000000000000000000000000000000000000000000000000001c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Swap with no amount limit",
+        "interpolatedIntent": "Swap with no amount limit",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Specified pool token", "value": "Token 1" },
+          { "label": "Units (+in, -out)", "value": "100000000000000" },
+          { "label": "Amount threshold", "value": "None" },
+          { "label": "Sqrt ratio limit", "value": "79227682466138141934206691491" },
+          { "label": "Skip ahead", "value": "1" }
+        ]
+      }
+    },
+    {
+      "description": "Request token zero output without a spending threshold",
+      "rawTx": "0x02f9010d01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b8e406b81a15000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c0910040000000000000000000640000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff85ee000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Swap with no amount limit",
+        "interpolatedIntent": "Swap with no amount limit",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Specified pool token", "value": "Token 0" },
+          { "label": "Units (+in, -out)", "value": "-500000" },
+          { "label": "Amount threshold", "value": "None" },
+          { "label": "Sqrt ratio limit", "value": "0" },
+          { "label": "Skip ahead", "value": "0" }
+        ]
+      }
+    },
+    {
+      "description": "Show a negative request and spending limit to a different recipient",
+      "rawTx": "0x02f9014e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b90124f196187f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c0910040000000000000000000640000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff85ee00000000000000000000000000000000000000000ffff9a5889f795069a41a8a30000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffeef26ce9140000000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Swap on Ekubo V2",
+        "interpolatedIntent": "Swap on Ekubo V2",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Specified pool token", "value": "Token 0" },
+          { "label": "Units (+in, -out)", "value": "-500000" },
+          { "label": "Min out / -max in", "value": "-300000000000000" },
+          { "label": "Sqrt ratio limit", "value": "79227682466138141934206691491" },
+          { "label": "Skip ahead", "value": "0" }
+        ]
+      }
+    },
+    {
+      "description": "Preserve wide negative values and a full-width skip argument",
+      "rawTx": "0x02f9014e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b90124f196187f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c0910040000000000000000000640000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffff800000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000001ffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffff90000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Swap on Ekubo V2",
+        "interpolatedIntent": "Swap on Ekubo V2",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Specified pool token", "value": "Token 1" },
+          { "label": "Units (+in, -out)", "value": "-170141183460469231731687303715884105727" },
+          { "label": "Min out / -max in", "value": "-1766847064778384329583297500742918515827483896875618958121606201292619783" },
+          { "label": "Sqrt ratio limit", "value": "0" },
+          { "label": "Skip ahead", "value": "8589934623" }
+        ]
+      }
+    },
+    {
+      "description": "Pay native ETH and route the output to another address",
+      "rawTx": "0x02f9015501808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab872386f26fc10000b90124f196187f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000020000000000000000000c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004c4b400000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Swap on Ekubo V2",
+        "interpolatedIntent": "Swap on Ekubo V2",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Token 1", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Extension", "value": "0x0000000000000000000000000000000000000000" },
+          { "label": "Pool fee fraction", "value": "9007199254740992 / 2^64" },
+          { "label": "Tick spacing", "value": "200 ticks" },
+          { "label": "Specified pool token", "value": "Token 0" },
+          { "label": "Units (+in, -out)", "value": "10000000000000000" },
+          { "label": "Min out / -max in", "value": "5000000" },
+          { "label": "Sqrt ratio limit", "value": "0" },
+          { "label": "Skip ahead", "value": "0" },
+          { "label": "Transaction value", "value": "0.01 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Show token one selected by address with a signed output request",
+      "rawTx": "0x02f9012e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b90104cb787803000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c09100400000000000000000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2fffffffffffffffffffffffffffffffffffffffffffffffffffe3940ad9cc000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe17b80c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Swap by token selector",
+        "interpolatedIntent": "Swap by token selector",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "1 if token1, else 0", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Units (+in, -out)", "value": "-500000000000000" },
+          { "label": "Min out / -max in", "value": "-2000000" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Sqrt ratio limit", "value": "0" },
+          { "label": "Skip ahead", "value": "1" }
+        ]
+      }
+    },
+    {
+      "description": "An unrelated token address still selects pool token zero",
+      "rawTx": "0x02f9012e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b90104cb787803000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c09100400000000000000000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000333333333333333333333333333333333333333300000000000000000000000000000000000000000000000000000000001312d000000000000000000000000000000000000000000000000000005af3107a4000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Swap by token selector",
+        "interpolatedIntent": "Swap by token selector",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Fill", "value": "Partial fill possible" },
+          { "label": "1 if token1, else 0", "value": "0x3333333333333333333333333333333333333333" },
+          { "label": "Units (+in, -out)", "value": "1250000" },
+          { "label": "Min out / -max in", "value": "100000000000000" },
+          { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+          { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+          { "label": "Tick spacing", "value": "100 ticks" },
+          { "label": "Sqrt ratio limit", "value": "0" },
+          { "label": "Skip ahead", "value": "1" }
+        ]
+      }
+    },
+    {
+      "description": "Share one native transaction value with a swap and refund",
+      "rawTx": "0x02f9025501808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab872386f26fc10000b90224ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000124f196187f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000020000000000000000000c80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004c4b4000000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044186527000000000000000000000000000000000000000000000000000000000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Batch V2 router actions",
+        "interpolatedIntent": "Batch V2 router actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Swap on Ekubo V2",
+              "interpolatedIntent": "Swap on Ekubo V2",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Protocol version", "value": "V2 (deprecated)" },
+                { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222" },
+                { "label": "Fill", "value": "Partial fill possible" },
+                { "label": "Token 0 (0x0 native)", "value": "0x0000000000000000000000000000000000000000" },
+                { "label": "Token 1", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+                { "label": "Extension", "value": "0x0000000000000000000000000000000000000000" },
+                { "label": "Pool fee fraction", "value": "9007199254740992 / 2^64" },
+                { "label": "Tick spacing", "value": "200 ticks" },
+                { "label": "Specified pool token", "value": "Token 0" },
+                { "label": "Units (+in, -out)", "value": "10000000000000000" },
+                { "label": "Min out / -max in", "value": "5000000" },
+                { "label": "Sqrt ratio limit", "value": "0" },
+                { "label": "Skip ahead", "value": "0" },
+                { "label": "Transaction value", "value": "0.01 ETH" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Refund native balance",
+              "interpolatedIntent": "Refund balance to caller",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Protocol version", "value": "V2 (deprecated)" },
+                { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+                { "label": "Transaction value", "value": "0.01 ETH" }
+              ]
+            }
+          },
+          { "label": "Transaction value", "value": "0.01 ETH" }
+        ]
+      }
+    },
+    {
+      "description": "Guard a swap with a deadline and a USDC input cap",
+      "rawTx": "0x02f9036e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b90344ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000024a69909460000000000000000000000000000000000000000000000000000000070dbd88000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002427c3a090000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001041d8a7962000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c091004000000000000000000064000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001312d0000000000000000000000000000000000000000000000000400065a8177fae27000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000005af3107a40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000440a52f5f1000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000001312d000000000000000000000000000000000000000000000000000000000c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "Batch V2 router actions",
+        "interpolatedIntent": "Batch V2 router actions",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Check deadline",
+              "interpolatedIntent": "Check deadline",
+              "owner": "Ekubo Protocol",
+              "fields": [{ "label": "Protocol version", "value": "V2 (deprecated)" }, { "label": "Deadline", "value": "2030-01-01 00:00:00Z" }]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Record caller balance",
+              "interpolatedIntent": "Record caller balance",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Protocol version", "value": "V2 (deprecated)" },
+                { "label": "Token (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Swap on Ekubo V2",
+              "interpolatedIntent": "Swap on Ekubo V2",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Protocol version", "value": "V2 (deprecated)" },
+                { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+                { "label": "Fill", "value": "Partial fill possible" },
+                { "label": "Token 0 (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+                { "label": "Token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+                { "label": "Extension", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091" },
+                { "label": "Pool fee fraction", "value": "18014398509481984 / 2^64" },
+                { "label": "Tick spacing", "value": "100 ticks" },
+                { "label": "Specified pool token", "value": "Token 0" },
+                { "label": "Units (+in, -out)", "value": "1250000" },
+                { "label": "Min out / -max in", "value": "100000000000000" },
+                { "label": "Sqrt ratio limit", "value": "4611797791050542631" },
+                { "label": "Skip ahead", "value": "2" }
+              ]
+            }
+          },
+          {
+            "label": "Action",
+            "value": {
+              "intent": "Check maximum spent",
+              "interpolatedIntent": "Check maximum spent",
+              "owner": "Ekubo Protocol",
+              "fields": [
+                { "label": "Protocol version", "value": "V2 (deprecated)" },
+                { "label": "Maximum input", "value": "1.25 USDC" },
+                { "label": "Token (0x0 native)", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Route USDC through WETH to DAI",
+      "rawTx": "0x02f9022e01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b902046d0cb61300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000001312d00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c091004000000000000000000064000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000400000000000000000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "V2 multihop swap",
+        "interpolatedIntent": "V2 multihop swap",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Specified token", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Units (+in, -out)", "value": "1250000" },
+          { "label": "Min out / -max in", "value": "1000000000000000000" },
+          { "label": "Hop token 0", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Hop token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Hop sqrt limit", "value": "0" },
+          { "label": "Hop skip ahead", "value": "0" },
+          { "label": "Hop pool config", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091004000000000000000000064" },
+          { "label": "Hop token 0", "value": "0x6B175474E89094C44Da98b954EedeAC495271d0F" },
+          { "label": "Hop token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Hop sqrt limit", "value": "0" },
+          { "label": "Hop skip ahead", "value": "1" },
+          { "label": "Hop pool config", "value": "0x0000000000000000000000000000000000000000004000000000000000000064" }
+        ]
+      }
+    },
+    {
+      "description": "Request USDC output through three pools with a signed DAI bound",
+      "rawTx": "0x02f902ce01808405f5e1008459682f008307a120940c95ea31e4501b3b879cae2232087e478d44aeab80b902a46d0cb6130000000000000000000000000000000000000000000000000000000000000040ffffffffffffffffffffffffffffffffffffffffffffffffe9cba87a276000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeced300000000000000000000000000000000000000000000000000000000000000003000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2553a2efc570c9e104942cec6ac1c18118e54c09100400000000000000000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000004000000000000000000064000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000400000000000000000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004c0",
+      "from": "0x1111111111111111111111111111111111111111",
+      "expected": {
+        "intent": "V2 multihop swap",
+        "interpolatedIntent": "V2 multihop swap",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Protocol version", "value": "V2 (deprecated)" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Specified token", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Units (+in, -out)", "value": "-1250000" },
+          { "label": "Min out / -max in", "value": "-1600000000000000000" },
+          { "label": "Hop token 0", "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+          { "label": "Hop token 1", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Hop sqrt limit", "value": "0" },
+          { "label": "Hop skip ahead", "value": "0" },
+          { "label": "Hop pool config", "value": "0x553a2efc570c9e104942cec6ac1c18118e54c091004000000000000000000064" },
+          { "label": "Hop token 0", "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
+          { "label": "Hop token 1", "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+          { "label": "Hop sqrt limit", "value": "0" },
+          { "label": "Hop skip ahead", "value": "3" },
+          { "label": "Hop pool config", "value": "0x0000000000000000000000000000000000000000004000000000000000000064" },
+          { "label": "Hop token 0", "value": "0x6B175474E89094C44Da98b954EedeAC495271d0F" },
+          { "label": "Hop token 1", "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+          { "label": "Hop sqrt limit", "value": "0" },
+          { "label": "Hop skip ahead", "value": "4" },
+          { "label": "Hop pool config", "value": "0x0000000000000000000000000000000000000000004000000000000000000064" }
+        ]
+      }
+    }
+  ]
+}
