@@ -1,0 +1,563 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "common-PayableNFT.json",
+  "context": {
+    "$id": "Ekubo Orders V2",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xAE1430E3E089794bEaCBA260657FcD0F0967C18A" },
+        { "chainId": 11155111, "address": "0xAE1430E3E089794bEaCBA260657FcD0F0967C18A" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Orders V2" },
+  "display": {
+    "formats": {
+      "mint()": {
+        "intent": "Mint order NFT",
+        "interpolatedIntent": "Mint order NFT",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "mint(bytes32 salt)": {
+        "intent": "Mint order NFT",
+        "interpolatedIntent": "Mint order NFT with salt",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "burn(uint256 id)": {
+        "intent": "Burn without withdrawal",
+        "interpolatedIntent": "Burn NFT {id} without payout",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "checkDeadline(uint256 deadline)": {
+        "intent": "Check deadline",
+        "interpolatedIntent": "Check deadline",
+        "fields": [
+          { "path": "deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "recordBalanceForSlippageCheck(address token)": {
+        "intent": "Record caller balance",
+        "interpolatedIntent": "Record caller balance",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "checkMinimumOutputReceived(address token, uint256 minimumOutput)": {
+        "intent": "Check minimum received",
+        "interpolatedIntent": "Check minimum received",
+        "fields": [
+          {
+            "path": "minimumOutput",
+            "label": "Minimum output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "token",
+            "label": "Token (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "checkMaximumInputNotExceeded(address token, uint256 maximumInput)": {
+        "intent": "Check maximum spent",
+        "interpolatedIntent": "Check maximum spent",
+        "fields": [
+          {
+            "path": "maximumInput",
+            "label": "Maximum input",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "token",
+            "label": "Token (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch order actions",
+        "interpolatedIntent": "Batch order actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value", "spenderPath": "@.from" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "permit(address token, uint256 amount, uint256 deadline, uint8 v, bytes32 r, bytes32 s)": {
+        "intent": "Submit spending permit",
+        "interpolatedIntent": "Submit spending permit",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "@.to",
+            "label": "Spender",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "token", "label": "Token", "format": "addressName", "params": { "types": ["token"] }, "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Permit input",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          { "value": "Nonzero may approve unlimited", "label": "DAI permit", "format": "raw", "visible": "always" },
+          {
+            "path": "deadline",
+            "label": "Permit deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "v", "label": "Signature v", "format": "raw", "visible": "always" },
+          { "path": "r", "label": "Signature r", "format": "raw", "visible": "always" },
+          { "path": "s", "label": "Signature s", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectProceeds(uint256 id, (address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey)": {
+        "intent": "Collect order proceeds",
+        "interpolatedIntent": "Collect proceeds to caller",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "collectProceeds(uint256 id, (address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey, address recipient)": {
+        "intent": "Collect order proceeds",
+        "interpolatedIntent": "Collect order proceeds",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "decreaseSaleRate(uint256 id, (address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey, uint112 saleRateDecrease)": {
+        "intent": "Reduce order sale rate",
+        "interpolatedIntent": "Reduce rate, refund caller",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "saleRateDecrease",
+            "label": "Cut in base units/s",
+            "format": "unit",
+            "params": { "base": " / 2^32", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "decreaseSaleRate(uint256 id, (address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey, uint112 saleRateDecrease, address recipient)": {
+        "intent": "Reduce order sale rate",
+        "interpolatedIntent": "Reduce rate and refund",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "saleRateDecrease",
+            "label": "Cut in base units/s",
+            "format": "unit",
+            "params": { "base": " / 2^32", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "executeVirtualOrdersAndGetCurrentOrderInfo(uint256 id, (address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey)": {
+        "intent": "Execute virtual orders",
+        "interpolatedIntent": "Execute and get order info",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          }
+        ]
+      },
+      "mintAndIncreaseSellAmount((address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey, uint112 amount, uint112 maxSaleRate)": {
+        "intent": "Create TWAMM order",
+        "interpolatedIntent": "Create TWAMM order",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "amount",
+            "label": "Sell amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "orderKey.sellToken", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "maxSaleRate",
+            "label": "Max base units/s",
+            "format": "unit",
+            "params": { "base": " / 2^32", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "increaseSellAmount(uint256 id, (address sellToken, address buyToken, uint64 fee, uint256 startTime, uint256 endTime) orderKey, uint128 amount, uint112 maxSaleRate)": {
+        "intent": "Increase sell amount",
+        "interpolatedIntent": "Increase sell amount",
+        "fields": [
+          { "path": "id", "label": "NFT ID", "format": "raw", "visible": "always" },
+          {
+            "path": "amount",
+            "label": "Sell amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "orderKey.sellToken", "nativeCurrencyAddress": ["0x0000000000000000000000000000000000000000"] },
+            "visible": "always"
+          },
+          {
+            "path": "maxSaleRate",
+            "label": "Max base units/s",
+            "format": "unit",
+            "params": { "base": " / 2^32", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.sellToken",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.buyToken",
+            "label": "Buy (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.fee",
+            "label": "Fee fraction",
+            "format": "unit",
+            "params": { "base": " / 2^64", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.startTime",
+            "label": "Start time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          {
+            "path": "orderKey.endTime",
+            "label": "End time",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      }
+    }
+  }
+}
