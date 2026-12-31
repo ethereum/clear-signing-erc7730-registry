@@ -1,0 +1,751 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Centrifuge Hub",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 10, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 56, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 143, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 196, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 999, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 1672, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 4663, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 5042, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 8453, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 36900, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 42161, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 43114, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 59144, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" },
+        { "chainId": 98866, "address": "0x85056A78e79E5D17A9b25a09377EaA310f69B743" }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Centrifuge",
+    "info": { "url": "https://centrifuge.io" },
+    "contractName": "Centrifuge Hub",
+    "enums": {
+      "accountKind": { "0": "Amount debit", "1": "Amount credit", "2": "Value increase", "3": "Value decrease" },
+      "managerKind": { "0": "Adapter", "1": "Gateway", "2": "Spoke", "3": "Bridger" },
+      "vaultUpdateKind": { "0": "Deploy and link", "1": "Link", "2": "Unlink" },
+      "grantRevoke": { "true": "Grant", "false": "Revoke" },
+      "direction": { "true": "Increase", "false": "Decrease" }
+    }
+  },
+  "display": {
+    "formats": {
+      "createPool(uint64 poolId, address admin, uint128 currency)": {
+        "intent": "Create pool",
+        "interpolatedIntent": "Create pool {poolId} with admin {admin}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "admin",
+            "label": "Pool admin",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "currency", "label": "Pool currency", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "addShareClass(uint64 poolId, string name, string symbol, bytes32 salt)": {
+        "intent": "Add share class",
+        "interpolatedIntent": "Add share class {symbol} to pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "name", "label": "Name", "format": "raw", "visible": "always" },
+          { "path": "symbol", "label": "Symbol", "format": "raw", "visible": "always" },
+          { "path": "salt", "label": "Salt", "format": "raw", "visible": "always" }
+        ]
+      },
+      "updateShareClassMetadata(uint64 poolId, bytes16 scId, string name, string symbol)": {
+        "intent": "Update share metadata",
+        "interpolatedIntent": "Rename share class to {name} ({symbol})",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "name", "label": "Name", "format": "raw", "visible": "always" },
+          { "path": "symbol", "label": "Symbol", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setPoolMetadata(uint64 poolId, bytes metadata)": {
+        "intent": "Set pool metadata",
+        "interpolatedIntent": "Set metadata of pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "metadata", "label": "Metadata", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateCurrency(uint64 poolId, uint128 currency)": {
+        "intent": "Update pool currency",
+        "interpolatedIntent": "Set pool {poolId} currency to {currency}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "currency", "label": "Pool currency", "format": "raw", "visible": "always" }
+        ]
+      },
+      "updateHubManager(uint64 poolId, address who, bool canManage)": {
+        "intent": "Update hub manager",
+        "interpolatedIntent": "{canManage} hub manager {who} of pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "who",
+            "label": "Manager",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "canManage",
+            "label": "Action",
+            "format": "enum",
+            "visible": "always",
+            "params": { "$ref": "$.metadata.enums.grantRevoke" }
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateManager(uint64 poolId, uint16 centrifugeId, uint8 kind, bytes32 who, bool canManage, address refund)": {
+        "intent": "Update manager",
+        "interpolatedIntent": "{canManage} {kind} manager {who} on Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "kind",
+            "label": "Manager kind",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.managerKind" },
+            "visible": "always"
+          },
+          { "path": "who", "label": "Manager", "format": "raw", "visible": "always" },
+          {
+            "path": "canManage",
+            "label": "Action",
+            "format": "enum",
+            "visible": "always",
+            "params": { "$ref": "$.metadata.enums.grantRevoke" }
+          },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setPolicy(uint64 poolId, address policy_)": {
+        "intent": "Set pool policy",
+        "interpolatedIntent": "Set pool {poolId} policy to {policy_}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "policy_",
+            "label": "Policy (0 = none)",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "setSpokePolicy(uint64 poolId, uint16 centrifugeId, bytes32 policy_, address refund)": {
+        "intent": "Set spoke policy",
+        "interpolatedIntent": "Set spoke policy on Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "policy_", "label": "Policy (0 = none)", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setRequestManager(uint64 poolId, uint16 centrifugeId, address hubManager, bytes32 spokeManager, address refund)": {
+        "intent": "Set request manager",
+        "interpolatedIntent": "Set request manager on Centrifuge chain {centrifugeId} to {hubManager}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "hubManager",
+            "label": "Hub manager",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          { "path": "spokeManager", "label": "Spoke manager", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setSnapshotHook(uint64 poolId, address hook)": {
+        "intent": "Set snapshot hook",
+        "interpolatedIntent": "Set snapshot hook of pool {poolId} to {hook}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "hook", "label": "Hook", "format": "addressName", "params": { "types": ["contract"] }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setBridgingHook(uint64 poolId, address hook)": {
+        "intent": "Set bridging hook",
+        "interpolatedIntent": "Set bridging hook of pool {poolId} to {hook}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "hook",
+            "label": "Hook (0 = none)",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "setAdapters(uint64 poolId, uint16 centrifugeId, address[] localAdapters, bytes32[] remoteAdapters, uint8 threshold, address refund)": {
+        "intent": "Add adapter set",
+        "interpolatedIntent": "Add an adapter set on Centrifuge chain {centrifugeId} with threshold {threshold}; earlier sets stay valid",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "localAdapters.[]",
+            "label": "Local adapter",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          { "path": "remoteAdapters.[]", "label": "Remote adapter", "format": "raw", "visible": "always" },
+          { "path": "threshold", "label": "Threshold", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "initiateAuthorization(uint64 poolId, bytes data)": {
+        "intent": "Initiate authorization",
+        "interpolatedIntent": "Initiate an authorization for pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Authorized call",
+            "format": "calldata",
+            "visible": "always",
+            "params": { "calleePath": "@.to", "amount": 0 }
+          }
+        ]
+      },
+      "cancelAuthorization(uint64 poolId, bytes data)": {
+        "intent": "Cancel authorization",
+        "interpolatedIntent": "Cancel an authorization for pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Authorized call",
+            "format": "calldata",
+            "visible": "always",
+            "params": { "calleePath": "@.to", "amount": 0 }
+          }
+        ]
+      },
+      "authorizeSpokeCall(uint64 poolId, uint16 centrifugeId, bytes data, address refund)": {
+        "intent": "Authorize spoke call",
+        "interpolatedIntent": "Authorize a spoke call on Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "data", "label": "Call data", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "unauthorizeSpokeCall(uint64 poolId, uint16 centrifugeId, bytes data, address refund)": {
+        "intent": "Unauthorize spoke call",
+        "interpolatedIntent": "Unauthorize a spoke call on Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "data", "label": "Call data", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "createAccount(uint64 poolId, uint256 account, bool isDebitNormal)": {
+        "intent": "Create account",
+        "interpolatedIntent": "Create account {account} in pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "account", "label": "Account ID", "format": "raw", "visible": "always" },
+          { "path": "isDebitNormal", "label": "Debit normal", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setAccountMetadata(uint64 poolId, uint256 account, bytes metadata)": {
+        "intent": "Set account metadata",
+        "interpolatedIntent": "Set metadata of account {account}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "account", "label": "Account ID", "format": "raw", "visible": "always" },
+          { "path": "metadata", "label": "Metadata", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateJournal(uint64 poolId, (uint128 value, uint256 accountId)[] debits, (uint128 value, uint256 accountId)[] credits)": {
+        "intent": "Update journal",
+        "interpolatedIntent": "Update the journal of pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          {
+            "path": "debits.[]",
+            "fields": [
+              { "path": "value", "label": "Debit amount", "format": "raw", "visible": "always" },
+              { "path": "accountId", "label": "Debit account", "format": "raw", "visible": "always" }
+            ]
+          },
+          {
+            "path": "credits.[]",
+            "fields": [
+              { "path": "value", "label": "Credit amount", "format": "raw", "visible": "always" },
+              { "path": "accountId", "label": "Credit account", "format": "raw", "visible": "always" }
+            ]
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "initializeHolding(uint64 poolId, bytes16 scId, uint128 assetId, address valuation, uint256[4] accounts)": {
+        "intent": "Initialize holding",
+        "interpolatedIntent": "Initialize holding of asset {assetId} valued by {valuation}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          {
+            "path": "valuation",
+            "label": "Valuation",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          { "path": "accounts.[]", "label": "Account ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "setHoldingAccountId(uint64 poolId, bytes16 scId, uint128 assetId, uint8 kind, uint256 accountId)": {
+        "intent": "Set holding account",
+        "interpolatedIntent": "Point {kind} of asset {assetId} at account {accountId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          {
+            "path": "kind",
+            "label": "Account kind",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.accountKind" },
+            "visible": "always"
+          },
+          { "path": "accountId", "label": "Account ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateHoldingValuation(uint64 poolId, bytes16 scId, uint128 assetId, address valuation)": {
+        "intent": "Update holding valuation",
+        "interpolatedIntent": "Value holding of asset {assetId} by {valuation}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          {
+            "path": "valuation",
+            "label": "Valuation",
+            "format": "addressName",
+            "params": { "types": ["contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateHoldingValue(uint64 poolId, bytes16 scId, uint128 assetId)": {
+        "intent": "Update holding value",
+        "interpolatedIntent": "Revalue holding of asset {assetId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateAccountingAmount(uint64 poolId, bytes16 scId, uint128 assetId, bool isPositive, uint128 diff)": {
+        "intent": "Adjust holding amount",
+        "interpolatedIntent": "{isPositive} the amount of asset {assetId} by {diff}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          {
+            "path": "isPositive",
+            "label": "Direction",
+            "format": "enum",
+            "visible": "always",
+            "params": { "$ref": "$.metadata.enums.direction" }
+          },
+          { "path": "diff", "label": "Amount change", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateAccountingValue(uint64 poolId, bytes16 scId, uint128 assetId, bool isPositive, uint128 diff)": {
+        "intent": "Adjust holding value",
+        "interpolatedIntent": "{isPositive} the value of asset {assetId} by {diff}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          {
+            "path": "isPositive",
+            "label": "Direction",
+            "format": "enum",
+            "visible": "always",
+            "params": { "$ref": "$.metadata.enums.direction" }
+          },
+          { "path": "diff", "label": "Value change", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateSharePrice(uint64 poolId, bytes16 scId, uint128 pricePoolPerShare)": {
+        "intent": "Update share price",
+        "interpolatedIntent": "Set share price of pool {poolId} to {pricePoolPerShare}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "pricePoolPerShare",
+            "label": "Price per share",
+            "format": "unit",
+            "visible": "always",
+            "params": { "base": "", "decimals": 18 }
+          },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateSharePrice(uint64 poolId, bytes16 scId, uint128 pricePoolPerShare, uint64 computedAt)": {
+        "intent": "Update share price",
+        "interpolatedIntent": "Set share price to {pricePoolPerShare} as of {computedAt}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          {
+            "path": "pricePoolPerShare",
+            "label": "Price per share",
+            "format": "unit",
+            "visible": "always",
+            "params": { "base": "", "decimals": 18 }
+          },
+          { "path": "computedAt", "label": "Computed at", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "@.value", "label": "Value sent", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "notifyPool(uint64 poolId, uint16 centrifugeId, address refund)": {
+        "intent": "Notify pool",
+        "interpolatedIntent": "Notify pool {poolId} to Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "notifyShareClass(uint64 poolId, bytes16 scId, uint16 centrifugeId, bytes32 registrar, bytes payload, uint128 extraGasLimit, address refund)": {
+        "intent": "Notify share class",
+        "interpolatedIntent": "Notify share class to Centrifuge chain {centrifugeId} with mint authority {registrar}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "registrar", "label": "Mint authority", "format": "raw", "visible": "always" },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "notifyShareMetadata(uint64 poolId, bytes16 scId, uint16 centrifugeId, uint128 extraGasLimit, address refund)": {
+        "intent": "Notify share metadata",
+        "interpolatedIntent": "Notify share metadata to Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "notifySharePrice(uint64 poolId, bytes16 scId, uint16 centrifugeId, address refund)": {
+        "intent": "Notify share price",
+        "interpolatedIntent": "Notify share price to Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "notifyAssetPrice(uint64 poolId, bytes16 scId, uint128 assetId, address refund)": {
+        "intent": "Notify asset price",
+        "interpolatedIntent": "Notify price of asset {assetId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateVault(uint64 poolId, bytes16 scId, uint128 assetId, bytes32 vaultOrFactory, uint8 kind, bytes payload, uint128 extraGasLimit, address refund)": {
+        "intent": "Update vault",
+        "interpolatedIntent": "{kind} a vault for asset {assetId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          { "path": "vaultOrFactory", "label": "Vault or factory", "format": "raw", "visible": "always" },
+          {
+            "path": "kind",
+            "label": "Update kind",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.vaultUpdateKind" },
+            "visible": "always"
+          },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "updateRestriction(uint64 poolId, bytes16 scId, uint16 centrifugeId, bytes payload, uint128 extraGasLimit, address refund)": {
+        "intent": "Update restriction",
+        "interpolatedIntent": "Update share restrictions on Centrifuge chain {centrifugeId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "requestCallback(uint64 poolId, bytes16 scId, uint128 assetId, bytes payload, uint128 extraGasLimit, bool unpaidMode, address refund)": {
+        "intent": "Request callback",
+        "interpolatedIntent": "Send a request callback for asset {assetId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "scId", "label": "Share class", "format": "raw", "visible": "always" },
+          { "path": "assetId", "label": "Asset ID", "format": "raw", "visible": "always" },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          { "path": "unpaidMode", "label": "Unpaid mode", "format": "raw", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch calls",
+        "fields": [
+          { "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to", "amount": 0 } },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "managerCall(uint64 poolId, uint16 centrifugeId, bytes32 target, bytes payload, uint128 extraGasLimit, uint256 localValue, address refund)": {
+        "intent": "Manager call",
+        "interpolatedIntent": "Call {target.[0:20]} on Centrifuge chain {centrifugeId} for pool {poolId}",
+        "fields": [
+          { "path": "poolId", "label": "Pool ID", "format": "raw", "visible": "always" },
+          { "path": "centrifugeId", "label": "Centrifuge chain", "format": "raw", "visible": "always" },
+          {
+            "path": "target.[0:20]",
+            "label": "Target",
+            "format": "addressName",
+            "visible": "always",
+            "params": { "types": ["contract"] }
+          },
+          { "path": "payload", "label": "Payload", "format": "raw", "visible": "always" },
+          { "path": "extraGasLimit", "label": "Extra gas limit", "format": "raw", "visible": "always" },
+          { "path": "localValue", "label": "Value", "format": "amount", "visible": "always" },
+          {
+            "path": "refund",
+            "label": "Refund gas to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Gas payment", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "rely(address user)": {
+        "intent": "Grant ward access",
+        "interpolatedIntent": "Grant ward access to {user}",
+        "fields": [
+          { "path": "user", "label": "Ward", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" }
+        ]
+      },
+      "deny(address user)": {
+        "intent": "Revoke ward access",
+        "interpolatedIntent": "Revoke ward access from {user}",
+        "fields": [
+          { "path": "user", "label": "Ward", "format": "addressName", "params": { "types": ["eoa", "contract"] }, "visible": "always" }
+        ]
+      },
+      "file(bytes32 what, address data)": {
+        "intent": "Set dependency",
+        "interpolatedIntent": "Set dependency {what} to {data}",
+        "fields": [
+          { "path": "what", "label": "Dependency", "format": "raw", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Address",
+            "format": "addressName",
+            "params": { "types": ["contract", "eoa"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "recoverTokens(address token, address receiver, uint256 amount)": {
+        "intent": "Recover tokens",
+        "interpolatedIntent": "Recover {amount} to {receiver}",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "receiver",
+            "label": "Send tokens to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token", "nativeCurrencyAddress": ["0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"] },
+            "visible": "always"
+          }
+        ]
+      },
+      "recoverTokens(address token, uint256 tokenId, address receiver, uint256 amount)": {
+        "intent": "Recover tokens",
+        "interpolatedIntent": "Recover {amount} to {receiver}",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Token",
+            "format": "addressName",
+            "params": { "types": ["token", "contract"] },
+            "visible": "always"
+          },
+          { "path": "tokenId", "label": "Token ID", "format": "raw", "visible": "always" },
+          {
+            "path": "receiver",
+            "label": "Send tokens to",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"] },
+            "visible": "always"
+          },
+          { "path": "amount", "label": "Amount", "format": "raw", "visible": "always" }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,500 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-Spoke.json",
+  "dataProvider": {
+    "tokens": { "0xdeADBEef000000000000000000000000000000A1": { "symbol": "USDC", "decimals": 6, "name": "USD Coin" } },
+    "addressNames": {
+      "0x1111111111111111111111111111111111111111": "Alice",
+      "0x2222222222222222222222222222222222222222": "Bob",
+      "0x3333333333333333333333333333333333333333": "Oracle Valuation",
+      "0x4444444444444444444444444444444444444444": "Snapshot Hook",
+      "0x5555555555555555555555555555555555555555": "Std Hub Policy",
+      "0x6666666666666666666666666666666666666666": "LayerZero Adapter",
+      "0x7777777777777777777777777777777777777777": "Batch Request Manager",
+      "0x85056a78e79e5d17a9b25a09377eaa310f69b743": "Centrifuge Hub",
+      "0xfd45a51c54d9a5c96019a61664ad69480c52ee97": "Centrifuge Spoke",
+      "0xdeadbeef000000000000000000000000000000a1": "USD Coin"
+    }
+  },
+  "tests": [
+    {
+      "description": "Deposit 1234.5 USDC into the pool",
+      "rawTx": "0x02f8ce01018459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8a4576c29fc00000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000a10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004994f9a0c0",
+      "expected": {
+        "intent": "Deposit into pool",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Amount", "value": "1234.5 USDC" }
+        ],
+        "interpolatedIntent": "Deposit 1234.5 USDC into pool 281474976710657"
+      }
+    },
+    {
+      "description": "Note a deposit of 1234.5 USDC",
+      "rawTx": "0x02f8ce01028459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8a4fec8f5eb00000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000a10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004994f9a0c0",
+      "expected": {
+        "intent": "Note deposit",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Amount", "value": "1234.5 USDC" }
+        ],
+        "interpolatedIntent": "Note a deposit of 1234.5 USDC into pool 281474976710657"
+      }
+    },
+    {
+      "description": "Withdraw 1234.5 USDC to Alice",
+      "rawTx": "0x02f8ee01038459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8c42794bb5200000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000004994f9a0c0",
+      "expected": {
+        "intent": "Withdraw from pool",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Send assets to", "value": "Alice" },
+          { "label": "Amount", "value": "1234.5 USDC" }
+        ],
+        "interpolatedIntent": "Withdraw 1234.5 USDC to Alice"
+      }
+    },
+    {
+      "description": "Reserve 1234.5 USDC",
+      "rawTx": "0x02f9010e01048459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8e46480a15d00000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000a10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004994f9a000000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000002000000000000000000000000c0",
+      "expected": {
+        "intent": "Reserve assets",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Amount", "value": "1234.5 USDC" },
+          { "label": "Reserver", "value": "Bob" },
+          { "label": "Reason", "value": "0x0000000000000000000000000000000000000002000000000000000000000000" }
+        ],
+        "interpolatedIntent": "Reserve 1234.5 USDC for Bob"
+      }
+    },
+    {
+      "description": "Unreserve 1234.5 USDC",
+      "rawTx": "0x02f9010e01058459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8e49548168f00000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000a10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004994f9a000000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000002000000000000000000000000c0",
+      "expected": {
+        "intent": "Unreserve assets",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Amount", "value": "1234.5 USDC" },
+          { "label": "Reserver", "value": "Bob" },
+          { "label": "Reason", "value": "0x0000000000000000000000000000000000000002000000000000000000000000" }
+        ],
+        "interpolatedIntent": "Unreserve 1234.5 USDC for Bob"
+      }
+    },
+    {
+      "description": "Withdraw reserved assets to Alice",
+      "rawTx": "0x02f9012f01068459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b901042f15e27500000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000004994f9a000000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000002000000000000000000000000c0",
+      "expected": {
+        "intent": "Withdraw reserved assets",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Send assets to", "value": "Alice" },
+          { "label": "Amount", "value": "1234.5 USDC" },
+          { "label": "Reserver", "value": "Bob" },
+          { "label": "Reason", "value": "0x0000000000000000000000000000000000000002000000000000000000000000" }
+        ],
+        "interpolatedIntent": "Withdraw 1234.5 USDC reserved by Bob to Alice"
+      }
+    },
+    {
+      "description": "Issue 2.5 shares to Alice",
+      "rawTx": "0x02f8ae01078459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b884365020f000000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000022b1c8c1227a0000c0",
+      "expected": {
+        "intent": "Issue shares",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Issue to", "value": "Alice" },
+          { "label": "Shares", "value": "2500000000000000000" }
+        ],
+        "interpolatedIntent": "Issue 2500000000000000000 shares to Alice"
+      }
+    },
+    {
+      "description": "Revoke 2.5 shares",
+      "rawTx": "0x02f88e01088459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b864aaefd1060000000000000000000000000000000000000000000000000001000000000001000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000022b1c8c1227a0000c0",
+      "expected": {
+        "intent": "Burn your shares",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Shares", "value": "2500000000000000000" }
+        ],
+        "interpolatedIntent": "Burn 2500000000000000000 of your shares in pool 281474976710657"
+      }
+    },
+    {
+      "description": "Withdraw shares to Alice",
+      "rawTx": "0x02f8ae01098459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b884c314c7d600000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000022b1c8c1227a0000c0",
+      "expected": {
+        "intent": "Withdraw shares",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Send shares to", "value": "Alice" },
+          { "label": "Shares", "value": "2500000000000000000" }
+        ],
+        "interpolatedIntent": "Withdraw 2500000000000000000 shares to Alice"
+      }
+    },
+    {
+      "description": "Transfer shares from Alice to Bob",
+      "rawTx": "0x02f8ee010a8459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8c41ee360480000000000000000000000000000000000000000000000000001000000000001000000000000000000000000000000010000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111110000000000000000000000001111111111111111111111111111111111111111000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000022b1c8c1227a0000c0",
+      "expected": {
+        "intent": "Transfer shares",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Sender", "value": "Alice" },
+          { "label": "From", "value": "Alice" },
+          { "label": "To", "value": "Bob" },
+          { "label": "Shares", "value": "2500000000000000000" }
+        ],
+        "interpolatedIntent": "Transfer 2500000000000000000 shares from Alice to Bob"
+      }
+    },
+    {
+      "description": "Transfer shares to another chain",
+      "rawTx": "0x02f8ee010b8459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8c439ceb095000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000000000000022b1c8c1227a00000000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Transfer shares cross-chain",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Centrifuge chain", "value": "2" },
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222000000000000000000000000" },
+          { "label": "Shares", "value": "2500000000000000000" },
+          { "label": "Dest. extra gas", "value": "0" }
+        ],
+        "interpolatedIntent": "Send 2500000000000000000 shares to Centrifuge chain 2"
+      }
+    },
+    {
+      "description": "Transfer shares to another chain on behalf of an owner",
+      "rawTx": "0x02f9016f010c8459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b90144835f875900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000001000000000001000000000000000000000000000000010000000000000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000001111111111111111111111111111111111111111000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000022b1c8c1227a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Transfer shares cross-chain",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Centrifuge chain", "value": "2" },
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Recipient", "value": "0x2222222222222222222222222222222222222222000000000000000000000000" },
+          { "label": "Sender", "value": "Alice" },
+          { "label": "Owner of the shares", "value": "Alice" },
+          { "label": "Shares", "value": "2500000000000000000" },
+          { "label": "Extra gas limit", "value": "0" },
+          { "label": "Dest. extra gas", "value": "0" },
+          { "label": "Refund gas to", "value": "Alice" }
+        ],
+        "interpolatedIntent": "Send 2500000000000000000 shares of Alice to Centrifuge chain 2"
+      }
+    },
+    {
+      "description": "Register an asset on another chain",
+      "rawTx": "0x02f8b5010d8459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9787038d7ea4c68000b884db057f1b0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000deadbeef000000000000000000000000000000a100000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Register asset",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Centrifuge chain", "value": "2" },
+          { "label": "Asset", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Refund gas to", "value": "Alice" },
+          { "label": "Gas payment", "value": "0.001 ETH" }
+        ],
+        "interpolatedIntent": "Register USD Coin on Centrifuge chain 2"
+      }
+    },
+    {
+      "description": "Send a request to the hub",
+      "rawTx": "0x02f9014f010e8459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b90124c2b656c300000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Send request to hub",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset ID", "value": "5" },
+          { "label": "Payload", "value": "0x1234" },
+          { "label": "Extra gas limit", "value": "0" },
+          { "label": "Unpaid mode", "value": "false" },
+          { "label": "Refund gas to", "value": "Alice" }
+        ],
+        "interpolatedIntent": "Send a request for asset 5 to the hub"
+      }
+    },
+    {
+      "description": "Submit queued assets to the hub",
+      "rawTx": "0x02f8ce010f8459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8a4c028995c00000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Submit queued assets",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Asset ID", "value": "5" },
+          { "label": "Extra gas limit", "value": "0" },
+          { "label": "Refund gas to", "value": "Alice" }
+        ],
+        "interpolatedIntent": "Submit queued assets for asset 5"
+      }
+    },
+    {
+      "description": "Submit queued shares to the hub",
+      "rawTx": "0x02f8ae01108459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8842536eeaf0000000000000000000000000000000000000000000000000001000000000001000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Submit queued shares",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+          { "label": "Extra gas limit", "value": "0" },
+          { "label": "Refund gas to", "value": "Alice" }
+        ],
+        "interpolatedIntent": "Submit queued shares of pool 281474976710657"
+      }
+    },
+    {
+      "description": "Forward a manager call",
+      "rawTx": "0x02f9010e01118459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8e47e25b9e90000000000000000000000000000000000000000000000000001000000000001222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Manager call",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Pool ID", "value": "281474976710657" },
+          { "label": "Target", "value": "0x2222222222222222222222222222222222222222000000000000000000000000" },
+          { "label": "Payload", "value": "0x1234" },
+          { "label": "Extra gas limit", "value": "0" },
+          { "label": "Refund gas to", "value": "Alice" }
+        ],
+        "interpolatedIntent": "Call 0x2222222222222222222222222222222222222222000000000000000000000000 for pool 281474976710657"
+      }
+    },
+    {
+      "description": "Batch a share issuance and a queued share submission",
+      "rawTx": "0x02f9022f01128459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b90204ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000084365020f000000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000100000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000022b1c8c1227a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000842536eeaf000000000000000000000000000000000000000000000000000100000000000100000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Batch calls",
+        "owner": "Centrifuge",
+        "fields": [
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Issue shares",
+              "owner": "Centrifuge",
+              "fields": [
+                { "label": "Pool ID", "value": "281474976710657" },
+                { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+                { "label": "Issue to", "value": "Alice" },
+                { "label": "Shares", "value": "2500000000000000000" }
+              ],
+              "interpolatedIntent": "Issue 2500000000000000000 shares to Alice"
+            }
+          },
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Submit queued shares",
+              "owner": "Centrifuge",
+              "fields": [
+                { "label": "Pool ID", "value": "281474976710657" },
+                { "label": "Share class", "value": "0x00000000000000000000000000000001" },
+                { "label": "Extra gas limit", "value": "0" },
+                { "label": "Refund gas to", "value": "Alice" }
+              ],
+              "interpolatedIntent": "Submit queued shares of pool 281474976710657"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Grant ward access to Alice",
+      "rawTx": "0x02f84d01018459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780a465fae35e0000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Grant ward access",
+        "owner": "Centrifuge",
+        "fields": [{ "label": "Ward", "value": "Alice" }],
+        "interpolatedIntent": "Grant ward access to Alice"
+      }
+    },
+    {
+      "description": "Revoke ward access from Alice",
+      "rawTx": "0x02f84d01018459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780a49c52a7f10000000000000000000000001111111111111111111111111111111111111111c0",
+      "expected": {
+        "intent": "Revoke ward access",
+        "owner": "Centrifuge",
+        "fields": [{ "label": "Ward", "value": "Alice" }],
+        "interpolatedIntent": "Revoke ward access from Alice"
+      }
+    },
+    {
+      "description": "Set the gateway dependency",
+      "rawTx": "0x02f86e01018459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b844d4e8be8367617465776179000000000000000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222c0",
+      "expected": {
+        "intent": "Set dependency",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Dependency", "value": "0x6761746577617900000000000000000000000000000000000000000000000000" },
+          { "label": "Address", "value": "Bob" }
+        ],
+        "interpolatedIntent": "Set dependency 0x6761746577617900000000000000000000000000000000000000000000000000 to Bob"
+      }
+    },
+    {
+      "description": "Recover 25 USDC to Bob",
+      "rawTx": "0x02f88e01018459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b8645f3e849f000000000000000000000000deadbeef000000000000000000000000000000a1000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000017d7840c0",
+      "expected": {
+        "intent": "Recover tokens",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Token", "value": "USD Coin" },
+          { "label": "Send tokens to", "value": "Bob" },
+          { "label": "Amount", "value": "25 USDC" }
+        ],
+        "interpolatedIntent": "Recover 25 USDC to Bob"
+      }
+    },
+    {
+      "description": "Recover 25 USDC to Bob, with a token id",
+      "rawTx": "0x02f8ae01018459682f008506fc23ac00830493e094fd45a51c54d9a5c96019a61664ad69480c52ee9780b884947b330a000000000000000000000000deadbeef000000000000000000000000000000a10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000017d7840c0",
+      "expected": {
+        "intent": "Recover tokens",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Token", "value": "USD Coin" },
+          { "label": "Token ID", "value": "0" },
+          { "label": "Send tokens to", "value": "Bob" },
+          { "label": "Amount", "value": "25000000" }
+        ],
+        "interpolatedIntent": "Recover 25000000 to Bob"
+      }
+    },
+    {
+      "description": "Mainnet: Register 0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93 on Centrifuge chain 1",
+      "rawTx": "0x02f8ae018205528309eb14843939e46e8304121594fd45a51c54d9a5c96019a61664ad69480c52ee9780b884db057f1b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000001eccab4caee39bb45dbde200fab45c82be554c9316fca85a00010000000000104827c7ecce4f07adfe44a97165f06a199e7d250500000000000000000000000024e671c4be31f19dde3b02fac62ca467f61d4b8cc0",
+      "txHash": "0xc5f4031938a8fc2be2969ce4c0387fe11c9aafd87e54fc2f9e4f7271c0bfc0e0",
+      "expected": {
+        "intent": "Register asset",
+        "owner": "Centrifuge",
+        "fields": [
+          { "label": "Centrifuge chain", "value": "1" },
+          { "label": "Asset", "value": "0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93" },
+          { "label": "Token ID", "value": "10397290048937885629681323378694052339249603159775082379686134594666403538181" },
+          { "label": "Refund gas to", "value": "0x24e671C4be31f19DdE3b02fac62Ca467f61d4B8c" }
+        ],
+        "interpolatedIntent": "Register 0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93 on Centrifuge chain 1"
+      }
+    },
+    {
+      "description": "Mainnet batch of 2: register asset",
+      "rawTx": "0x02f9022f01820d2c830eae62840396f54c8307a09794fd45a51c54d9a5c96019a61664ad69480c52ee9780b90204ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000084db057f1b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000001eccab4caee39bb45dbde200fab45c82be554c93800000000001000000000015a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000007bf090b97f896fb77e852cc98aa52a8cb7dc02ec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000084db057f1b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000001eccab4caee39bb45dbde200fab45c82be554c93000000000001000000000015a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000007bf090b97f896fb77e852cc98aa52a8cb7dc02ec00000000000000000000000000000000000000000000000000000000c0",
+      "txHash": "0x63dc3166dba2c788852c64e9d8423be22eb21a6e01740fac84cf8ad61a49586a",
+      "expected": {
+        "intent": "Batch calls",
+        "owner": "Centrifuge",
+        "fields": [
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Register asset",
+              "owner": "Centrifuge",
+              "fields": [
+                { "label": "Centrifuge chain", "value": "1" },
+                { "label": "Asset", "value": "0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93" },
+                { "label": "Token ID", "value": "57896044618658509087924822837463578109722264262176214571716687548590615620424" },
+                { "label": "Refund gas to", "value": "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC" }
+              ],
+              "interpolatedIntent": "Register 0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93 on Centrifuge chain 1"
+            }
+          },
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Register asset",
+              "owner": "Centrifuge",
+              "fields": [
+                { "label": "Centrifuge chain", "value": "1" },
+                { "label": "Asset", "value": "0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93" },
+                { "label": "Token ID", "value": "411376139330333119624183087271929355932551987895544634050800456" },
+                { "label": "Refund gas to", "value": "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC" }
+              ],
+              "interpolatedIntent": "Register 0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93 on Centrifuge chain 1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Arbitrum batch of 2: register asset",
+      "rawTx": "0x02f9023382a4b1050184016e77a18323afa594fd45a51c54d9a5c96019a61664ad69480c52ee978718ac3afb2c7cbcb90204ac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000084db057f1b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000001eccab4caee39bb45dbde200fab45c82be554c93800000000001000000000006af88d065e77c8cc2239327c5edb3a432268e58310000000000000000000000007bf090b97f896fb77e852cc98aa52a8cb7dc02ec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000084db057f1b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000001eccab4caee39bb45dbde200fab45c82be554c93000000000001000000000006af88d065e77c8cc2239327c5edb3a432268e58310000000000000000000000007bf090b97f896fb77e852cc98aa52a8cb7dc02ec00000000000000000000000000000000000000000000000000000000c0",
+      "txHash": "0xf0df4f25970d2545d52fa506b970aaab5cfc5cd2848377a610820484b46a1d34",
+      "expected": {
+        "intent": "Batch calls",
+        "owner": "Centrifuge",
+        "fields": [
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Register asset",
+              "owner": "Centrifuge",
+              "fields": [
+                { "label": "Centrifuge chain", "value": "1" },
+                { "label": "Asset", "value": "0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93" },
+                { "label": "Token ID", "value": "57896044618658509087924822815625626933188912493058164843395075281799451924529" },
+                { "label": "Refund gas to", "value": "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC" }
+              ],
+              "interpolatedIntent": "Register 0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93 on Centrifuge chain 1"
+            }
+          },
+          {
+            "label": "Call",
+            "value": {
+              "intent": "Register asset",
+              "owner": "Centrifuge",
+              "fields": [
+                { "label": "Centrifuge chain", "value": "1" },
+                { "label": "Asset", "value": "0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93" },
+                { "label": "Token ID", "value": "411376139330311281673006553920160237882823666283277842887104561" },
+                { "label": "Refund gas to", "value": "0x7Bf090B97f896fB77e852CC98aa52A8Cb7DC02eC" }
+              ],
+              "interpolatedIntent": "Register 0x1EccAB4CAEe39bb45dBde200Fab45c82BE554c93 on Centrifuge chain 1"
+            }
+          },
+          { "label": "Gas payment", "value": "0.006944768763133116 ETH" }
+        ]
+      }
+    }
+  ]
+}
