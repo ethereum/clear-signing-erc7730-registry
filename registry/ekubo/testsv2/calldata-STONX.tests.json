@@ -1,0 +1,116 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-STONX.json",
+  "dataProvider": {
+    "tokens": { "0x570c5aa79c798e7a418412cc8399ae5bcce570c5": { "symbol": "STONX", "decimals": 18, "name": "Ekubo Stock Liquidity Token" } }
+  },
+  "tests": [
+    {
+      "description": "Mint STONX to a recipient",
+      "rawTx": "0x02f86f821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580b844be29184f0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Mint STONX",
+        "interpolatedIntent": "Mint 12.5 STONX",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "12.5 STONX" },
+          { "label": "Recipient", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer STONX",
+      "rawTx": "0x02f86f821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580b844a9059cbb0000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Amount", "value": "12.5 STONX" }, { "label": "To", "value": "0x2222222222222222222222222222222222222222" }]
+      }
+    },
+    {
+      "description": "Approve a limited STONX allowance",
+      "rawTx": "0x02f86f821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580b844095ea7b30000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Approve",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Spender", "value": "0x2222222222222222222222222222222222222222" }, { "label": "Amount", "value": "12.5 STONX" }]
+      }
+    },
+    {
+      "description": "Transfer STONX from another account",
+      "rawTx": "0x02f88f821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580b86423b872dd00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000ad78ebc5ac620000c0",
+      "expected": {
+        "intent": "Send from another account",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Amount", "value": "12.5 STONX" },
+          { "label": "From", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "To", "value": "0x2222222222222222222222222222222222222222" }
+        ]
+      }
+    },
+    {
+      "description": "Relay a STONX allowance with placeholder signature fields",
+      "rawTx": "0x02f9010f82b626808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580b8e4d505accf00000000000000000000000011111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000ad78ebc5ac6200000000000000000000000000000000000000000000000000000000000070dbd880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0",
+      "expected": {
+        "intent": "Submit spending permit",
+        "interpolatedIntent": "Submit spending permit",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" },
+          { "label": "Spender", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Max spending amount", "value": "12.5 STONX" },
+          { "label": "Valid until", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Signature v", "value": "0" },
+          { "label": "Signature r", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" },
+          { "label": "Signature s", "value": "0x0000000000000000000000000000000000000000000000000000000000000000" }
+        ]
+      }
+    },
+    {
+      "description": "Transfer contract ownership",
+      "rawTx": "0x02f84e821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580a4f2fde38b0000000000000000000000003333333333333333333333333333333333333333c0",
+      "expected": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer ownership",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "New owner", "value": "0x3333333333333333333333333333333333333333" }]
+      }
+    },
+    {
+      "description": "Renounce ownership",
+      "rawTx": "0x02ee821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c58084715018a6c0",
+      "expected": { "intent": "Renounce ownership", "interpolatedIntent": "Renounce ownership", "owner": "Ekubo Protocol", "fields": [] }
+    },
+    {
+      "description": "Request ownership handover",
+      "rawTx": "0x02ee821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c5808425692962c0",
+      "expected": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Cancel ownership handover",
+      "rawTx": "0x02ee821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c5808454d1f13dc0",
+      "expected": {
+        "intent": "Cancel ownership handover",
+        "interpolatedIntent": "Cancel ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": []
+      }
+    },
+    {
+      "description": "Complete ownership handover",
+      "rawTx": "0x02f84e821237808405f5e1008459682f00830493e094570c5aa79c798e7a418412cc8399ae5bcce570c580a4f04e283e0000000000000000000000003333333333333333333333333333333333333333c0",
+      "expected": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "owner": "Ekubo Protocol",
+        "fields": [{ "label": "Pending owner", "value": "0x3333333333333333333333333333333333333333" }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-EKUBO-permit.json",
+  "dataProvider": {
+    "tokens": {
+      "0x04c46e830bb56ce22735d5d8fc9cb90309317d0f": { "symbol": "EKUBO", "decimals": 18, "name": "Ekubo Protocol" },
+      "0x618c25b11a5e9b5ad60b04bb64fcbdfbad7621d1": { "symbol": "EKUBO", "decimals": 18, "name": "Ekubo Protocol" }
+    }
+  },
+  "tests": [
+    {
+      "description": "Limited EKUBO approval on chain 1",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "Ekubo Protocol",
+          "version": "1",
+          "chainId": 1,
+          "verifyingContract": "0x04C46E830Bb56ce22735d5d8Fc9CB90309317d0f"
+        },
+        "message": {
+          "owner": "0x1111111111111111111111111111111111111111",
+          "spender": "0x2222222222222222222222222222222222222222",
+          "value": "12500000000000000000",
+          "nonce": "7",
+          "deadline": "1893456000"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Spender", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Max spending amount", "value": "12.5 EKUBO" },
+          { "label": "Valid until", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Unlimited EKUBO approval on chain 11155111",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "Ekubo Protocol",
+          "version": "1",
+          "chainId": 11155111,
+          "verifyingContract": "0x618C25b11a5e9B5Ad60B04bb64FcBdfBad7621d1"
+        },
+        "message": {
+          "owner": "0x1111111111111111111111111111111111111111",
+          "spender": "0x2222222222222222222222222222222222222222",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "nonce": "7",
+          "deadline": "1893456000"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Spender", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Max spending amount", "value": "Unlimited EKUBO" },
+          { "label": "Valid until", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    }
+  ]
+}

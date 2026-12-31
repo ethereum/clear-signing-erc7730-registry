@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-STONX-permit.json",
+  "dataProvider": {
+    "tokens": { "0x570c5aa79c798e7a418412cc8399ae5bcce570c5": { "symbol": "STONX", "decimals": 18, "name": "Ekubo Stock Liquidity Token" } }
+  },
+  "tests": [
+    {
+      "description": "Limited STONX approval on chain 4663",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "Ekubo Stock Liquidity Token",
+          "version": "1",
+          "chainId": 4663,
+          "verifyingContract": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5"
+        },
+        "message": {
+          "owner": "0x1111111111111111111111111111111111111111",
+          "spender": "0x2222222222222222222222222222222222222222",
+          "value": "12500000000000000000",
+          "nonce": "7",
+          "deadline": "1893456000"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Spender", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Max spending amount", "value": "12.5 STONX" },
+          { "label": "Valid until", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    },
+    {
+      "description": "Unlimited STONX approval on chain 46630",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            { "name": "name", "type": "string" },
+            { "name": "version", "type": "string" },
+            { "name": "chainId", "type": "uint256" },
+            { "name": "verifyingContract", "type": "address" }
+          ],
+          "Permit": [
+            { "name": "owner", "type": "address" },
+            { "name": "spender", "type": "address" },
+            { "name": "value", "type": "uint256" },
+            { "name": "nonce", "type": "uint256" },
+            { "name": "deadline", "type": "uint256" }
+          ]
+        },
+        "primaryType": "Permit",
+        "domain": {
+          "name": "Ekubo Stock Liquidity Token",
+          "version": "1",
+          "chainId": 46630,
+          "verifyingContract": "0x570C5aa79c798E7A418412cC8399ae5bcCe570C5"
+        },
+        "message": {
+          "owner": "0x1111111111111111111111111111111111111111",
+          "spender": "0x2222222222222222222222222222222222222222",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "nonce": "7",
+          "deadline": "1893456000"
+        }
+      },
+      "expected": {
+        "intent": "Authorize spending of tokens",
+        "owner": "Ekubo Protocol",
+        "fields": [
+          { "label": "Spender", "value": "0x2222222222222222222222222222222222222222" },
+          { "label": "Max spending amount", "value": "Unlimited STONX" },
+          { "label": "Valid until", "value": "2030-01-01 00:00:00Z" },
+          { "label": "Owner", "value": "0x1111111111111111111111111111111111111111" }
+        ]
+      }
+    }
+  ]
+}

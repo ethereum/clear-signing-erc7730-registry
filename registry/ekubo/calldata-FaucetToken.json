@@ -1,0 +1,34 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "../../ercs/calldata-erc20-tokens.json",
+  "context": {
+    "$id": "Ekubo Sepolia Faucet Tokens",
+    "contract": {
+      "deployments": [
+        { "chainId": 11155111, "address": "0x5587AF6850b9c11d6694026db0984Fe8F4f44246" },
+        { "chainId": 11155111, "address": "0x6D8F0CD088f341d7361878fAdC870f0D3ee39D6b" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Sepolia Faucet Tokens" },
+  "display": {
+    "formats": {
+      "mint(address to, uint256 amount)": {
+        "intent": "Mint Sepolia test tokens",
+        "interpolatedIntent": "Mint {amount} on Sepolia",
+        "fields": [
+          { "value": "Public mint, no monetary value", "label": "Test token", "format": "raw", "visible": "always" },
+          { "path": "amount", "label": "Amount", "format": "tokenAmount", "params": { "tokenPath": "@.to" }, "visible": "always" },
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.to", "label": "Token contract", "format": "addressName", "params": { "types": ["token"] }, "visible": "always" }
+        ]
+      }
+    }
+  }
+}
