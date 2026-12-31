@@ -9,6 +9,7 @@
         { "chainId": 56, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 130, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 137, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
+        { "chainId": 143, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 1301, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 4326, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 4663, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
@@ -18,6 +19,7 @@
         { "chainId": 46630, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 57073, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 84532, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
+        { "chainId": 99901, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 421614, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 763373, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
         { "chainId": 11155111, "address": "0xd26f20001a72a18C002b00e6710000d68700ce00" },
@@ -28,13 +30,19 @@
   "metadata": {
     "owner": "Ekubo Protocol",
     "contractName": "Ekubo Swap Router",
-    "enums": { "specifiedPoolToken": { "false": "Token 0", "true": "Token 1" } }
+    "enums": {
+      "specifiedPoolToken": { "false": "Token 0", "true": "Token 1" },
+      "amountSign": { "0": "Input", "255": "Output" },
+      "sideByte": { "0": "Token 0", "128": "Token 1" }
+    }
   },
   "display": {
+    "definitions": { "nativeValue": { "label": "Transaction value", "format": "amount" } },
     "formats": {
       "swap((address token0, address token1, bytes32 config) poolKey, bool isToken1, int128 amount, uint96 sqrtRatioLimit, uint256 skipAhead, int256 calculatedAmountThreshold)": {
         "intent": "Swap on Ekubo",
         "fields": [
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
           {
             "path": "poolKey.token0",
             "label": "Pool token 0",
@@ -56,13 +64,14 @@
             "params": { "$ref": "$.metadata.enums.specifiedPoolToken" },
             "visible": "always"
           },
-          { "path": "amount", "label": "Specified amount", "format": "raw", "visible": "always" },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
-          { "path": "sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
+          { "path": "sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+          { "path": "skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Swap {amount}"
+        "interpolatedIntent": "Swap on Ekubo"
       },
       "swap((address token0, address token1, bytes32 config) poolKey, bool isToken1, int128 amount, uint96 sqrtRatioLimit, uint256 skipAhead, int256 calculatedAmountThreshold, address recipient)": {
         "intent": "Swap on Ekubo",
@@ -95,17 +104,19 @@
             "params": { "$ref": "$.metadata.enums.specifiedPoolToken" },
             "visible": "always"
           },
-          { "path": "amount", "label": "Specified amount", "format": "raw", "visible": "always" },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
-          { "path": "sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
+          { "path": "sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+          { "path": "skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Swap {amount}"
+        "interpolatedIntent": "Swap to {recipient}"
       },
       "swap((address token0, address token1, bytes32 config) poolKey, bytes32 params, int256 calculatedAmountThreshold)": {
         "intent": "Swap on Ekubo",
         "fields": [
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
           {
             "path": "poolKey.token0",
             "label": "Pool token 0",
@@ -120,9 +131,26 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "params", "label": "Packed swap params", "format": "raw", "visible": "always" },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          {
+            "path": "params.[28:29]",
+            "label": "Token 0 <128, else 1",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.sideByte" },
+            "visible": "always"
+          },
+          {
+            "path": "params.[12:13]",
+            "label": "Input <128, else out",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.amountSign" },
+            "visible": "always"
+          },
+          { "path": "params.[12:28]", "label": "Signed amount (hex)", "format": "raw", "visible": "always" },
+          { "path": "params.[0:12]", "label": "Sqrt ratio limit hex", "format": "raw", "visible": "always" },
+          { "path": "params.[28:32]", "label": "Token + skip (hex)", "format": "raw", "visible": "always" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
         "interpolatedIntent": "Swap on Ekubo"
       },
@@ -150,23 +178,42 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "params", "label": "Packed swap params", "format": "raw", "visible": "always" },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          {
+            "path": "params.[28:29]",
+            "label": "Token 0 <128, else 1",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.sideByte" },
+            "visible": "always"
+          },
+          {
+            "path": "params.[12:13]",
+            "label": "Input <128, else out",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.amountSign" },
+            "visible": "always"
+          },
+          { "path": "params.[12:28]", "label": "Signed amount (hex)", "format": "raw", "visible": "always" },
+          { "path": "params.[0:12]", "label": "Sqrt ratio limit hex", "format": "raw", "visible": "always" },
+          { "path": "params.[28:32]", "label": "Token + skip (hex)", "format": "raw", "visible": "always" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
         "interpolatedIntent": "Swap, send to {recipient}"
       },
       "swap(((address token0, address token1, bytes32 config) poolKey, uint96 sqrtRatioLimit, uint256 skipAhead) node, (address token, int128 amount) tokenAmount, int256 calculatedAmountThreshold)": {
         "intent": "Swap route node on Ekubo",
         "fields": [
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
           {
-            "path": "tokenAmount.amount",
-            "label": "Specified amount",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "tokenAmount.token" },
+            "path": "tokenAmount.token",
+            "label": "1 if token1, else 0",
+            "format": "addressName",
+            "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
+          { "path": "tokenAmount.amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
           {
             "path": "node.poolKey.token0",
             "label": "Pool token 0",
@@ -181,16 +228,24 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "node.sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "node.skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "node.poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "node.sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+          { "path": "node.skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+          { "path": "node.poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Swap {tokenAmount.amount}"
+        "interpolatedIntent": "Swap route node on Ekubo"
       },
       "swapAllowPartialFill((address token0, address token1, bytes32 config) poolKey, bool isToken1, int128 amount, uint96 sqrtRatioLimit, uint256 skipAhead)": {
         "intent": "Ekubo partial-fill swap",
         "fields": [
           {
+            "label": "Amount limit",
+            "value": "No minimum output for exact input or maximum input for exact output",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
+          {
             "path": "poolKey.token0",
             "label": "Pool token 0",
             "format": "addressName",
@@ -211,17 +266,24 @@
             "params": { "$ref": "$.metadata.enums.specifiedPoolToken" },
             "visible": "always"
           },
-          { "path": "amount", "label": "Specified amount", "format": "raw", "visible": "always" },
-          { "path": "sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+          { "path": "sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+          { "path": "skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Swap {amount}"
+        "interpolatedIntent": "Allow partial swap"
       },
       "swapAllowPartialFill((address token0, address token1, bytes32 config) poolKey, bool isToken1, int128 amount, uint96 sqrtRatioLimit, uint256 skipAhead, address recipient)": {
         "intent": "Ekubo partial-fill swap",
         "fields": [
           {
+            "label": "Amount limit",
+            "value": "No minimum output for exact input or maximum input for exact output",
+            "format": "raw",
+            "visible": "always"
+          },
+          {
             "path": "recipient",
             "label": "Recipient",
             "format": "addressName",
@@ -249,16 +311,24 @@
             "params": { "$ref": "$.metadata.enums.specifiedPoolToken" },
             "visible": "always"
           },
-          { "path": "amount", "label": "Specified amount", "format": "raw", "visible": "always" },
-          { "path": "sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+          { "path": "sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+          { "path": "skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Swap {amount}"
+        "interpolatedIntent": "Partial swap to {recipient}"
       },
       "swapAllowPartialFill((address token0, address token1, bytes32 config) poolKey, bytes32 params)": {
         "intent": "Ekubo partial-fill swap",
         "fields": [
+          {
+            "label": "Amount limit",
+            "value": "No minimum output for exact input or maximum input for exact output",
+            "format": "raw",
+            "visible": "always"
+          },
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
           {
             "path": "poolKey.token0",
             "label": "Pool token 0",
@@ -273,14 +343,37 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "params", "label": "Packed swap params", "format": "raw", "visible": "always" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          {
+            "path": "params.[28:29]",
+            "label": "Token 0 <128, else 1",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.sideByte" },
+            "visible": "always"
+          },
+          {
+            "path": "params.[12:13]",
+            "label": "Input <128, else out",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.amountSign" },
+            "visible": "always"
+          },
+          { "path": "params.[12:28]", "label": "Signed amount (hex)", "format": "raw", "visible": "always" },
+          { "path": "params.[0:12]", "label": "Sqrt ratio limit hex", "format": "raw", "visible": "always" },
+          { "path": "params.[28:32]", "label": "Token + skip (hex)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Ekubo partial-fill swap"
+        "interpolatedIntent": "Allow partial swap"
       },
       "swapAllowPartialFill((address token0, address token1, bytes32 config) poolKey, bytes32 params, address recipient)": {
         "intent": "Ekubo partial-fill swap",
         "fields": [
+          {
+            "label": "Amount limit",
+            "value": "No minimum output for exact input or maximum input for exact output",
+            "format": "raw",
+            "visible": "always"
+          },
           {
             "path": "recipient",
             "label": "Recipient",
@@ -302,8 +395,25 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "params", "label": "Packed swap params", "format": "raw", "visible": "always" },
-          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          {
+            "path": "params.[28:29]",
+            "label": "Token 0 <128, else 1",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.sideByte" },
+            "visible": "always"
+          },
+          {
+            "path": "params.[12:13]",
+            "label": "Input <128, else out",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.amountSign" },
+            "visible": "always"
+          },
+          { "path": "params.[12:28]", "label": "Signed amount (hex)", "format": "raw", "visible": "always" },
+          { "path": "params.[0:12]", "label": "Sqrt ratio limit hex", "format": "raw", "visible": "always" },
+          { "path": "params.[28:32]", "label": "Token + skip (hex)", "format": "raw", "visible": "always" },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
         "interpolatedIntent": "Partial swap to {recipient}"
       },
@@ -311,12 +421,20 @@
         "intent": "Ekubo route partial swap",
         "fields": [
           {
-            "path": "tokenAmount.amount",
-            "label": "Specified amount",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "tokenAmount.token" },
+            "label": "Amount limit",
+            "value": "No minimum output for exact input or maximum input for exact output",
+            "format": "raw",
             "visible": "always"
           },
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
+          {
+            "path": "tokenAmount.token",
+            "label": "1 if token1, else 0",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "tokenAmount.amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
           {
             "path": "node.poolKey.token0",
             "label": "Pool token 0",
@@ -331,93 +449,178 @@
             "params": { "types": ["token"] },
             "visible": "always"
           },
-          { "path": "node.sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "node.skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "node.poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" }
+          { "path": "node.sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+          { "path": "node.skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+          { "path": "node.poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ],
-        "interpolatedIntent": "Swap {tokenAmount.amount}"
+        "interpolatedIntent": "Allow partial swap"
       },
       "multicall(bytes[] data)": {
         "intent": "Batch router actions",
-        "fields": [{ "path": "data.[]", "label": "Action", "format": "calldata", "params": { "calleePath": "@.to" }, "visible": "always" }],
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
+        ],
         "interpolatedIntent": "Batch router actions"
       },
       "refundNativeToken()": {
-        "intent": "Refund unused native token",
-        "fields": [
-          {
-            "path": "@.from",
-            "label": "Recipient",
-            "format": "addressName",
-            "params": { "types": ["wallet", "eoa"] },
-            "visible": "always"
-          }
-        ],
-        "interpolatedIntent": "Refund unused native token"
+        "intent": "Refund native balance",
+        "fields": [{ "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }],
+        "interpolatedIntent": "Refund balance to caller"
       },
       "multihopSwap((((address token0, address token1, bytes32 config) poolKey, uint96 sqrtRatioLimit, uint256 skipAhead)[] route, (address token, int128 amount) tokenAmount) s, int256 calculatedAmountThreshold)": {
         "intent": "Multihop swap on Ekubo",
-        "interpolatedIntent": "Swap {s.tokenAmount.amount}",
+        "interpolatedIntent": "Multihop swap on Ekubo",
         "fields": [
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
           {
-            "path": "s.tokenAmount.amount",
-            "label": "Specified amount",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "s.tokenAmount.token" },
-            "visible": "always"
-          },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
-          {
-            "path": "s.route.[].poolKey.token0",
-            "label": "Route token 0",
+            "path": "s.tokenAmount.token",
+            "label": "Specified token",
             "format": "addressName",
             "params": { "types": ["token"] },
             "visible": "always"
           },
+          { "path": "s.tokenAmount.amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
           {
-            "path": "s.route.[].poolKey.token1",
-            "label": "Route token 1",
-            "format": "addressName",
-            "params": { "types": ["token"] },
-            "visible": "always"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "path": "s.route.[].poolKey.token0",
+                "label": "Route token 0",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              {
+                "path": "s.route.[].poolKey.token1",
+                "label": "Route token 1",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              { "path": "s.route.[].sqrtRatioLimit", "label": "Sqrt ratio limit", "format": "raw", "visible": "always" },
+              { "path": "s.route.[].skipAhead", "label": "Skip (low 31 bits)", "format": "raw", "visible": "always" },
+              { "path": "s.route.[].poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" }
+            ]
           },
-          { "path": "s.route.[].sqrtRatioLimit", "label": "Price limit", "format": "raw", "visible": "optional" },
-          { "path": "s.route.[].skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "s.route.[].poolKey.config", "label": "Pool config", "format": "raw", "visible": "optional" },
-          { "path": "s.route.[]", "label": "Route", "format": "raw", "visible": "never" }
+          { "path": "s.route.[]", "label": "Route", "format": "raw", "visible": "never" },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       },
       "multiMultihopSwap((((address token0, address token1, bytes32 config) poolKey, uint96 sqrtRatioLimit, uint256 skipAhead)[] route, (address token, int128 amount) tokenAmount)[] swaps, int256 calculatedAmountThreshold)": {
-        "intent": "Split multihop swap",
-        "interpolatedIntent": "Split multihop swap",
+        "intent": "Split swap (partial routes)",
+        "interpolatedIntent": "Split swap (partial routes)",
         "fields": [
+          { "label": "Recipient", "value": "Caller", "format": "raw", "visible": "always" },
           {
-            "path": "swaps.[].tokenAmount.amount",
-            "label": "Specified amounts",
-            "format": "tokenAmount",
-            "params": { "tokenPath": "swaps.[].tokenAmount.token" },
-            "visible": "always"
-          },
-          { "path": "calculatedAmountThreshold", "label": "Amount threshold", "format": "raw", "visible": "always" },
-          {
-            "path": "swaps.[].route.[].poolKey.token0",
-            "label": "Route token 0",
-            "format": "addressName",
-            "params": { "types": ["token"] },
+            "label": "Route detail",
+            "value": "First and last routes in full. Other routes show endpoints only.",
+            "format": "raw",
             "visible": "always"
           },
           {
-            "path": "swaps.[].route.[].poolKey.token1",
-            "label": "Route token 1",
-            "format": "addressName",
-            "params": { "types": ["token"] },
-            "visible": "always"
+            "iteration": "bundled",
+            "fields": [
+              {
+                "path": "swaps.[].tokenAmount.token",
+                "label": "Specified token",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              { "path": "swaps.[].tokenAmount.amount", "label": "Units (+in, -out)", "format": "raw", "visible": "always" },
+              {
+                "path": "swaps.[].route.[0].poolKey.token0",
+                "label": "First token 0",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              {
+                "path": "swaps.[].route.[0].poolKey.token1",
+                "label": "First token 1",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              { "path": "swaps.[].route.[0].sqrtRatioLimit", "label": "First sqrt bound", "format": "raw", "visible": "always" },
+              { "path": "swaps.[].route.[0].skipAhead", "label": "First skip bits", "format": "raw", "visible": "always" },
+              { "path": "swaps.[].route.[0].poolKey.config", "label": "First pool config", "format": "raw", "visible": "always" },
+              {
+                "path": "swaps.[].route.[-1].poolKey.token0",
+                "label": "Last token 0",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              {
+                "path": "swaps.[].route.[-1].poolKey.token1",
+                "label": "Last token 1",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              { "path": "swaps.[].route.[-1].sqrtRatioLimit", "label": "Last sqrt bound", "format": "raw", "visible": "always" },
+              { "path": "swaps.[].route.[-1].skipAhead", "label": "Last skip bits", "format": "raw", "visible": "always" },
+              { "path": "swaps.[].route.[-1].poolKey.config", "label": "Last pool config", "format": "raw", "visible": "always" }
+            ]
           },
-          { "path": "swaps.[].route.[].sqrtRatioLimit", "label": "Price limits", "format": "raw", "visible": "optional" },
-          { "path": "swaps.[].route.[].skipAhead", "label": "Skip ahead", "format": "raw", "visible": "optional" },
-          { "path": "swaps.[].route.[].poolKey.config", "label": "Pool configs", "format": "raw", "visible": "optional" },
+          { "path": "calculatedAmountThreshold", "label": "Min out / -max in", "format": "raw", "visible": "always" },
           { "path": "swaps.[].route.[]", "label": "Routes", "format": "raw", "visible": "never" },
-          { "path": "swaps.[]", "label": "Swaps", "format": "raw", "visible": "never" }
+          { "path": "swaps.[]", "label": "Swaps", "format": "raw", "visible": "never" },
+          {
+            "iteration": "bundled",
+            "fields": [
+              {
+                "path": "swaps.[0].route.[].poolKey.token0",
+                "label": "Route 1 token 0",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              {
+                "path": "swaps.[0].route.[].poolKey.token1",
+                "label": "Route 1 token 1",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              { "path": "swaps.[0].route.[].sqrtRatioLimit", "label": "Route 1 sqrt limit", "format": "raw", "visible": "always" },
+              { "path": "swaps.[0].route.[].skipAhead", "label": "Route 1 skip bits", "format": "raw", "visible": "always" },
+              { "path": "swaps.[0].route.[].poolKey.config", "label": "Route 1 config", "format": "raw", "visible": "always" }
+            ]
+          },
+          {
+            "iteration": "bundled",
+            "fields": [
+              {
+                "path": "swaps.[-1].route.[].poolKey.token0",
+                "label": "Last leg token 0",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              {
+                "path": "swaps.[-1].route.[].poolKey.token1",
+                "label": "Last leg token 1",
+                "format": "addressName",
+                "params": { "types": ["token"] },
+                "visible": "always"
+              },
+              { "path": "swaps.[-1].route.[].sqrtRatioLimit", "label": "Last leg sqrt limit", "format": "raw", "visible": "always" },
+              { "path": "swaps.[-1].route.[].skipAhead", "label": "Last leg skip bits", "format": "raw", "visible": "always" },
+              { "path": "swaps.[-1].route.[].poolKey.config", "label": "Last leg config", "format": "raw", "visible": "always" }
+            ]
+          },
+          { "path": "@.value", "$ref": "$.display.definitions.nativeValue", "visible": { "ifNotIn": ["0"] } }
         ]
       }
     }
