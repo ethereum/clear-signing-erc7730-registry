@@ -1,0 +1,30 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "eip712": {
+      "deployments": [{ "chainId": 42161, "address": "0x0000000000000000000000000000000000000000" }],
+      "domain": { "name": "HyperliquidSignTransaction", "version": "1" }
+    }
+  },
+  "metadata": { "owner": "Hyperliquid Labs", "info": { "url": "https://hyperliquid.xyz" } },
+  "display": {
+    "formats": {
+      "HyperliquidTransaction:ApproveAgent(string hyperliquidChain,address agentAddress,string agentName,uint64 nonce)": {
+        "intent": "Authorize API wallet",
+        "interpolatedIntent": "Allow {agentAddress} to sign Hyperliquid actions for your account",
+        "fields": [
+          {
+            "path": "agentAddress",
+            "label": "API wallet",
+            "format": "addressName",
+            "params": { "types": ["eoa"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "agentName", "label": "API wallet name", "format": "raw", "visible": "always" },
+          { "path": "hyperliquidChain", "label": "Chain", "format": "raw" },
+          { "label": "Nonce", "path": "nonce", "visible": "never" }
+        ]
+      }
+    }
+  }
+}

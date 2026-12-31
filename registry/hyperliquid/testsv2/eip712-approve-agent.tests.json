@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-approve-agent.json",
+  "tests": [
+    {
+      "description": "Hyperliquid approve API wallet - named, with an expiry",
+      "data": {
+        "domain": {
+          "name": "HyperliquidSignTransaction",
+          "version": "1",
+          "chainId": 42161,
+          "verifyingContract": "0x0000000000000000000000000000000000000000"
+        },
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "HyperliquidTransaction:ApproveAgent": [
+            {
+              "name": "hyperliquidChain",
+              "type": "string"
+            },
+            {
+              "name": "agentAddress",
+              "type": "address"
+            },
+            {
+              "name": "agentName",
+              "type": "string"
+            },
+            {
+              "name": "nonce",
+              "type": "uint64"
+            }
+          ]
+        },
+        "primaryType": "HyperliquidTransaction:ApproveAgent",
+        "message": {
+          "hyperliquidChain": "Mainnet",
+          "agentAddress": "0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784",
+          "agentName": "trading valid_until 1782000000000",
+          "nonce": 1773826878818
+        }
+      },
+      "expected": {
+        "intent": "Authorize API wallet",
+        "interpolatedIntent": "Allow 0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784 to sign Hyperliquid actions for your account",
+        "owner": "Hyperliquid Labs",
+        "fields": [
+          {
+            "label": "API wallet",
+            "value": "0x110cdBba7FE6434Ec4CE3464CC523942ad6Fb784"
+          },
+          {
+            "label": "API wallet name",
+            "value": "trading valid_until 1782000000000"
+          },
+          {
+            "label": "Chain",
+            "value": "Mainnet"
+          }
+        ]
+      }
+    }
+  ]
+}
