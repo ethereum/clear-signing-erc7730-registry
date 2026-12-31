@@ -1,0 +1,200 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-ReceiveWithAuthorization-USDC.json",
+  "dataProvider": {
+    "tokens": {
+      "0x29219dd400f2bf60e5a23d13be72b486d4038894": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USDC"
+      },
+      "0xceba9300f2b948710d2653dd7b07f33a8b32118c": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USDC"
+      }
+    }
+  },
+  "tests": [
+    {
+      "description": "Sonic - authorize a contract to receive 42 USDC, valid at once for one hour",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "ReceiveWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "primaryType": "ReceiveWithAuthorization",
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": 146,
+          "verifyingContract": "0x29219dd400f2Bf60E5a23d13Be72B486D4038894"
+        },
+        "message": {
+          "from": "0x4f8B1a6c2d7e3f9A0b5c6d7E8f9A0b1C2d3E4f5a",
+          "to": "0x8A3D5b7c9e1F2A4b6c8d0E2F4a6B8C0d2E4F6A8B",
+          "value": "42000000",
+          "validAfter": "0",
+          "validBefore": "1798765200",
+          "nonce": "0x7d2c4f9e1a3b5c7d9e0f2a4b6c8d0e1f3a5b7c9d1e2f4a6b8c0d2e3f5a7b9c1d"
+        }
+      },
+      "expected": {
+        "intent": "Authorize USDC transfer",
+        "owner": "Circle Internet Financial",
+        "fields": [
+          {
+            "label": "From",
+            "value": "0x4f8B1a6c2d7e3f9A0b5c6d7E8f9A0b1C2d3E4f5a"
+          },
+          {
+            "label": "To",
+            "value": "0x8A3D5b7c9e1F2A4b6c8d0E2F4a6B8C0d2E4F6A8B"
+          },
+          {
+            "label": "Amount",
+            "value": "42 USDC"
+          },
+          {
+            "label": "Valid before",
+            "value": "2027-01-01 01:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "description": "Celo - authorize a contract to receive 7.25 USDC in a set window",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "ReceiveWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "primaryType": "ReceiveWithAuthorization",
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": 42220,
+          "verifyingContract": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C"
+        },
+        "message": {
+          "from": "0x2B4D6F8A0C2e4A6B8D0F2B4d6f8a0c2e4a6B8d0f",
+          "to": "0x9c1e3A5b7d9f1B3c5E7a9C1E3a5b7d9f1B3C5E7a",
+          "value": "7250000",
+          "validAfter": "1798761600",
+          "validBefore": "1798765200",
+          "nonce": "0x0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9"
+        }
+      },
+      "expected": {
+        "intent": "Authorize USDC transfer",
+        "owner": "Circle Internet Financial",
+        "fields": [
+          {
+            "label": "From",
+            "value": "0x2B4D6F8A0C2e4A6B8D0F2B4d6f8a0c2e4a6B8d0f"
+          },
+          {
+            "label": "To",
+            "value": "0x9c1e3A5b7d9f1B3c5E7a9C1E3a5b7d9f1B3C5E7a"
+          },
+          {
+            "label": "Amount",
+            "value": "7.25 USDC"
+          },
+          {
+            "label": "Valid after",
+            "value": "2027-01-01 00:00:00Z"
+          },
+          {
+            "label": "Valid before",
+            "value": "2027-01-01 01:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}
