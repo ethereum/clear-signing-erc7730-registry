@@ -1,0 +1,98 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Manual Pool Booster",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 10, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 56, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 100, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 130, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 137, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 143, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 480, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 1301, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 4326, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 4663, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 4801, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 6343, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 8453, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 11124, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 42161, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 46630, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 57073, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 80002, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 84532, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 99901, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 421614, "address": "0x2837CBf79320dfDaeFCB85CcFEaDf88dD1aBaa5F" },
+        { "chainId": 421614, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 560048, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 763373, "address": "0xddb1758118F65e13a91497015B8cB26801402761" },
+        { "chainId": 11155420, "address": "0xddb1758118F65e13a91497015B8cB26801402761" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Manual Pool Booster" },
+  "display": {
+    "formats": {
+      "boost((address token0, address token1, bytes32 config) poolKey, uint64 startTime, uint64 endTime, uint112 rate0, uint112 rate1)": {
+        "intent": "Boost pool rewards",
+        "interpolatedIntent": "Boost pool rewards",
+        "fields": [
+          {
+            "path": "poolKey.token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          {
+            "path": "poolKey.token1",
+            "label": "Token 1",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "poolKey.config", "label": "Pool config", "format": "raw", "visible": "always" },
+          { "path": "startTime", "label": "Start time", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          { "path": "endTime", "label": "End time", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "rate0",
+            "label": "Token 0 base units/s",
+            "format": "unit",
+            "params": { "base": " / 2^32", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "rate1",
+            "label": "Token 1 base units/s",
+            "format": "unit",
+            "params": { "base": " / 2^32", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "refundNativeToken()": {
+        "intent": "Refund native balance",
+        "interpolatedIntent": "Refund balance to caller",
+        "fields": [{ "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch pool boost actions",
+        "interpolatedIntent": "Batch pool boost actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      }
+    }
+  }
+}

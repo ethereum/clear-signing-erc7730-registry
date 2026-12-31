@@ -1,0 +1,221 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "Ekubo Revenue Buybacks",
+    "contract": { "deployments": [{ "chainId": 1, "address": "0x7CA5F67ee6025A4d433ca0595889c76CC960C48A" }] }
+  },
+  "metadata": { "owner": "Ekubo Protocol", "contractName": "Ekubo Revenue Buybacks" },
+  "display": {
+    "formats": {
+      "withdrawProtocolFees(address token0, address token1)": {
+        "intent": "Move fees to buybacks",
+        "interpolatedIntent": "Move fees to buybacks",
+        "fields": [
+          {
+            "path": "token0",
+            "label": "Token 0 (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "path": "token1", "label": "Token 1", "format": "addressName", "params": { "types": ["token"] }, "visible": "always" },
+          {
+            "path": "@.to",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "label": "Amount",
+            "value": "Available fees less one base unit per nonempty balance",
+            "format": "raw",
+            "visible": "always"
+          }
+        ]
+      },
+      "roll(address token)": {
+        "intent": "Use funds for EKUBO buyback",
+        "interpolatedIntent": "Use funds for EKUBO buyback",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Pays from balance",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "token",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "label": "Buy EKUBO", "value": "0x04C46E830Bb56ce22735d5d8Fc9CB90309317d0f", "format": "raw", "visible": "always" },
+          { "label": "Funding", "value": "Place or add to a time-weighted order if configured", "format": "raw", "visible": "always" }
+        ]
+      },
+      "collect(address token, uint64 fee, uint64 endTime)": {
+        "intent": "Collect EKUBO for owner",
+        "interpolatedIntent": "Collect EKUBO for owner",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "label": "Buy EKUBO", "value": "0x04C46E830Bb56ce22735d5d8Fc9CB90309317d0f", "format": "raw", "visible": "always" },
+          { "path": "fee", "label": "Pool fee", "format": "unit", "params": { "base": " / 2^64", "decimals": 0 }, "visible": "always" },
+          {
+            "path": "endTime",
+            "label": "Order end (Unix)",
+            "format": "unit",
+            "params": { "base": " s", "decimals": 0 },
+            "visible": "always"
+          },
+          { "label": "Pays EKUBO to", "value": "Current buyback contract owner", "format": "raw", "visible": "always" }
+        ]
+      },
+      "configure(address token, uint32 targetOrderDuration, uint32 minOrderDuration, uint64 fee)": {
+        "intent": "Configure EKUBO buyback",
+        "interpolatedIntent": "Configure EKUBO buyback",
+        "fields": [
+          {
+            "path": "token",
+            "label": "Sell (0x0 native)",
+            "format": "addressName",
+            "params": { "types": ["token"] },
+            "visible": "always"
+          },
+          { "label": "Buy EKUBO", "value": "0x04C46E830Bb56ce22735d5d8Fc9CB90309317d0f", "format": "raw", "visible": "always" },
+          {
+            "path": "targetOrderDuration",
+            "label": "Target duration",
+            "format": "unit",
+            "params": { "base": " s", "decimals": 0 },
+            "visible": "always"
+          },
+          {
+            "path": "minOrderDuration",
+            "label": "Minimum duration",
+            "format": "unit",
+            "params": { "base": " s", "decimals": 0 },
+            "visible": "always"
+          },
+          { "path": "fee", "label": "Pool fee", "format": "unit", "params": { "base": " / 2^64", "decimals": 0 }, "visible": "always" },
+          { "label": "Disabled when", "value": "Both durations are zero", "format": "raw", "visible": "always" }
+        ]
+      },
+      "call(address target, uint256 value, bytes data)": {
+        "intent": "Call with buyback funds",
+        "interpolatedIntent": "Call with buyback funds",
+        "fields": [
+          {
+            "path": "@.to",
+            "label": "Executing contract",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "target",
+            "label": "Call target",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "value", "label": "From contract funds", "format": "amount", "visible": "always" },
+          {
+            "path": "data",
+            "label": "Contract call",
+            "format": "calldata",
+            "params": { "calleePath": "target", "amountPath": "value", "spenderPath": "@.to" },
+            "visible": { "ifNotIn": ["0x"] }
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch buyback actions",
+        "interpolatedIntent": "Batch buyback actions",
+        "fields": [
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value", "spenderPath": "@.from" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "transferOwnership(address newOwner)": {
+        "intent": "Transfer contract ownership",
+        "interpolatedIntent": "Transfer contract ownership",
+        "fields": [
+          {
+            "path": "newOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "renounceOwnership()": {
+        "intent": "Renounce contract ownership",
+        "interpolatedIntent": "Renounce contract ownership",
+        "fields": [
+          { "label": "Warning", "value": "Permanently removes the owner and owner-only access", "format": "raw", "visible": "always" },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "requestOwnershipHandover()": {
+        "intent": "Request ownership handover",
+        "interpolatedIntent": "Request ownership handover",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Proposed owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "cancelOwnershipHandover()": {
+        "intent": "Cancel ownership request",
+        "interpolatedIntent": "Cancel ownership request",
+        "fields": [
+          {
+            "path": "@.from",
+            "label": "Proposed owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      },
+      "completeOwnershipHandover(address pendingOwner)": {
+        "intent": "Complete ownership handover",
+        "interpolatedIntent": "Complete ownership handover",
+        "fields": [
+          {
+            "path": "pendingOwner",
+            "label": "New owner",
+            "format": "addressName",
+            "params": { "types": ["wallet", "eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Transaction value", "format": "amount", "visible": { "ifNotIn": ["0"] } }
+        ]
+      }
+    }
+  }
+}
