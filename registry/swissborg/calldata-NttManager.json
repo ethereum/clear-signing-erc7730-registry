@@ -27,7 +27,7 @@
       "transfer(uint256 amount, uint16 recipientChain, bytes32 recipient)": {
         "$id": "transfer",
         "intent": "Bridge BORG",
-        "interpolatedIntent": "Bridge {#.amount} BORG",
+        "interpolatedIntent": "Bridge {#.amount} to {#.recipientChain}",
         "fields": [
           {
             "$id": "amount",
@@ -51,13 +51,14 @@
             "format": "raw",
             "path": "#.recipient",
             "visible": "always"
-          }
+          },
+          { "$id": "relayingFee", "label": "Relaying Fee", "path": "@.value", "format": "amount", "visible": "always" }
         ]
       },
       "transfer(uint256 amount, uint16 recipientChain, bytes32 recipient, bytes32 refundAddress, bool shouldQueue, bytes transceiverInstructions)": {
         "$id": "transfer2",
         "intent": "Bridge BORG",
-        "interpolatedIntent": "Bridge {#.amount} BORG",
+        "interpolatedIntent": "Bridge {#.amount} to {#.recipientChain}",
         "fields": [
           {
             "$id": "amount",
@@ -85,7 +86,7 @@
           { "$id": "refundAddress", "label": "Refund Address", "format": "raw", "path": "#.refundAddress" },
           { "$id": "shouldQueue", "label": "Should Queue", "format": "raw", "path": "#.shouldQueue" },
           { "$id": "transceiverInstructions", "label": "Instructions", "format": "raw", "path": "#.transceiverInstructions" },
-          { "$id": "relayingFee", "label": "Relaying Fee", "path": "@.value", "format": "amount", "visible": "optional" }
+          { "$id": "relayingFee", "label": "Relaying Fee", "path": "@.value", "format": "amount", "visible": "always" }
         ]
       }
     }
