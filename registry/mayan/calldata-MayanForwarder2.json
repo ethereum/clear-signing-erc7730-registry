@@ -1,0 +1,204 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "common-Mayan.json",
+  "context": {
+    "$id": "MayanForwarder2",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 10, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 56, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 137, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 146, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 8453, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 42161, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 43114, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" },
+        { "chainId": 59144, "address": "0x337685fdaB40D39bd02028545a4FfA7D287cC3E2" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Mayan Finance", "info": { "url": "https://mayan.finance" }, "contractName": "MayanForwarder2" },
+  "display": {
+    "formats": {
+      "forwardEth(address mayanProtocol,bytes protocolData)": {
+        "$id": "forwardEth",
+        "intent": "Forward native via Mayan",
+        "interpolatedIntent": "Forward {@.value} to {mayanProtocol}",
+        "fields": [
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          {
+            "path": "mayanProtocol",
+            "label": "Mayan protocol",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "protocolData",
+            "label": "Bridge call",
+            "format": "calldata",
+            "params": { "calleePath": "mayanProtocol", "amountPath": "@.value", "spenderPath": "@.to" },
+            "visible": "always"
+          }
+        ]
+      },
+      "forwardERC20(address tokenIn,uint256 amountIn,(uint256 value,uint256 deadline,uint8 v,bytes32 r,bytes32 s) permitParams,address mayanProtocol,bytes protocolData)": {
+        "$id": "forwardERC20",
+        "intent": "Forward tokens via Mayan",
+        "interpolatedIntent": "Forward {amountIn} and {@.value} to {mayanProtocol}",
+        "fields": [
+          {
+            "path": "amountIn",
+            "label": "Amount taken",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": "always"
+          },
+          {
+            "path": "permitParams.value",
+            "label": "Permit allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "tokenIn",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "permitParams.deadline",
+            "label": "Permit deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": [0] }
+          },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          {
+            "path": "mayanProtocol",
+            "label": "Mayan protocol",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "protocolData",
+            "label": "Bridge call",
+            "format": "calldata",
+            "params": { "calleePath": "mayanProtocol", "amountPath": "@.value", "spenderPath": "@.to" },
+            "visible": "always"
+          },
+          { "path": "tokenIn", "label": "Token in", "visible": "never" },
+          { "path": "permitParams.v", "label": "Permit v", "visible": "never" },
+          { "path": "permitParams.r", "label": "Permit r", "visible": "never" },
+          { "path": "permitParams.s", "label": "Permit s", "visible": "never" }
+        ]
+      },
+      "swapAndForwardEth(uint256 amountIn,address swapProtocol,bytes swapData,address middleToken,uint256 minMiddleAmount,address mayanProtocol,bytes mayanData)": {
+        "$id": "swapAndForwardEth",
+        "intent": "Swap native and bridge",
+        "interpolatedIntent": "Send {@.value}, swap {amountIn} for at least {minMiddleAmount} and bridge via Mayan",
+        "fields": [
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          { "path": "amountIn", "label": "Amount to swap", "format": "amount", "visible": "always" },
+          {
+            "path": "minMiddleAmount",
+            "label": "Min. swap output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "middleToken" },
+            "visible": "always"
+          },
+          {
+            "path": "swapProtocol",
+            "label": "Swap router",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "swapData", "label": "Swap calldata", "format": "raw", "visible": "always" },
+          {
+            "path": "mayanProtocol",
+            "label": "Mayan protocol",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "mayanData",
+            "label": "Bridge call (est.)",
+            "format": "calldata",
+            "params": { "calleePath": "mayanProtocol", "spenderPath": "@.to" },
+            "visible": "always"
+          },
+          { "path": "middleToken", "label": "Middle token", "visible": "never" }
+        ]
+      },
+      "swapAndForwardERC20(address tokenIn,uint256 amountIn,(uint256 value,uint256 deadline,uint8 v,bytes32 r,bytes32 s) permitParams,address swapProtocol,bytes swapData,address middleToken,uint256 minMiddleAmount,address mayanProtocol,bytes mayanData)": {
+        "$id": "swapAndForwardERC20",
+        "intent": "Swap tokens and bridge",
+        "interpolatedIntent": "Swap {amountIn} for at least {minMiddleAmount} and bridge via Mayan (sending {@.value})",
+        "fields": [
+          {
+            "path": "amountIn",
+            "label": "Amount taken",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": "always"
+          },
+          {
+            "path": "permitParams.value",
+            "label": "Permit allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "tokenIn",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "permitParams.deadline",
+            "label": "Permit deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": { "ifNotIn": [0] }
+          },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          {
+            "path": "minMiddleAmount",
+            "label": "Min. swap output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "middleToken", "nativeCurrencyAddress": "$.metadata.constants.addressAsNull" },
+            "visible": "always"
+          },
+          {
+            "path": "swapProtocol",
+            "label": "Swap router",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "swapData", "label": "Swap calldata", "format": "raw", "visible": "always" },
+          {
+            "path": "mayanProtocol",
+            "label": "Mayan protocol",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "mayanData",
+            "label": "Bridge call (est.)",
+            "format": "calldata",
+            "params": { "calleePath": "mayanProtocol", "spenderPath": "@.to" },
+            "visible": "always"
+          },
+          { "path": "tokenIn", "label": "Token in", "visible": "never" },
+          { "path": "middleToken", "label": "Middle token", "visible": "never" },
+          { "path": "permitParams.v", "label": "Permit v", "visible": "never" },
+          { "path": "permitParams.r", "label": "Permit r", "visible": "never" },
+          { "path": "permitParams.s", "label": "Permit s", "visible": "never" }
+        ]
+      }
+    }
+  }
+}
