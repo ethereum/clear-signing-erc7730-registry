@@ -17,7 +17,7 @@
         "fields": [
           {
             "path": "params.amountIn",
-            "label": "Send",
+            "label": "Send (0=router bal.)",
             "format": "tokenAmount",
             "params": { "tokenPath": "params.tokenIn" },
             "visible": "always"
@@ -38,12 +38,17 @@
           },
           {
             "path": "params.recipient",
-            "label": "Beneficiary",
+            "label": "Recipient (2=router)",
             "format": "addressName",
-            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000001"]
+            },
             "visible": "always"
           },
-          { "path": "params.sqrtPriceLimitX96", "label": "Price Limit", "format": "raw", "visible": { "mustMatch": [0] } }
+          { "path": "params.sqrtPriceLimitX96", "label": "Price Limit", "format": "raw", "visible": { "mustMatch": [0] } },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
         ]
       },
       "exactOutputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountOut, uint256 amountInMaximum, uint160 sqrtPriceLimitX96) params)": {
@@ -69,25 +74,35 @@
           { "path": "params.fee", "label": "Uniswap fee", "format": "unit", "params": { "decimals": 4, "base": "%", "prefix": false } },
           {
             "path": "params.recipient",
-            "label": "Beneficiary",
+            "label": "Recipient (2=router)",
             "format": "addressName",
-            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] }
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000001"]
+            }
           },
-          { "path": "params.sqrtPriceLimitX96", "label": "Price Limit", "format": "raw", "visible": { "mustMatch": [0] } }
+          { "path": "params.sqrtPriceLimitX96", "label": "Price Limit", "format": "raw", "visible": { "mustMatch": [0] } },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
         ]
       },
       "swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to)": {
         "$id": "swapExactTokensForTokens",
         "intent": "Swap",
         "fields": [
-          { "path": "amountIn", "label": "Amount to Send", "format": "tokenAmount", "params": { "tokenPath": "path.[0]" } },
+          { "path": "amountIn", "label": "Send (0=router bal.)", "format": "tokenAmount", "params": { "tokenPath": "path.[0]" } },
           { "path": "amountOutMin", "label": "Minimum to Receive", "format": "tokenAmount", "params": { "tokenPath": "path.[-1]" } },
           {
             "path": "to",
-            "label": "Recipient",
+            "label": "Recipient (2=router)",
             "format": "addressName",
-            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] }
-          }
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000001"]
+            }
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
         ]
       },
       "swapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, address[] path, address to)": {
@@ -107,14 +122,15 @@
           },
           {
             "path": "to",
-            "label": "Recipient",
+            "label": "Recipient (2=router)",
             "format": "addressName",
             "params": {
               "types": ["eoa", "contract"],
               "sources": ["local", "ens"],
               "senderAddress": ["0x0000000000000000000000000000000000000001"]
             }
-          }
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
         ]
       },
       "multicall(uint256 deadline,bytes[] data)": {
@@ -177,7 +193,7 @@
             "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
         ]
       },
       "unwrapWETH9(uint256 amountMinimum)": {
@@ -186,7 +202,7 @@
         "interpolatedIntent": "Unwrap at least {amountMinimum} of router WETH to you",
         "fields": [
           { "path": "amountMinimum", "label": "Minimum to unwrap", "format": "amount", "visible": "always" },
-          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
         ]
       },
       "sweepToken(address token,uint256 amountMinimum,address recipient)": {
@@ -208,7 +224,7 @@
             "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
             "visible": "always"
           },
-          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
           { "path": "token", "label": "Token", "visible": "never" }
         ]
       },
@@ -224,7 +240,7 @@
             "params": { "tokenPath": "token" },
             "visible": "always"
           },
-          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
           { "path": "token", "label": "Token", "visible": "never" }
         ]
       },
@@ -232,15 +248,250 @@
         "$id": "refundETH",
         "intent": "Refund leftover ETH",
         "interpolatedIntent": "Send leftover ETH held by router to you (sending {@.value})",
-        "fields": [{ "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }]
+        "fields": [{ "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }]
       },
       "wrapETH(uint256 value)": {
         "$id": "wrapETH",
-        "intent": "Wrap ETH to WETH",
+        "intent": "Wrap ETH into router WETH",
         "interpolatedIntent": "Wrap {value} into WETH held by router (sending {@.value})",
         "fields": [
           { "path": "value", "label": "Amount to wrap", "format": "amount", "visible": "always" },
-          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
+        ]
+      },
+      "exactInput((bytes path,address recipient,uint256 amountIn,uint256 amountOutMinimum) params)": {
+        "$id": "exactInput",
+        "intent": "Multi-hop swap",
+        "fields": [
+          {
+            "path": "params.amountIn",
+            "label": "Send (0=router bal.)",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "params.path.[0:20]" },
+            "visible": "always"
+          },
+          {
+            "path": "params.amountOutMinimum",
+            "label": "Minimum to Receive",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "params.path.[-20:]" },
+            "visible": "always"
+          },
+          {
+            "path": "params.recipient",
+            "label": "Recipient (2=router)",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000001"]
+            },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "params.path", "label": "Path", "visible": "never" }
+        ]
+      },
+      "exactOutput((bytes path,address recipient,uint256 amountOut,uint256 amountInMaximum) params)": {
+        "$id": "exactOutput",
+        "intent": "Multi-hop swap",
+        "fields": [
+          {
+            "path": "params.amountInMaximum",
+            "label": "Maximum Amount In",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "params.path.[-20:]",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": "always"
+          },
+          {
+            "path": "params.amountOut",
+            "label": "Amount to Receive",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "params.path.[0:20]" },
+            "visible": "always"
+          },
+          {
+            "path": "params.recipient",
+            "label": "Recipient (2=router)",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000001"]
+            },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "params.path", "label": "Path", "visible": "never" }
+        ]
+      },
+      "pull(address token,uint256 value)": {
+        "$id": "pull",
+        "intent": "Pull tokens into router",
+        "fields": [
+          {
+            "path": "value",
+            "label": "Amount to pull",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" }
+        ]
+      },
+      "unwrapWETH9WithFee(uint256 amountMinimum,address recipient,uint256 feeBips,address feeRecipient)": {
+        "$id": "unwrapWETH9WithFeeToRecipient",
+        "intent": "Unwrap WETH with fee",
+        "fields": [
+          { "path": "amountMinimum", "label": "Minimum before fee", "format": "amount", "visible": "always" },
+          { "path": "feeBips", "label": "Fee", "format": "unit", "params": { "base": "%", "decimals": 2 }, "visible": "always" },
+          {
+            "path": "feeRecipient",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
+        ]
+      },
+      "unwrapWETH9WithFee(uint256 amountMinimum,uint256 feeBips,address feeRecipient)": {
+        "$id": "unwrapWETH9WithFee",
+        "intent": "Unwrap WETH with fee",
+        "fields": [
+          { "path": "amountMinimum", "label": "Minimum before fee", "format": "amount", "visible": "always" },
+          { "path": "feeBips", "label": "Fee", "format": "unit", "params": { "base": "%", "decimals": 2 }, "visible": "always" },
+          {
+            "path": "feeRecipient",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" }
+        ]
+      },
+      "sweepTokenWithFee(address token,uint256 amountMinimum,address recipient,uint256 feeBips,address feeRecipient)": {
+        "$id": "sweepTokenWithFeeToRecipient",
+        "intent": "Sweep tokens with fee",
+        "fields": [
+          {
+            "path": "amountMinimum",
+            "label": "Minimum before fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token" },
+            "visible": "always"
+          },
+          { "path": "feeBips", "label": "Fee", "format": "unit", "params": { "base": "%", "decimals": 2 }, "visible": "always" },
+          {
+            "path": "feeRecipient",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" }
+        ]
+      },
+      "sweepTokenWithFee(address token,uint256 amountMinimum,uint256 feeBips,address feeRecipient)": {
+        "$id": "sweepTokenWithFee",
+        "intent": "Sweep tokens with fee",
+        "fields": [
+          {
+            "path": "amountMinimum",
+            "label": "Minimum before fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token" },
+            "visible": "always"
+          },
+          { "path": "feeBips", "label": "Fee", "format": "unit", "params": { "base": "%", "decimals": 2 }, "visible": "always" },
+          {
+            "path": "feeRecipient",
+            "label": "Fee recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" }
+        ]
+      },
+      "selfPermit(address token,uint256 value,uint256 deadline,uint8 v,bytes32 r,bytes32 s)": {
+        "$id": "selfPermit",
+        "intent": "Permit router to spend",
+        "fields": [
+          {
+            "path": "value",
+            "label": "Permit allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "token",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": "always"
+          },
+          {
+            "path": "deadline",
+            "label": "Permit deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" },
+          { "path": "v", "label": "v", "visible": "never" },
+          { "path": "r", "label": "r", "visible": "never" },
+          { "path": "s", "label": "s", "visible": "never" }
+        ]
+      },
+      "selfPermitIfNecessary(address token,uint256 value,uint256 deadline,uint8 v,bytes32 r,bytes32 s)": {
+        "$id": "selfPermitIfNecessary",
+        "intent": "Permit router to spend",
+        "fields": [
+          {
+            "path": "value",
+            "label": "Permit allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "token",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": "always"
+          },
+          {
+            "path": "deadline",
+            "label": "Permit deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" },
+          { "path": "v", "label": "v", "visible": "never" },
+          { "path": "r", "label": "r", "visible": "never" },
+          { "path": "s", "label": "s", "visible": "never" }
         ]
       }
     }
