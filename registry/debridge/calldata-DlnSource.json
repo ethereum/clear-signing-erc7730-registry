@@ -1,0 +1,187 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": { "contract": { "deployments": [{ "chainId": 1, "address": "0xeF4fB24aD0916217251F553c0596F8Edc630EB66" }] } },
+  "metadata": {
+    "owner": "deBridge",
+    "contractName": "DlnSource",
+    "info": { "url": "https://debridge.finance/" },
+    "enums": {
+      "debridgeChain": {
+        "1": "Ethereum",
+        "10": "Optimism",
+        "56": "BNB Smart Chain",
+        "137": "Polygon",
+        "250": "Fantom",
+        "8453": "Base",
+        "42161": "Arbitrum One",
+        "43114": "Avalanche",
+        "59144": "Linea",
+        "7565164": "Solana",
+        "100000001": "Neon",
+        "100000002": "Gnosis",
+        "100000004": "Metis",
+        "100000005": "Bitrock",
+        "100000006": "CrossFi",
+        "100000010": "Cronos zkEVM",
+        "100000013": "Story",
+        "100000014": "Sonic",
+        "100000015": "Zircuit",
+        "100000017": "Abstract",
+        "100000020": "Berachain",
+        "100000022": "HyperEVM",
+        "100000023": "Plume",
+        "100000024": "Sophon",
+        "100000025": "Sei",
+        "100000026": "Tron",
+        "100000027": "Plasma",
+        "100000028": "Monad",
+        "100000029": "MegaETH",
+        "100000030": "Flow EVM"
+      }
+    }
+  },
+  "display": {
+    "formats": {
+      "createOrder((address giveTokenAddress,uint256 giveAmount,bytes takeTokenAddress,uint256 takeAmount,uint256 takeChainId,bytes receiverDst,address givePatchAuthoritySrc,bytes orderAuthorityAddressDst,bytes allowedTakerDst,bytes externalCall,bytes allowedCancelBeneficiarySrc) _orderCreation,bytes _affiliateFee,uint32 _referralCode,bytes _permitEnvelope)": {
+        "intent": "Create DLN bridge order",
+        "fields": [
+          {
+            "path": "_orderCreation.giveAmount",
+            "label": "Give Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_orderCreation.giveTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Tx Native Value", "format": "amount" },
+          {
+            "path": "_orderCreation.takeChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.debridgeChain" }
+          },
+          {
+            "path": "_orderCreation.takeAmount",
+            "label": "Receive Amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "_orderCreation.takeTokenAddress",
+              "chainIdPath": "#._orderCreation.takeChainId",
+              "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000"
+            }
+          },
+          { "path": "_orderCreation.takeTokenAddress", "label": "Receive Token", "format": "raw" },
+          { "path": "_orderCreation.receiverDst", "label": "Recipient", "format": "raw" },
+          { "path": "_orderCreation.orderAuthorityAddressDst", "label": "Can Cancel/Patch Dst", "format": "raw" },
+          {
+            "path": "_orderCreation.allowedCancelBeneficiarySrc",
+            "label": "Cancel Refund To",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x"] }
+          },
+          { "path": "_orderCreation.externalCall", "label": "Dst External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "_affiliateFee.[20:52]",
+            "label": "Affiliate Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_orderCreation.giveTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" },
+            "visible": { "ifNotIn": [0, "0x"] }
+          },
+          {
+            "path": "_affiliateFee.[0:20]",
+            "label": "Affiliate Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": { "ifNotIn": ["0x", "0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "_permitEnvelope.[0:32]",
+            "label": "Permit Allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "_orderCreation.giveTokenAddress",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": { "ifNotIn": [0, "0x"] }
+          },
+          { "path": "_permitEnvelope.[32:64]", "label": "Permit Deadline", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope.[64:]", "label": "Permit Signature", "visible": "never" },
+          { "path": "_orderCreation.giveTokenAddress", "label": "Give Token", "visible": "never" },
+          { "path": "_orderCreation.givePatchAuthoritySrc", "label": "Deprecated Authority", "visible": "never" },
+          { "path": "_orderCreation.allowedTakerDst", "label": "Allowed Taker", "visible": "never" },
+          { "path": "_referralCode", "label": "Referral Code", "visible": "never" }
+        ]
+      },
+      "createSaltedOrder((address giveTokenAddress,uint256 giveAmount,bytes takeTokenAddress,uint256 takeAmount,uint256 takeChainId,bytes receiverDst,address givePatchAuthoritySrc,bytes orderAuthorityAddressDst,bytes allowedTakerDst,bytes externalCall,bytes allowedCancelBeneficiarySrc) _orderCreation,uint64 _salt,bytes _affiliateFee,uint32 _referralCode,bytes _permitEnvelope,bytes _metadata)": {
+        "intent": "Create DLN bridge order",
+        "fields": [
+          {
+            "path": "_orderCreation.giveAmount",
+            "label": "Give Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_orderCreation.giveTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Tx Native Value", "format": "amount" },
+          {
+            "path": "_orderCreation.takeChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.debridgeChain" }
+          },
+          {
+            "path": "_orderCreation.takeAmount",
+            "label": "Receive Amount",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "_orderCreation.takeTokenAddress",
+              "chainIdPath": "#._orderCreation.takeChainId",
+              "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000"
+            }
+          },
+          { "path": "_orderCreation.takeTokenAddress", "label": "Receive Token", "format": "raw" },
+          { "path": "_orderCreation.receiverDst", "label": "Recipient", "format": "raw" },
+          { "path": "_orderCreation.orderAuthorityAddressDst", "label": "Can Cancel/Patch Dst", "format": "raw" },
+          {
+            "path": "_orderCreation.allowedCancelBeneficiarySrc",
+            "label": "Cancel Refund To",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x"] }
+          },
+          { "path": "_orderCreation.externalCall", "label": "Dst External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "_affiliateFee.[20:52]",
+            "label": "Affiliate Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_orderCreation.giveTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" },
+            "visible": { "ifNotIn": [0, "0x"] }
+          },
+          {
+            "path": "_affiliateFee.[0:20]",
+            "label": "Affiliate Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": { "ifNotIn": ["0x", "0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "_permitEnvelope.[0:32]",
+            "label": "Permit Allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "_orderCreation.giveTokenAddress",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": { "ifNotIn": [0, "0x"] }
+          },
+          { "path": "_permitEnvelope.[32:64]", "label": "Permit Deadline", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope.[64:]", "label": "Permit Signature", "visible": "never" },
+          { "path": "_orderCreation.giveTokenAddress", "label": "Give Token", "visible": "never" },
+          { "path": "_orderCreation.givePatchAuthoritySrc", "label": "Deprecated Authority", "visible": "never" },
+          { "path": "_orderCreation.allowedTakerDst", "label": "Allowed Taker", "visible": "never" },
+          { "path": "_referralCode", "label": "Referral Code", "visible": "never" },
+          { "path": "_salt", "label": "Salt", "visible": "never" },
+          { "path": "_metadata", "label": "Metadata", "visible": "never" }
+        ]
+      }
+    }
+  }
+}
