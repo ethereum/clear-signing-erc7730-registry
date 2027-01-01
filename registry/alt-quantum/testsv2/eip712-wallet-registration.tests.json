@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../eip712-wallet-registration.json",
+  "tests": [
+    {
+      "description": "Payout wallet registration using synthetic data",
+      "data": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "Registration": [
+            {
+              "name": "referenceId",
+              "type": "bytes32"
+            },
+            {
+              "name": "wallet",
+              "type": "address"
+            },
+            {
+              "name": "documentSha256",
+              "type": "bytes32"
+            },
+            {
+              "name": "deadline",
+              "type": "uint256"
+            }
+          ]
+        },
+        "primaryType": "Registration",
+        "domain": {
+          "name": "ReferencedSettlement",
+          "version": "1",
+          "chainId": 1,
+          "verifyingContract": "0x1B2F844460A0b849cC06146E767eC2d18Cefe65c"
+        },
+        "message": {
+          "referenceId": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "wallet": "0x0000000000000000000000000000000000000001",
+          "documentSha256": "0x2222222222222222222222222222222222222222222222222222222222222222",
+          "deadline": "1893456000"
+        }
+      },
+      "expected": {
+        "intent": "Authorize payout wallet registration",
+        "owner": "Institutional Paymaster Platform",
+        "fields": [
+          {
+            "label": "Payout wallet",
+            "value": "0x0000000000000000000000000000000000000001"
+          },
+          {
+            "label": "Registration reference",
+            "value": "0x1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          {
+            "label": "Authorization fingerprint",
+            "value": "0x2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          {
+            "label": "Signature expiration",
+            "value": "2030-01-01 00:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}
