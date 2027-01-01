@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../specs/erc7730-tests-v2.schema.json",
+  "descriptor": "../calldata-MonoChainSwap.json",
+  "dataProvider": {
+    "tokens": {
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+        "symbol": "WETH",
+        "decimals": 18,
+        "name": "Wrapped Ether"
+      },
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USD Coin"
+      },
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": {
+        "symbol": "USDT",
+        "decimals": 6,
+        "name": "Tether USD"
+      },
+      "0xbe0ed4138121ecfc5c0e56b40517da27e6c5226b": {
+        "symbol": "ATH",
+        "decimals": 18,
+        "name": "Aethir Token"
+      }
+    }
+  },
+  "tests": [
+    {
+      "description": "MonoChainSwap transferEth (from mainnet forwarder tx) - chain 1",
+      "rawTx": "0x02f88d018080808307a120948a44fb98a2ad415809e6f8f57e5ca8fa2747ff3e88016345785d8a0000b8646eb183d0000000000000000000000000df4908794b0329078c3adbde5ef6eb4ca9acc3d500000000000000000000000089899093e9278f1305613077954faff8c25140d300000000000000000000000000000000000000000000000000000000000000c8c0",
+      "expected": {
+        "intent": "Transfer native via Mayan",
+        "owner": "Mayan Finance",
+        "fields": [
+          {
+            "label": "Recipient",
+            "value": "0xDF4908794b0329078c3AdBdE5ef6Eb4Ca9Acc3D5"
+          },
+          {
+            "label": "Referrer fee",
+            "value": "200bps"
+          },
+          {
+            "label": "Referrer",
+            "value": "0x89899093e9278f1305613077954FAFF8C25140d3"
+          },
+          {
+            "label": "Tx native value",
+            "value": "0.1 ETH"
+          }
+        ]
+      }
+    },
+    {
+      "description": "MonoChainSwap transferToken 250 USDC with 25 bps referrer fee (encoded) - chain 1",
+      "rawTx": "0x02f8c5018080808307a120948a44fb98a2ad415809e6f8f57e5ca8fa2747ff3e80b8a429d8eb0a000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000ee6b280000000000000000000000000111111111111111111111111111111111111111100000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000019c0",
+      "expected": {
+        "intent": "Transfer tokens via Mayan",
+        "owner": "Mayan Finance",
+        "fields": [
+          {
+            "label": "Amount sent",
+            "value": "250 USDC"
+          },
+          {
+            "label": "Recipient",
+            "value": "0x1111111111111111111111111111111111111111"
+          },
+          {
+            "label": "Referrer fee",
+            "value": "25bps"
+          },
+          {
+            "label": "Referrer",
+            "value": "0x2222222222222222222222222222222222222222"
+          }
+        ]
+      }
+    }
+  ]
+}

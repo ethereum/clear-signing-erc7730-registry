@@ -1,0 +1,68 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "common-Mayan.json",
+  "context": {
+    "$id": "MonoChainSwap",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" },
+        { "chainId": 10, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" },
+        { "chainId": 137, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" },
+        { "chainId": 143, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" },
+        { "chainId": 8453, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" },
+        { "chainId": 42161, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" },
+        { "chainId": 43114, "address": "0x8A44fb98a2Ad415809e6f8f57E5ca8fA2747fF3E" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Mayan Finance", "info": { "url": "https://mayan.finance" }, "contractName": "Mayan MonoChainSwap" },
+  "display": {
+    "formats": {
+      "transferEth(address to,address referrerAddr,uint8 referrerBps)": {
+        "$id": "transferEth",
+        "intent": "Transfer native via Mayan",
+        "fields": [
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "referrerBps", "$ref": "$.display.definitions.referrerBps", "visible": { "ifNotIn": [0] } },
+          {
+            "path": "referrerAddr",
+            "label": "Referrer",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          { "path": "@.value", "label": "Tx native value", "format": "amount", "visible": { "ifNotIn": [0] } }
+        ]
+      },
+      "transferToken(address token,uint256 amount,address to,address referrerAddr,uint8 referrerBps)": {
+        "$id": "transferToken",
+        "intent": "Transfer tokens via Mayan",
+        "fields": [
+          { "path": "amount", "label": "Amount sent", "format": "tokenAmount", "params": { "tokenPath": "token" }, "visible": "always" },
+          {
+            "path": "to",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "referrerBps", "$ref": "$.display.definitions.referrerBps", "visible": { "ifNotIn": [0] } },
+          {
+            "path": "referrerAddr",
+            "label": "Referrer",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          { "path": "token", "label": "Token", "visible": "never" }
+        ]
+      }
+    }
+  }
+}

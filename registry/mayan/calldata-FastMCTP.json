@@ -1,0 +1,115 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "includes": "common-Mayan.json",
+  "context": {
+    "$id": "FastMCTP",
+    "contract": {
+      "deployments": [
+        { "chainId": 1, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 10, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 137, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 146, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 8453, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 42161, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 43114, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" },
+        { "chainId": 59144, "address": "0xC1062b7C5Dc8E4b1Df9F200fe360cDc0eD6e7741" }
+      ]
+    }
+  },
+  "metadata": { "owner": "Mayan Finance", "info": { "url": "https://mayan.finance" }, "contractName": "Mayan FastMCTP" },
+  "display": {
+    "formats": {
+      "bridge(address tokenIn,uint256 amountIn,uint64 redeemFee,uint256 circleMaxFee,uint64 gasDrop,bytes32 destAddr,uint32 destDomain,bytes32 referrerAddress,uint8 referrerBps,uint8 payloadType,uint32 minFinalityThreshold,bytes customPayload)": {
+        "$id": "bridge",
+        "intent": "Bridge via FastMCTP",
+        "fields": [
+          {
+            "path": "amountIn",
+            "label": "Amount sent",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": "always"
+          },
+          { "path": "destDomain", "$ref": "$.display.definitions.cctpDestDomain", "visible": "always" },
+          { "path": "destAddr", "$ref": "$.display.definitions.destAddr", "visible": "always" },
+          {
+            "path": "redeemFee",
+            "label": "Relayer fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": "always"
+          },
+          {
+            "path": "circleMaxFee",
+            "label": "CCTP max fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": { "ifNotIn": [0] }
+          },
+          { "path": "gasDrop", "$ref": "$.display.definitions.gasDrop", "visible": { "ifNotIn": [0] } },
+          { "path": "referrerBps", "$ref": "$.display.definitions.referrerBps", "visible": { "ifNotIn": [0] } },
+          {
+            "path": "referrerAddress",
+            "label": "Referrer",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000000000000000000000000000"] }
+          },
+          { "path": "customPayload", "label": "Custom payload", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "payloadType", "label": "Payload type", "format": "raw", "visible": { "mustMatch": [1] } },
+          { "path": "tokenIn", "label": "Token in", "visible": "never" },
+          { "path": "minFinalityThreshold", "label": "Finality threshold", "visible": "never" }
+        ]
+      },
+      "createOrder(address tokenIn,uint256 amountIn,uint256 circleMaxFee,uint32 destDomain,uint32 minFinalityThreshold,(uint8 payloadType,bytes32 destAddr,bytes32 tokenOut,uint64 amountOutMin,uint64 gasDrop,uint64 redeemFee,uint64 refundFee,uint64 deadline,bytes32 referrerAddr,uint8 referrerBps) orderPayload)": {
+        "$id": "createOrder",
+        "intent": "Swap via FastMCTP",
+        "fields": [
+          {
+            "path": "amountIn",
+            "label": "Amount sent",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": "always"
+          },
+          { "path": "destDomain", "$ref": "$.display.definitions.cctpDestDomain", "visible": "always" },
+          { "path": "orderPayload.destAddr", "$ref": "$.display.definitions.destAddr", "visible": "always" },
+          { "path": "orderPayload.tokenOut", "$ref": "$.display.definitions.tokenOut", "visible": "always" },
+          { "path": "orderPayload.amountOutMin", "$ref": "$.display.definitions.minAmountOut", "visible": "always" },
+          { "path": "orderPayload.deadline", "$ref": "$.display.definitions.deadline", "visible": "always" },
+          {
+            "path": "orderPayload.redeemFee",
+            "label": "Relayer fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": "always"
+          },
+          {
+            "path": "orderPayload.refundFee",
+            "label": "Refund fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "circleMaxFee",
+            "label": "CCTP max fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "tokenIn" },
+            "visible": { "ifNotIn": [0] }
+          },
+          { "path": "orderPayload.gasDrop", "$ref": "$.display.definitions.gasDrop", "visible": { "ifNotIn": [0] } },
+          { "path": "orderPayload.referrerBps", "$ref": "$.display.definitions.referrerBps", "visible": { "ifNotIn": [0] } },
+          {
+            "path": "orderPayload.referrerAddr",
+            "label": "Referrer",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000000000000000000000000000"] }
+          },
+          { "path": "orderPayload.payloadType", "label": "Payload type", "format": "raw", "visible": { "mustMatch": [3] } },
+          { "path": "tokenIn", "label": "Token in", "visible": "never" },
+          { "path": "minFinalityThreshold", "label": "Finality threshold", "visible": "never" }
+        ]
+      }
+    }
+  }
+}
