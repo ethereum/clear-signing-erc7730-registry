@@ -6,7 +6,16 @@
     "contractName": "DlnDestination",
     "info": { "url": "https://debridge.finance/" },
     "enums": {
-      "debridgeChainOverride": {
+      "debridgeChain": {
+        "1": "Ethereum",
+        "10": "Optimism",
+        "56": "BNB Smart Chain",
+        "137": "Polygon",
+        "250": "Fantom",
+        "8453": "Base",
+        "42161": "Arbitrum One",
+        "43114": "Avalanche",
+        "59144": "Linea",
         "7565164": "Solana",
         "100000001": "Neon",
         "100000002": "Gnosis",
@@ -47,39 +56,8 @@
           {
             "path": "_order.giveChainId",
             "label": "Source Chain",
-            "format": "chainId",
-            "visible": {
-              "ifNotIn": [
-                7565164,
-                100000001,
-                100000002,
-                100000004,
-                100000005,
-                100000006,
-                100000010,
-                100000013,
-                100000014,
-                100000015,
-                100000017,
-                100000020,
-                100000022,
-                100000023,
-                100000024,
-                100000025,
-                100000026,
-                100000027,
-                100000028,
-                100000029,
-                100000030
-              ]
-            }
-          },
-          {
-            "path": "_order.giveChainId",
-            "label": "Source Chain",
             "format": "enum",
-            "params": { "$ref": "$.metadata.enums.debridgeChainOverride" },
-            "visible": { "ifNotIn": [1, 10, 56, 100, 137, 8453, 42161, 43114, 59144] }
+            "params": { "$ref": "$.metadata.enums.debridgeChain" }
           },
           { "path": "_order.giveTokenAddress", "label": "Reward Token", "format": "raw" },
           { "path": "_order.giveAmount", "label": "Reward Raw Amount", "format": "raw" },
@@ -90,7 +68,19 @@
             "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
           },
           { "path": "_order.externalCall", "label": "External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
-          { "path": "_permitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "_permitEnvelope.[0:32]",
+            "label": "Permit Allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "_order.takeTokenAddress",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": { "ifNotIn": [0, "0x"] }
+          },
+          { "path": "_permitEnvelope.[32:64]", "label": "Permit Deadline", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope.[64:]", "label": "Permit Signature", "visible": "never" },
           { "path": "_order.takeTokenAddress", "label": "Take Token", "visible": "never" },
           { "path": "_order.takeAmount", "label": "Order Take Amount", "visible": "never" },
           { "path": "_order.takeChainId", "label": "Take Chain", "visible": "never" },
@@ -117,39 +107,8 @@
           {
             "path": "_order.giveChainId",
             "label": "Source Chain",
-            "format": "chainId",
-            "visible": {
-              "ifNotIn": [
-                7565164,
-                100000001,
-                100000002,
-                100000004,
-                100000005,
-                100000006,
-                100000010,
-                100000013,
-                100000014,
-                100000015,
-                100000017,
-                100000020,
-                100000022,
-                100000023,
-                100000024,
-                100000025,
-                100000026,
-                100000027,
-                100000028,
-                100000029,
-                100000030
-              ]
-            }
-          },
-          {
-            "path": "_order.giveChainId",
-            "label": "Source Chain",
             "format": "enum",
-            "params": { "$ref": "$.metadata.enums.debridgeChainOverride" },
-            "visible": { "ifNotIn": [1, 10, 56, 100, 137, 8453, 42161, 43114, 59144] }
+            "params": { "$ref": "$.metadata.enums.debridgeChain" }
           },
           { "path": "_order.giveTokenAddress", "label": "Reward Token", "format": "raw" },
           { "path": "_order.giveAmount", "label": "Reward Raw Amount", "format": "raw" },
@@ -167,7 +126,19 @@
             "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
           },
           { "path": "_order.externalCall", "label": "External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
-          { "path": "_permitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "_permitEnvelope.[0:32]",
+            "label": "Permit Allowance",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "_order.takeTokenAddress",
+              "threshold": "0x8000000000000000000000000000000000000000000000000000000000000000",
+              "message": "Unlimited"
+            },
+            "visible": { "ifNotIn": [0, "0x"] }
+          },
+          { "path": "_permitEnvelope.[32:64]", "label": "Permit Deadline", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope.[64:]", "label": "Permit Signature", "visible": "never" },
           { "path": "_order.takeTokenAddress", "label": "Take Token", "visible": "never" },
           { "path": "_order.takeAmount", "label": "Order Take Amount", "visible": "never" },
           { "path": "_order.takeChainId", "label": "Take Chain", "visible": "never" },
