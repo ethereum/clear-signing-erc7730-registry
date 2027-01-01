@@ -1,0 +1,185 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": { "contract": { "deployments": [{ "chainId": 1, "address": "0xE7351Fd770A37282b91D153Ee690B63579D6dd7f" }] } },
+  "metadata": {
+    "owner": "deBridge",
+    "contractName": "DlnDestination",
+    "info": { "url": "https://debridge.finance/" },
+    "enums": {
+      "debridgeChainOverride": {
+        "7565164": "Solana",
+        "100000001": "Neon",
+        "100000002": "Gnosis",
+        "100000004": "Metis",
+        "100000005": "Bitrock",
+        "100000006": "CrossFi",
+        "100000010": "Cronos zkEVM",
+        "100000013": "Story",
+        "100000014": "Sonic",
+        "100000015": "Zircuit",
+        "100000017": "Abstract",
+        "100000020": "Berachain",
+        "100000022": "HyperEVM",
+        "100000023": "Plume",
+        "100000024": "Sophon",
+        "100000025": "Sei",
+        "100000026": "Tron",
+        "100000027": "Plasma",
+        "100000028": "Monad",
+        "100000029": "MegaETH",
+        "100000030": "Flow EVM"
+      }
+    }
+  },
+  "display": {
+    "formats": {
+      "fulfillOrder((uint64 makerOrderNonce,bytes makerSrc,uint256 giveChainId,bytes giveTokenAddress,uint256 giveAmount,uint256 takeChainId,bytes takeTokenAddress,uint256 takeAmount,bytes receiverDst,bytes givePatchAuthoritySrc,bytes orderAuthorityAddressDst,bytes allowedTakerDst,bytes allowedCancelBeneficiarySrc,bytes externalCall) _order,uint256 _fulFillAmount,bytes32 _orderId,bytes _permitEnvelope,address _unlockAuthority)": {
+        "intent": "Fulfill DLN order",
+        "fields": [
+          {
+            "path": "_fulFillAmount",
+            "label": "Fulfill Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_order.takeTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount", "visible": { "ifNotIn": [0] } },
+          { "path": "_order.receiverDst", "label": "Recipient", "format": "raw" },
+          {
+            "path": "_order.giveChainId",
+            "label": "Source Chain",
+            "format": "chainId",
+            "visible": {
+              "ifNotIn": [
+                7565164,
+                100000001,
+                100000002,
+                100000004,
+                100000005,
+                100000006,
+                100000010,
+                100000013,
+                100000014,
+                100000015,
+                100000017,
+                100000020,
+                100000022,
+                100000023,
+                100000024,
+                100000025,
+                100000026,
+                100000027,
+                100000028,
+                100000029,
+                100000030
+              ]
+            }
+          },
+          {
+            "path": "_order.giveChainId",
+            "label": "Source Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.debridgeChainOverride" },
+            "visible": { "ifNotIn": [1, 10, 56, 100, 137, 8453, 42161, 43114, 59144] }
+          },
+          { "path": "_order.giveTokenAddress", "label": "Reward Token", "format": "raw" },
+          { "path": "_order.giveAmount", "label": "Reward Raw Amount", "format": "raw" },
+          {
+            "path": "_unlockAuthority",
+            "label": "Unlock Authority",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          { "path": "_order.externalCall", "label": "External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_order.takeTokenAddress", "label": "Take Token", "visible": "never" },
+          { "path": "_order.takeAmount", "label": "Order Take Amount", "visible": "never" },
+          { "path": "_order.takeChainId", "label": "Take Chain", "visible": "never" },
+          { "path": "_order.makerOrderNonce", "label": "Order Nonce", "visible": "never" },
+          { "path": "_order.makerSrc", "label": "Maker", "visible": "never" },
+          { "path": "_order.givePatchAuthoritySrc", "label": "Patch Authority", "visible": "never" },
+          { "path": "_order.orderAuthorityAddressDst", "label": "Dst Authority", "visible": "never" },
+          { "path": "_order.allowedTakerDst", "label": "Allowed Taker", "visible": "never" },
+          { "path": "_order.allowedCancelBeneficiarySrc", "label": "Cancel Beneficiary", "visible": "never" },
+          { "path": "_orderId", "label": "Order ID", "visible": "never" }
+        ]
+      },
+      "fulfillOrder((uint64 makerOrderNonce,bytes makerSrc,uint256 giveChainId,bytes giveTokenAddress,uint256 giveAmount,uint256 takeChainId,bytes takeTokenAddress,uint256 takeAmount,bytes receiverDst,bytes givePatchAuthoritySrc,bytes orderAuthorityAddressDst,bytes allowedTakerDst,bytes allowedCancelBeneficiarySrc,bytes externalCall) _order,uint256 _fulFillAmount,bytes32 _orderId,bytes _permitEnvelope,address _unlockAuthority,address _externalCallRewardBeneficiary)": {
+        "intent": "Fulfill DLN order",
+        "fields": [
+          {
+            "path": "_fulFillAmount",
+            "label": "Fulfill Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_order.takeTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount", "visible": { "ifNotIn": [0] } },
+          { "path": "_order.receiverDst", "label": "Recipient", "format": "raw" },
+          {
+            "path": "_order.giveChainId",
+            "label": "Source Chain",
+            "format": "chainId",
+            "visible": {
+              "ifNotIn": [
+                7565164,
+                100000001,
+                100000002,
+                100000004,
+                100000005,
+                100000006,
+                100000010,
+                100000013,
+                100000014,
+                100000015,
+                100000017,
+                100000020,
+                100000022,
+                100000023,
+                100000024,
+                100000025,
+                100000026,
+                100000027,
+                100000028,
+                100000029,
+                100000030
+              ]
+            }
+          },
+          {
+            "path": "_order.giveChainId",
+            "label": "Source Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.debridgeChainOverride" },
+            "visible": { "ifNotIn": [1, 10, 56, 100, 137, 8453, 42161, 43114, 59144] }
+          },
+          { "path": "_order.giveTokenAddress", "label": "Reward Token", "format": "raw" },
+          { "path": "_order.giveAmount", "label": "Reward Raw Amount", "format": "raw" },
+          {
+            "path": "_unlockAuthority",
+            "label": "Unlock Authority",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_externalCallRewardBeneficiary",
+            "label": "Call Reward To",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          { "path": "_order.externalCall", "label": "External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_order.takeTokenAddress", "label": "Take Token", "visible": "never" },
+          { "path": "_order.takeAmount", "label": "Order Take Amount", "visible": "never" },
+          { "path": "_order.takeChainId", "label": "Take Chain", "visible": "never" },
+          { "path": "_order.makerOrderNonce", "label": "Order Nonce", "visible": "never" },
+          { "path": "_order.makerSrc", "label": "Maker", "visible": "never" },
+          { "path": "_order.givePatchAuthoritySrc", "label": "Patch Authority", "visible": "never" },
+          { "path": "_order.orderAuthorityAddressDst", "label": "Dst Authority", "visible": "never" },
+          { "path": "_order.allowedTakerDst", "label": "Allowed Taker", "visible": "never" },
+          { "path": "_order.allowedCancelBeneficiarySrc", "label": "Cancel Beneficiary", "visible": "never" },
+          { "path": "_orderId", "label": "Order ID", "visible": "never" }
+        ]
+      }
+    }
+  }
+}

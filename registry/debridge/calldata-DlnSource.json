@@ -1,0 +1,182 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": { "contract": { "deployments": [{ "chainId": 1, "address": "0xeF4fB24aD0916217251F553c0596F8Edc630EB66" }] } },
+  "metadata": {
+    "owner": "deBridge",
+    "contractName": "DlnSource",
+    "info": { "url": "https://debridge.finance/" },
+    "enums": {
+      "debridgeChainOverride": {
+        "7565164": "Solana",
+        "100000001": "Neon",
+        "100000002": "Gnosis",
+        "100000004": "Metis",
+        "100000005": "Bitrock",
+        "100000006": "CrossFi",
+        "100000010": "Cronos zkEVM",
+        "100000013": "Story",
+        "100000014": "Sonic",
+        "100000015": "Zircuit",
+        "100000017": "Abstract",
+        "100000020": "Berachain",
+        "100000022": "HyperEVM",
+        "100000023": "Plume",
+        "100000024": "Sophon",
+        "100000025": "Sei",
+        "100000026": "Tron",
+        "100000027": "Plasma",
+        "100000028": "Monad",
+        "100000029": "MegaETH",
+        "100000030": "Flow EVM"
+      }
+    }
+  },
+  "display": {
+    "formats": {
+      "createOrder((address giveTokenAddress,uint256 giveAmount,bytes takeTokenAddress,uint256 takeAmount,uint256 takeChainId,bytes receiverDst,address givePatchAuthoritySrc,bytes orderAuthorityAddressDst,bytes allowedTakerDst,bytes externalCall,bytes allowedCancelBeneficiarySrc) _orderCreation,bytes _affiliateFee,uint32 _referralCode,bytes _permitEnvelope)": {
+        "intent": "Create DLN bridge order",
+        "fields": [
+          {
+            "path": "_orderCreation.giveAmount",
+            "label": "Give Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_orderCreation.giveTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Tx Native Value", "format": "amount" },
+          {
+            "path": "_orderCreation.takeChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": {
+              "ifNotIn": [
+                7565164,
+                100000001,
+                100000002,
+                100000004,
+                100000005,
+                100000006,
+                100000010,
+                100000013,
+                100000014,
+                100000015,
+                100000017,
+                100000020,
+                100000022,
+                100000023,
+                100000024,
+                100000025,
+                100000026,
+                100000027,
+                100000028,
+                100000029,
+                100000030
+              ]
+            }
+          },
+          {
+            "path": "_orderCreation.takeChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.debridgeChainOverride" },
+            "visible": { "ifNotIn": [1, 10, 56, 100, 137, 8453, 42161, 43114, 59144] }
+          },
+          { "path": "_orderCreation.takeTokenAddress", "label": "Receive Token", "format": "raw" },
+          { "path": "_orderCreation.takeAmount", "label": "Receive Raw Amount", "format": "raw" },
+          { "path": "_orderCreation.receiverDst", "label": "Recipient", "format": "raw" },
+          {
+            "path": "_orderCreation.givePatchAuthoritySrc",
+            "label": "Patch Authority",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          { "path": "_orderCreation.orderAuthorityAddressDst", "label": "Dst Authority", "format": "raw" },
+          {
+            "path": "_orderCreation.allowedCancelBeneficiarySrc",
+            "label": "Cancel Refund To",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x"] }
+          },
+          { "path": "_orderCreation.externalCall", "label": "Dst External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_affiliateFee", "label": "Affiliate Fee Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_orderCreation.giveTokenAddress", "label": "Give Token", "visible": "never" },
+          { "path": "_orderCreation.allowedTakerDst", "label": "Allowed Taker", "visible": "never" },
+          { "path": "_referralCode", "label": "Referral Code", "visible": "never" }
+        ]
+      },
+      "createSaltedOrder((address giveTokenAddress,uint256 giveAmount,bytes takeTokenAddress,uint256 takeAmount,uint256 takeChainId,bytes receiverDst,address givePatchAuthoritySrc,bytes orderAuthorityAddressDst,bytes allowedTakerDst,bytes externalCall,bytes allowedCancelBeneficiarySrc) _orderCreation,uint64 _salt,bytes _affiliateFee,uint32 _referralCode,bytes _permitEnvelope,bytes _metadata)": {
+        "intent": "Create DLN bridge order",
+        "fields": [
+          {
+            "path": "_orderCreation.giveAmount",
+            "label": "Give Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_orderCreation.giveTokenAddress", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Tx Native Value", "format": "amount" },
+          {
+            "path": "_orderCreation.takeChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": {
+              "ifNotIn": [
+                7565164,
+                100000001,
+                100000002,
+                100000004,
+                100000005,
+                100000006,
+                100000010,
+                100000013,
+                100000014,
+                100000015,
+                100000017,
+                100000020,
+                100000022,
+                100000023,
+                100000024,
+                100000025,
+                100000026,
+                100000027,
+                100000028,
+                100000029,
+                100000030
+              ]
+            }
+          },
+          {
+            "path": "_orderCreation.takeChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.debridgeChainOverride" },
+            "visible": { "ifNotIn": [1, 10, 56, 100, 137, 8453, 42161, 43114, 59144] }
+          },
+          { "path": "_orderCreation.takeTokenAddress", "label": "Receive Token", "format": "raw" },
+          { "path": "_orderCreation.takeAmount", "label": "Receive Raw Amount", "format": "raw" },
+          { "path": "_orderCreation.receiverDst", "label": "Recipient", "format": "raw" },
+          {
+            "path": "_orderCreation.givePatchAuthoritySrc",
+            "label": "Patch Authority",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          { "path": "_orderCreation.orderAuthorityAddressDst", "label": "Dst Authority", "format": "raw" },
+          {
+            "path": "_orderCreation.allowedCancelBeneficiarySrc",
+            "label": "Cancel Refund To",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x"] }
+          },
+          { "path": "_orderCreation.externalCall", "label": "Dst External Call", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_affiliateFee", "label": "Affiliate Fee Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_permitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_orderCreation.giveTokenAddress", "label": "Give Token", "visible": "never" },
+          { "path": "_orderCreation.allowedTakerDst", "label": "Allowed Taker", "visible": "never" },
+          { "path": "_referralCode", "label": "Referral Code", "visible": "never" },
+          { "path": "_salt", "label": "Salt", "visible": "never" },
+          { "path": "_metadata", "label": "Metadata", "visible": "never" }
+        ]
+      }
+    }
+  }
+}

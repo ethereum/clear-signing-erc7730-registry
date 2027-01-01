@@ -1,0 +1,196 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": { "contract": { "deployments": [{ "chainId": 1, "address": "0x663DC15D3C1aC63ff12E45Ab68FeA3F0a883C251" }] } },
+  "metadata": { "owner": "deBridge", "contractName": "DeBridgeRouter", "info": { "url": "https://debridge.finance/" } },
+  "display": {
+    "formats": {
+      "strictlySwapAndCallDln(address _srcTokenIn,uint256 _srcAmountIn,bytes _srcTokenInPermitEnvelope,(address swapRouter,bytes swapCalldata,address tokenOut,uint256 tokenOutMinAmount,address tokenOutRefundRecipient) _swapDetails,address _target,bytes _targetData,bytes32 _orderId)": {
+        "intent": "Swap and fulfill DLN",
+        "fields": [
+          {
+            "path": "_srcAmountIn",
+            "label": "Swap Input Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_srcTokenIn", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount" },
+          {
+            "path": "_swapDetails.tokenOutMinAmount",
+            "label": "Swap Output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_swapDetails.tokenOut", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          {
+            "path": "_swapDetails.swapRouter",
+            "label": "Swap Router",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_swapDetails.tokenOutRefundRecipient",
+            "label": "Excess Refund To",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_target",
+            "label": "Target Contract",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_targetData",
+            "label": "Target Call",
+            "format": "calldata",
+            "params": { "calleePath": "_target", "amountPath": "@.value" }
+          },
+          { "path": "_srcTokenInPermitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_srcTokenIn", "label": "Input Token", "visible": "never" },
+          { "path": "_swapDetails.tokenOut", "label": "Output Token", "visible": "never" },
+          { "path": "_swapDetails.swapCalldata", "label": "Swap Calldata", "visible": "never" },
+          { "path": "_orderId", "label": "Order ID", "visible": "never" }
+        ]
+      },
+      "strictlySwapAndCall(address _srcTokenIn,uint256 _srcAmountIn,bytes _srcTokenInPermitEnvelope,address _srcSwapRouter,bytes _srcSwapCalldata,address _srcTokenOut,uint256 _srcTokenExpectedAmountOut,address _srcTokenRefundRecipient,address _target,bytes _targetData)": {
+        "intent": "Swap and call",
+        "fields": [
+          {
+            "path": "_srcAmountIn",
+            "label": "Swap Input Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_srcTokenIn", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount" },
+          {
+            "path": "_srcTokenExpectedAmountOut",
+            "label": "Swap Output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_srcTokenOut", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          {
+            "path": "_srcSwapRouter",
+            "label": "Swap Router",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_srcTokenRefundRecipient",
+            "label": "Excess Refund To",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_target",
+            "label": "Target Contract",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_targetData",
+            "label": "Target Call",
+            "format": "calldata",
+            "params": { "calleePath": "_target", "amountPath": "@.value" }
+          },
+          { "path": "_srcTokenInPermitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_srcTokenIn", "label": "Input Token", "visible": "never" },
+          { "path": "_srcTokenOut", "label": "Output Token", "visible": "never" },
+          { "path": "_srcSwapCalldata", "label": "Swap Calldata", "visible": "never" }
+        ]
+      },
+      "swap(address _tokenIn,uint256 _amountIn,bytes _tokenInPermitEnvelope,(address allowanceAggregator,address swapRouter,bytes swapCalldata,address tokenOut,uint256 tokenOutMinAmount,uint16 surplusShareBps,bytes affiliateFeeEnvelope,address recipient) _swapDetails,uint32 _referralCode)": {
+        "intent": "Swap tokens (minus fees)",
+        "fields": [
+          {
+            "path": "_amountIn",
+            "label": "Swap Input Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_tokenIn", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount" },
+          {
+            "path": "_swapDetails.tokenOutMinAmount",
+            "label": "Min Output (net)",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_swapDetails.tokenOut", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          {
+            "path": "_swapDetails.surplusShareBps",
+            "label": "Surplus Share",
+            "format": "unit",
+            "params": { "base": "%", "decimals": 2 }
+          },
+          {
+            "path": "_swapDetails.recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] },
+            "visible": { "ifNotIn": ["0x0000000000000000000000000000000000000000"] }
+          },
+          {
+            "path": "_swapDetails.swapRouter",
+            "label": "Swap Router",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_swapDetails.affiliateFeeEnvelope",
+            "label": "Affiliate Fee Data",
+            "format": "raw",
+            "visible": { "ifNotIn": ["0x"] }
+          },
+          { "path": "_tokenInPermitEnvelope", "label": "Permit Data", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          { "path": "_tokenIn", "label": "Input Token", "visible": "never" },
+          { "path": "_swapDetails.tokenOut", "label": "Output Token", "visible": "never" },
+          { "path": "_swapDetails.swapCalldata", "label": "Swap Calldata", "visible": "never" },
+          { "path": "_swapDetails.allowanceAggregator", "label": "Allowance Aggregator", "visible": "never" },
+          { "path": "_referralCode", "label": "Referral Code", "visible": "never" }
+        ]
+      },
+      "fillCrossChain(address _tokenIn,uint256 _amountIn,(address swapRouter,bytes swapCalldata,address tokenOut,uint256 tokenOutMinAmount,address tokenOutRefundRecipient) _swapDetails,bytes _dlnDestinationCalldata,uint256 _maxDlnFulfillAmount)": {
+        "intent": "Swap and fill DLN",
+        "fields": [
+          {
+            "path": "_amountIn",
+            "label": "Swap Input Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_tokenIn", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount" },
+          {
+            "path": "_swapDetails.tokenOutMinAmount",
+            "label": "Min Swap Output",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_swapDetails.tokenOut", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          {
+            "path": "_maxDlnFulfillAmount",
+            "label": "Max Fulfill Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "_swapDetails.tokenOut", "nativeCurrencyAddress": "0x0000000000000000000000000000000000000000" }
+          },
+          {
+            "path": "_swapDetails.swapRouter",
+            "label": "Swap Router",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_swapDetails.tokenOutRefundRecipient",
+            "label": "Excess Refund To",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "_dlnDestinationCalldata",
+            "label": "DLN Call (est.)",
+            "format": "calldata",
+            "params": { "callee": "0xE7351Fd770A37282b91D153Ee690B63579D6dd7f", "amountPath": "@.value" }
+          },
+          { "path": "_tokenIn", "label": "Input Token", "visible": "never" },
+          { "path": "_swapDetails.tokenOut", "label": "Output Token", "visible": "never" },
+          { "path": "_swapDetails.swapCalldata", "label": "Swap Calldata", "visible": "never" }
+        ]
+      }
+    }
+  }
+}
