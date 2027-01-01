@@ -58,7 +58,36 @@
             "label": "Destination Chain",
             "format": "enum",
             "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
-            "visible": { "ifNotIn": [1, 10, 56, 137, 324, 8453, 42161, 43114, 59144] }
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
           },
           { "path": "recipient", "label": "Recipient", "format": "raw" },
           {
@@ -75,7 +104,7 @@
           },
           {
             "path": "depositor",
-            "label": "Depositor (gets refund, can change recipient and amount)",
+            "label": "Depositor (controls)",
             "format": "addressName",
             "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
           },
@@ -92,6 +121,1295 @@
           { "path": "exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
           { "path": "message", "label": "Message", "format": "raw", "visible": { "mustMatch": ["0x"] } }
         ]
+      },
+      "depositWithAuthorization(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) baseDepositData,uint256 inputAmount,address spokePool,uint256 nonce) depositData,uint256 validAfter,uint256 validBefore,bytes receiveWithAuthSignature)": {
+        "intent": "Bridge via authorization",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.inputAmount",
+            "label": "Amount to Bridge",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" }
+          },
+          {
+            "path": "depositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "depositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "depositData.baseDepositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "depositData.baseDepositData.outputAmount",
+            "label": "Relayer Must Send",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "depositData.baseDepositData.outputToken.[12:32]",
+              "chainIdPath": "#.depositData.baseDepositData.destinationChainId"
+            }
+          },
+          {
+            "path": "depositData.baseDepositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.depositData.baseDepositData.destinationChainId" }
+          },
+          {
+            "path": "depositData.baseDepositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.baseDepositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "validBefore", "label": "Auth Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "depositData.baseDepositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "depositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "depositData.baseDepositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "depositData.baseDepositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "depositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "validAfter", "label": "Valid After", "visible": "never" },
+          { "path": "receiveWithAuthSignature", "label": "Auth Signature", "visible": "never" }
+        ]
+      },
+      "depositWithAuthorizationBytes(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) baseDepositData,uint256 inputAmount,address spokePool,uint256 nonce) depositData,uint256 validAfter,uint256 validBefore,bytes receiveWithAuthSignature)": {
+        "intent": "Bridge via authorization",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.inputAmount",
+            "label": "Amount to Bridge",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" }
+          },
+          {
+            "path": "depositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "depositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "depositData.baseDepositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "depositData.baseDepositData.outputAmount",
+            "label": "Relayer Must Send",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "depositData.baseDepositData.outputToken.[12:32]",
+              "chainIdPath": "#.depositData.baseDepositData.destinationChainId"
+            }
+          },
+          {
+            "path": "depositData.baseDepositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.depositData.baseDepositData.destinationChainId" }
+          },
+          {
+            "path": "depositData.baseDepositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.baseDepositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "validBefore", "label": "Auth Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "depositData.baseDepositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "depositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "depositData.baseDepositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "depositData.baseDepositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "depositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "validAfter", "label": "Valid After", "visible": "never" },
+          { "path": "receiveWithAuthSignature", "label": "Auth Signature", "visible": "never" }
+        ]
+      },
+      "depositWithPermit(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) baseDepositData,uint256 inputAmount,address spokePool,uint256 nonce) depositData,uint256 deadline,bytes permitSignature,bytes depositDataSignature)": {
+        "intent": "Bridge via permit",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.inputAmount",
+            "label": "Amount to Bridge",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" }
+          },
+          {
+            "path": "depositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "depositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "depositData.baseDepositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "depositData.baseDepositData.outputAmount",
+            "label": "Relayer Must Send",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "depositData.baseDepositData.outputToken.[12:32]",
+              "chainIdPath": "#.depositData.baseDepositData.destinationChainId"
+            }
+          },
+          {
+            "path": "depositData.baseDepositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.depositData.baseDepositData.destinationChainId" }
+          },
+          {
+            "path": "depositData.baseDepositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.baseDepositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "deadline", "label": "Permit Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "depositData.baseDepositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "depositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "depositData.baseDepositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "depositData.baseDepositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "depositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "permitSignature", "label": "Permit Signature", "visible": "never" },
+          { "path": "depositDataSignature", "label": "Deposit Signature", "visible": "never" }
+        ]
+      },
+      "depositWithPermit2(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) baseDepositData,uint256 inputAmount,address spokePool,uint256 nonce) depositData,((address token,uint256 amount) permitted,uint256 nonce,uint256 deadline) permit,bytes signature)": {
+        "intent": "Bridge via Permit2",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.inputAmount",
+            "label": "Amount to Bridge",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" }
+          },
+          {
+            "path": "depositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "depositData.baseDepositData.inputToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "depositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "depositData.baseDepositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "depositData.baseDepositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "depositData.baseDepositData.outputAmount",
+            "label": "Relayer Must Send",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "depositData.baseDepositData.outputToken.[12:32]",
+              "chainIdPath": "#.depositData.baseDepositData.destinationChainId"
+            }
+          },
+          {
+            "path": "depositData.baseDepositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.depositData.baseDepositData.destinationChainId" }
+          },
+          {
+            "path": "depositData.baseDepositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "depositData.baseDepositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          {
+            "path": "permit.permitted.amount",
+            "label": "Permit Max Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "permit.permitted.token" }
+          },
+          { "path": "permit.deadline", "label": "Permit Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "depositData.baseDepositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "depositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "depositData.baseDepositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "depositData.baseDepositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "depositData.baseDepositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "depositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "permit.permitted.token", "label": "Permitted Token", "visible": "never" },
+          { "path": "permit.nonce", "label": "Permit Nonce", "visible": "never" },
+          { "path": "signature", "label": "Signature", "visible": "never" }
+        ]
+      },
+      "swapAndBridge(((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) depositData,address swapToken,address exchange,uint8 transferType,uint256 swapTokenAmount,uint256 minExpectedInputTokenAmount,bytes routerCalldata,bool enableProportionalAdjustment,address spokePool,uint256 nonce) swapAndDepositData)": {
+        "intent": "Swap and bridge",
+        "fields": [
+          {
+            "path": "swapAndDepositData.swapTokenAmount",
+            "label": "Swap Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" }
+          },
+          { "path": "@.value", "label": "Native Value Sent", "format": "amount" },
+          {
+            "path": "swapAndDepositData.minExpectedInputTokenAmount",
+            "label": "Min Swapped Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.depositData.inputToken" }
+          },
+          {
+            "path": "swapAndDepositData.exchange",
+            "label": "Swap Exchange",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "swapAndDepositData.depositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "swapAndDepositData.depositData.outputAmount",
+            "label": "Min Output (dest.)",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "swapAndDepositData.depositData.outputToken.[12:32]",
+              "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId"
+            }
+          },
+          {
+            "path": "swapAndDepositData.depositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId" }
+          },
+          {
+            "path": "swapAndDepositData.depositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "swapAndDepositData.depositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "swapAndDepositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "swapAndDepositData.swapToken", "label": "Swap Token", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "swapAndDepositData.transferType", "label": "Transfer Type", "visible": "never" },
+          { "path": "swapAndDepositData.routerCalldata", "label": "Router Calldata", "visible": "never" },
+          { "path": "swapAndDepositData.enableProportionalAdjustment", "label": "Proportional Adjust", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "swapAndDepositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "swapAndDepositData.submissionFees.amount", "label": "Submission Fee", "visible": "never" },
+          { "path": "swapAndDepositData.submissionFees.recipient", "label": "Fee Recipient", "visible": "never" }
+        ]
+      },
+      "swapAndBridgeWithAuthorization(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) depositData,address swapToken,address exchange,uint8 transferType,uint256 swapTokenAmount,uint256 minExpectedInputTokenAmount,bytes routerCalldata,bool enableProportionalAdjustment,address spokePool,uint256 nonce) swapAndDepositData,uint256 validAfter,uint256 validBefore,bytes receiveWithAuthSignature)": {
+        "intent": "Swap and bridge via auth",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.swapTokenAmount",
+            "label": "Swap Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "swapAndDepositData.minExpectedInputTokenAmount",
+            "label": "Min Swapped Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.depositData.inputToken" }
+          },
+          {
+            "path": "swapAndDepositData.exchange",
+            "label": "Swap Exchange",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "swapAndDepositData.depositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "swapAndDepositData.depositData.outputAmount",
+            "label": "Min Output (dest.)",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "swapAndDepositData.depositData.outputToken.[12:32]",
+              "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId"
+            }
+          },
+          {
+            "path": "swapAndDepositData.depositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId" }
+          },
+          {
+            "path": "swapAndDepositData.depositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "validBefore", "label": "Auth Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "swapAndDepositData.depositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "swapAndDepositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "swapAndDepositData.swapToken", "label": "Swap Token", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "swapAndDepositData.transferType", "label": "Transfer Type", "visible": "never" },
+          { "path": "swapAndDepositData.routerCalldata", "label": "Router Calldata", "visible": "never" },
+          { "path": "swapAndDepositData.enableProportionalAdjustment", "label": "Proportional Adjust", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "swapAndDepositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "validAfter", "label": "Valid After", "visible": "never" },
+          { "path": "receiveWithAuthSignature", "label": "Auth Signature", "visible": "never" }
+        ]
+      },
+      "swapAndBridgeWithAuthorizationBytes(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) depositData,address swapToken,address exchange,uint8 transferType,uint256 swapTokenAmount,uint256 minExpectedInputTokenAmount,bytes routerCalldata,bool enableProportionalAdjustment,address spokePool,uint256 nonce) swapAndDepositData,uint256 validAfter,uint256 validBefore,bytes receiveWithAuthSignature)": {
+        "intent": "Swap and bridge via auth",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.swapTokenAmount",
+            "label": "Swap Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "swapAndDepositData.minExpectedInputTokenAmount",
+            "label": "Min Swapped Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.depositData.inputToken" }
+          },
+          {
+            "path": "swapAndDepositData.exchange",
+            "label": "Swap Exchange",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "swapAndDepositData.depositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "swapAndDepositData.depositData.outputAmount",
+            "label": "Min Output (dest.)",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "swapAndDepositData.depositData.outputToken.[12:32]",
+              "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId"
+            }
+          },
+          {
+            "path": "swapAndDepositData.depositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId" }
+          },
+          {
+            "path": "swapAndDepositData.depositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "validBefore", "label": "Auth Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "swapAndDepositData.depositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "swapAndDepositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "swapAndDepositData.swapToken", "label": "Swap Token", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "swapAndDepositData.transferType", "label": "Transfer Type", "visible": "never" },
+          { "path": "swapAndDepositData.routerCalldata", "label": "Router Calldata", "visible": "never" },
+          { "path": "swapAndDepositData.enableProportionalAdjustment", "label": "Proportional Adjust", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "swapAndDepositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "validAfter", "label": "Valid After", "visible": "never" },
+          { "path": "receiveWithAuthSignature", "label": "Auth Signature", "visible": "never" }
+        ]
+      },
+      "swapAndBridgeWithPermit(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) depositData,address swapToken,address exchange,uint8 transferType,uint256 swapTokenAmount,uint256 minExpectedInputTokenAmount,bytes routerCalldata,bool enableProportionalAdjustment,address spokePool,uint256 nonce) swapAndDepositData,uint256 deadline,bytes permitSignature,bytes swapAndDepositDataSignature)": {
+        "intent": "Swap and bridge via permit",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.swapTokenAmount",
+            "label": "Swap Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "swapAndDepositData.minExpectedInputTokenAmount",
+            "label": "Min Swapped Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.depositData.inputToken" }
+          },
+          {
+            "path": "swapAndDepositData.exchange",
+            "label": "Swap Exchange",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "swapAndDepositData.depositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "swapAndDepositData.depositData.outputAmount",
+            "label": "Min Output (dest.)",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "swapAndDepositData.depositData.outputToken.[12:32]",
+              "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId"
+            }
+          },
+          {
+            "path": "swapAndDepositData.depositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId" }
+          },
+          {
+            "path": "swapAndDepositData.depositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          { "path": "deadline", "label": "Permit Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "swapAndDepositData.depositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "swapAndDepositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "swapAndDepositData.swapToken", "label": "Swap Token", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "swapAndDepositData.transferType", "label": "Transfer Type", "visible": "never" },
+          { "path": "swapAndDepositData.routerCalldata", "label": "Router Calldata", "visible": "never" },
+          { "path": "swapAndDepositData.enableProportionalAdjustment", "label": "Proportional Adjust", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "swapAndDepositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "permitSignature", "label": "Permit Signature", "visible": "never" },
+          { "path": "swapAndDepositDataSignature", "label": "Deposit Signature", "visible": "never" }
+        ]
+      },
+      "swapAndBridgeWithPermit2(address signatureOwner,((uint256 amount,address recipient) submissionFees,(address inputToken,bytes32 outputToken,uint256 outputAmount,address depositor,bytes32 recipient,uint256 destinationChainId,bytes32 exclusiveRelayer,uint32 quoteTimestamp,uint32 fillDeadline,uint32 exclusivityParameter,bytes message) depositData,address swapToken,address exchange,uint8 transferType,uint256 swapTokenAmount,uint256 minExpectedInputTokenAmount,bytes routerCalldata,bool enableProportionalAdjustment,address spokePool,uint256 nonce) swapAndDepositData,((address token,uint256 amount) permitted,uint256 nonce,uint256 deadline) permit,bytes signature)": {
+        "intent": "Swap and bridge via Permit2",
+        "fields": [
+          {
+            "path": "signatureOwner",
+            "label": "Funds Owner",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.swapTokenAmount",
+            "label": "Swap Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.amount",
+            "label": "Submission Fee",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.swapToken" },
+            "visible": { "ifNotIn": [0] }
+          },
+          {
+            "path": "swapAndDepositData.submissionFees.recipient",
+            "label": "Fee Recipient",
+            "format": "addressName",
+            "params": {
+              "types": ["eoa", "wallet", "contract"],
+              "sources": ["local", "ens"],
+              "senderAddress": ["0x0000000000000000000000000000000000000000"]
+            },
+            "visible": "always"
+          },
+          {
+            "path": "swapAndDepositData.minExpectedInputTokenAmount",
+            "label": "Min Swapped Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "swapAndDepositData.depositData.inputToken" }
+          },
+          {
+            "path": "swapAndDepositData.exchange",
+            "label": "Swap Exchange",
+            "format": "addressName",
+            "params": { "types": ["contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "chainId",
+            "visible": { "ifNotIn": [
+              130,
+              143,
+              480,
+              999,
+              1868,
+              4217,
+              4326,
+              4663,
+              5042,
+              9745,
+              57073,
+              81457,
+              728126428,
+              34268394551451
+            ] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.destinationChainId",
+            "label": "Destination Chain",
+            "format": "enum",
+            "params": { "$ref": "$.metadata.enums.destinationChainOverride" },
+            "visible": {
+              "ifNotIn": [
+                1,
+                10,
+                56,
+                100,
+                137,
+                146,
+                232,
+                252,
+                288,
+                324,
+                690,
+                1135,
+                1329,
+                2741,
+                5000,
+                8453,
+                34443,
+                41455,
+                42161,
+                43114,
+                59144,
+                80094,
+                167000,
+                534352,
+                747474,
+                7777777
+              ]
+            }
+          },
+          { "path": "swapAndDepositData.depositData.recipient", "label": "Recipient", "format": "raw" },
+          {
+            "path": "swapAndDepositData.depositData.outputAmount",
+            "label": "Min Output (dest.)",
+            "format": "tokenAmount",
+            "params": {
+              "tokenPath": "swapAndDepositData.depositData.outputToken.[12:32]",
+              "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId"
+            }
+          },
+          {
+            "path": "swapAndDepositData.depositData.outputToken",
+            "label": "Output Token (dest.)",
+            "format": "tokenTicker",
+            "params": { "chainIdPath": "#.swapAndDepositData.depositData.destinationChainId" }
+          },
+          {
+            "path": "swapAndDepositData.depositData.depositor",
+            "label": "Depositor (controls)",
+            "format": "addressName",
+            "params": { "types": ["eoa", "wallet", "contract"], "sources": ["local", "ens"] }
+          },
+          {
+            "path": "swapAndDepositData.depositData.fillDeadline",
+            "label": "Fill Deadline",
+            "format": "date",
+            "params": { "encoding": "timestamp" }
+          },
+          {
+            "path": "permit.permitted.amount",
+            "label": "Permit Max Amount",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "permit.permitted.token" }
+          },
+          { "path": "permit.deadline", "label": "Permit Deadline", "format": "date", "params": { "encoding": "timestamp" } },
+          { "path": "swapAndDepositData.depositData.message", "label": "Message", "format": "raw", "visible": { "ifNotIn": ["0x"] } },
+          {
+            "path": "swapAndDepositData.spokePool",
+            "label": "Spoke Pool",
+            "format": "raw",
+            "visible": { "mustMatch": ["0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5"] }
+          },
+          { "path": "swapAndDepositData.swapToken", "label": "Swap Token", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.inputToken", "label": "Input Token", "visible": "never" },
+          { "path": "swapAndDepositData.transferType", "label": "Transfer Type", "visible": "never" },
+          { "path": "swapAndDepositData.routerCalldata", "label": "Router Calldata", "visible": "never" },
+          { "path": "swapAndDepositData.enableProportionalAdjustment", "label": "Proportional Adjust", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.quoteTimestamp", "label": "Quote Timestamp", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusiveRelayer", "label": "Exclusive Relayer", "visible": "never" },
+          { "path": "swapAndDepositData.depositData.exclusivityParameter", "label": "Exclusivity Param", "visible": "never" },
+          { "path": "swapAndDepositData.nonce", "label": "Nonce", "visible": "never" },
+          { "path": "permit.permitted.token", "label": "Permitted Token", "visible": "never" },
+          { "path": "permit.nonce", "label": "Permit Nonce", "visible": "never" },
+          { "path": "signature", "label": "Signature", "visible": "never" }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "intent": "Batch bridge calls",
+        "fields": [{ "path": "data.[]", "label": "Call", "format": "calldata", "params": { "calleePath": "@.to" } }]
       }
     }
   }
