@@ -1,0 +1,87 @@
+{
+  "$schema": "../../specs/erc7730-v2.schema.json",
+  "context": {
+    "$id": "BondEscrow",
+    "contract": { "deployments": [{ "chainId": 84532, "address": "0xc645016F58432B4C2c8defeB10559DB7cb5b88a1" }] }
+  },
+  "metadata": {
+    "owner": "Sided",
+    "contractName": "Resolution bonds",
+    "info": { "url": "https://sided.gg" },
+    "maps": { "usdc": { "$keyType": "Chain ID", "values": { "84532": "0xe03BE852Af71204A313A783651107C4329109357" } } }
+  },
+  "display": {
+    "formats": {
+      "setBondAmount(uint96 newAmount)": {
+        "$id": "setBondAmount",
+        "intent": "Set bond amount",
+        "fields": [
+          {
+            "path": "newAmount",
+            "label": "Bond amount",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      },
+      "setBountyCap(uint96 newCap)": {
+        "$id": "setBountyCap",
+        "intent": "Set bounty cap",
+        "fields": [
+          {
+            "path": "newCap",
+            "label": "Bounty cap",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      },
+      "setOutflowCeiling(uint256 newCeiling)": {
+        "$id": "setOutflowCeiling",
+        "intent": "Set weekly bond outflow ceiling",
+        "fields": [
+          {
+            "path": "newCeiling",
+            "label": "Weekly ceiling",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      },
+      "retirePot()": { "$id": "retirePot", "intent": "Retire the bounty pot to the treasury", "fields": [] },
+      "writeOffOwedBounty(bytes32 bondId)": {
+        "$id": "writeOffOwedBounty",
+        "intent": "Write off an owed bounty",
+        "fields": [{ "path": "bondId", "label": "Bond", "format": "raw" }]
+      },
+      "grantRole(bytes32 role,address account)": {
+        "$id": "grantRole",
+        "intent": "Grant a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          { "path": "account", "label": "Account", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      },
+      "revokeRole(bytes32 role,address account)": {
+        "$id": "revokeRole",
+        "intent": "Revoke a role",
+        "fields": [
+          { "path": "role", "label": "Role", "format": "raw" },
+          { "path": "account", "label": "Account", "format": "addressName", "params": { "types": ["eoa", "wallet", "contract"] } }
+        ]
+      },
+      "fundBountyPot(uint256 amount)": {
+        "$id": "fundBountyPot",
+        "intent": "Top up the bounty pot",
+        "fields": [
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": { "token": { "map": "$.metadata.maps.usdc", "keyPath": "@.chainId" } }
+          }
+        ]
+      }
+    }
+  }
+}
