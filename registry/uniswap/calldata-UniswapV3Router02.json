@@ -116,6 +116,132 @@
             }
           }
         ]
+      },
+      "multicall(uint256 deadline,bytes[] data)": {
+        "$id": "multicallWithDeadline",
+        "intent": "Batch router actions",
+        "interpolatedIntent": "Send {@.value} and run the actions below before {deadline}",
+        "fields": [
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          { "path": "deadline", "label": "Deadline", "format": "date", "params": { "encoding": "timestamp" }, "visible": "always" },
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          }
+        ]
+      },
+      "multicall(bytes[] data)": {
+        "$id": "multicall",
+        "intent": "Batch router actions",
+        "interpolatedIntent": "Send {@.value} and run the actions below",
+        "fields": [
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          }
+        ]
+      },
+      "multicall(bytes32 previousBlockhash,bytes[] data)": {
+        "$id": "multicallWithPreviousBlockhash",
+        "intent": "Batch router actions",
+        "interpolatedIntent": "Send {@.value} and run the actions below",
+        "fields": [
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          {
+            "path": "data.[]",
+            "label": "Action",
+            "format": "calldata",
+            "params": { "calleePath": "@.to", "amountPath": "@.value" },
+            "visible": "always"
+          },
+          { "path": "previousBlockhash", "label": "Previous blockhash", "visible": "never" }
+        ]
+      },
+      "unwrapWETH9(uint256 amountMinimum,address recipient)": {
+        "$id": "unwrapWETH9ToRecipient",
+        "intent": "Unwrap WETH to recipient",
+        "interpolatedIntent": "Unwrap at least {amountMinimum} of router WETH to {recipient}",
+        "fields": [
+          { "path": "amountMinimum", "label": "Minimum to unwrap", "format": "amount", "visible": "always" },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }
+        ]
+      },
+      "unwrapWETH9(uint256 amountMinimum)": {
+        "$id": "unwrapWETH9",
+        "intent": "Unwrap WETH",
+        "interpolatedIntent": "Unwrap at least {amountMinimum} of router WETH to you",
+        "fields": [
+          { "path": "amountMinimum", "label": "Minimum to unwrap", "format": "amount", "visible": "always" },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }
+        ]
+      },
+      "sweepToken(address token,uint256 amountMinimum,address recipient)": {
+        "$id": "sweepTokenToRecipient",
+        "intent": "Sweep router tokens",
+        "interpolatedIntent": "Send at least {amountMinimum} held by router to {recipient}",
+        "fields": [
+          {
+            "path": "amountMinimum",
+            "label": "Minimum to sweep",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token" },
+            "visible": "always"
+          },
+          {
+            "path": "recipient",
+            "label": "Recipient",
+            "format": "addressName",
+            "params": { "types": ["eoa", "contract"], "sources": ["local", "ens"] },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" }
+        ]
+      },
+      "sweepToken(address token,uint256 amountMinimum)": {
+        "$id": "sweepToken",
+        "intent": "Sweep router tokens",
+        "interpolatedIntent": "Send at least {amountMinimum} held by router to you",
+        "fields": [
+          {
+            "path": "amountMinimum",
+            "label": "Minimum to sweep",
+            "format": "tokenAmount",
+            "params": { "tokenPath": "token" },
+            "visible": "always"
+          },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" },
+          { "path": "token", "label": "Token", "visible": "never" }
+        ]
+      },
+      "refundETH()": {
+        "$id": "refundETH",
+        "intent": "Refund leftover ETH",
+        "interpolatedIntent": "Send leftover ETH held by router to you (sending {@.value})",
+        "fields": [{ "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }]
+      },
+      "wrapETH(uint256 value)": {
+        "$id": "wrapETH",
+        "intent": "Wrap ETH to WETH",
+        "interpolatedIntent": "Wrap {value} into WETH held by router (sending {@.value})",
+        "fields": [
+          { "path": "value", "label": "Amount to wrap", "format": "amount", "visible": "always" },
+          { "path": "@.value", "label": "Native value sent", "format": "amount", "visible": "always" }
+        ]
       }
     }
   }
